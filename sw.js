@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quant-studio-v11';
+const CACHE_NAME = 'quant-studio-v15';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
@@ -17,12 +17,6 @@ self.addEventListener('activate', event => {
     )
   );
   self.clients.claim();
-});
-
-self.addEventListener('message', event => {
-  if (event.data === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage(CACHE_NAME);
-  }
 });
 
 self.addEventListener('fetch', event => {
