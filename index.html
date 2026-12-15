@@ -1,1 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CBTMaster | Topic, Full Mock & Descriptive Studio</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-title: 'Outfit', "Noto Sans Gurmukhi", system-ui, sans-serif;
+      --font-body: 'Inter', "Noto Sans Gurmukhi", "Raavi", system-ui, sans-serif;
+      --bg-primary: #0f172a; --bg-secondary: #1e293b; --bg-surface: rgba(30,41,59,0.78);
+      --bg-card: #1e293b; --bg-hover: #334155; --text-primary: #f8fafc;
+      --text-secondary: #94a3b8; --text-muted: #64748b; --accent: #6366f1;
+      --accent-hover: #4f46e5; --accent-light: rgba(99,102,241,0.16);
+      --border: #334155; --success: #10b981; --success-light: rgba(16,185,129,0.15);
+      --error: #f43f5e; --error-light: rgba(244,63,94,0.15);
+      --warning: #f59e0b; --warning-light: rgba(245,158,11,0.15);
+      --shadow: 0 10px 30px -10px rgba(0,0,0,0.45);
+    }
+    [data-theme="light"] {
+      --bg-primary: #f8fafc; --bg-secondary: #f1f5f9; --bg-surface: rgba(255,255,255,0.9);
+      --bg-card: #ffffff; --bg-hover: #f1f5f9; --text-primary: #0f172a;
+      --text-secondary: #475569; --text-muted: #64748b; --accent: #4f46e5;
+      --accent-hover: #3730a3; --accent-light: rgba(79,70,229,0.09);
+      --border: #cbd5e1; --shadow: 0 10px 30px -10px rgba(148,163,184,0.2);
+    }
+    [data-theme="kbc"] {
+      --bg-primary: #05041a; --bg-secondary: #0a0835; --bg-surface: rgba(10,8,55,0.82);
+      --bg-card: #0d0b48; --bg-hover: #18146e; --text-primary: #ffffff;
+      --text-secondary: #00f3ff; --text-muted: #9b97d6; --accent: #ffd700;
+      --accent-hover: #ffaa00; --accent-light: rgba(255,215,0,0.15);
+      --border: #25209c; --success: #00ff66; --error: #ff0055;
+      --shadow: 0 0 25px rgba(0,243,255,0.22);
+    }
+    [data-theme="kbc"] .option-card { background: linear-gradient(90deg,#0d0b48,#141066); border: 1.5px solid #00f3ff; border-radius: 30px; }
+    [data-theme="kbc"] .option-card.selected { background: linear-gradient(90deg,#b8860b,#e6a100); border-color: #fff; }
+    [data-theme="kbc"] .option-card.selected .option-letter { background: #fff; color: #0d0b48; }
+    [data-theme="kbc"] .option-letter { color: #ffd700; border-color: #ffd700; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.55; }
+    h1,h2,h3,h4 { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.02em; }
+    header { background: var(--bg-surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 40; }
+    .header-wrap { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; font-weight: 700; font-family: var(--font-title); }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    main { flex: 1; max-width: 1160px; width: 100%; margin: 0 auto; padding: 18px 14px 40px; }
+    .view-container { display: none; }
+    .view-container.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .glass-panel { background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .grid-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .grid-2col { grid-template-columns: 1fr; } }
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .mode-tab { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="kbc"] .mode-tab.active { color: #05041a; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: 0.15s ease; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    [data-theme="kbc"] .btn-primary { color: #05041a; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-hover); border-color: var(--border); color: var(--text-primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--error-light); border-color: var(--error); color: var(--error); }
+    .btn-warn { background: var(--warning-light); border-color: var(--warning); color: var(--warning); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
+    .pill.ok { border-color: var(--success); background: var(--success-light); color: var(--success); }
+    .pill.err { border-color: var(--error); background: var(--error-light); color: var(--error); }
+    .err-banner { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--error-light); border: 1px solid var(--error); color: var(--error); font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; }
+    .rules-slab { margin: 14px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-control { width: 100%; padding: 9px 12px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: inherit; font-size: 0.92rem; outline: none; }
+    .form-control:focus { border-color: var(--accent); }
+    .form-control:disabled { opacity: 0.45; }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill { border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-secondary); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .cat-pill.active { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+    .topic-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .topic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-primary); cursor: pointer; font-size: 0.84rem; }
+    .topic-row:hover { border-color: var(--accent); background: var(--accent-light); }
+    .topic-meta { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; }
+    .tag-weak { color: var(--error); font-weight: 700; }
+    .tag-strong { color: var(--success); font-weight: 700; }
+    .mock-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--bg-primary); margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
+    .mock-card.selected, .mock-card:hover { border-color: var(--accent); background: var(--accent-light); }
+    .mock-card h4 { font-size: 0.96rem; margin-bottom: 4px; }
+    .mock-card p { font-size: 0.82rem; color: var(--text-secondary); }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-box .num { font-size: 1.3rem; font-weight: 700; color: var(--accent); font-family: var(--font-title); }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
+    .test-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .test-layout { grid-template-columns: 1fr; } }
+    .timer-box { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.55rem; font-weight: 700; padding: 10px; border-radius: 10px; background: var(--accent-light); border: 1px solid var(--accent); margin-bottom: 12px; font-family: var(--font-title); }
+    .timer-box.warn { background: var(--error-light); border-color: var(--error); color: var(--error); }
+    .progress-outer { width: 100%; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .progress-inner { height: 100%; background: var(--success); width: 0%; transition: 0.25s; }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 210px; overflow-y: auto; margin: 10px 0 12px; }
+    .nav-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-hover); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .nav-box.current { border: 2px solid var(--accent); }
+    .nav-box.answered { background: var(--accent); color: #fff; }
+    .nav-box.locked { background: var(--success); color: #fff; }
+    .nav-box.flagged { border: 2px solid var(--warning); }
+    .nav-box.disabled { opacity: 0.4; cursor: not-allowed; }
+    .option-card { display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px; border: 1px solid var(--border); background: var(--bg-primary); border-radius: 10px; cursor: pointer; margin-bottom: 10px; }
+    .option-card:hover { background: var(--bg-hover); }
+    .option-card.selected { background: var(--accent-light); border-color: var(--accent); }
+    .option-card.locked-opt { opacity: 0.6; cursor: not-allowed; }
+    .option-card.locked-opt.selected { opacity: 1; border-color: var(--success); background: var(--success-light); }
+    .option-letter { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; background: var(--bg-hover); }
+    .option-card.selected .option-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .calc-disp { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: right; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-all; }
+    .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .calc-btn { padding: 12px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-hover); color: var(--text-primary); font-size: 0.96rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .calc-btn.op { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+    .calc-btn.eq { background: var(--accent); color: #fff; grid-column: span 3; }
+    .di-wrap { overflow: auto; max-width: 100%; margin: 10px 0 14px; border: 1px solid var(--border); border-radius: 8px; }
+    .di-tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .di-tbl th, .di-tbl td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; }
+    .di-tbl th { background: var(--bg-secondary); }
+    .pyq-box { background: var(--bg-primary); border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .sim-box { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .word-bar { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin: 6px 0 10px; }
+    .eval-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; }
+    .review-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .review-card.correct { border-left: 5px solid var(--success); }
+    .review-card.wrong { border-left: 5px solid var(--error); }
+    .review-card.skipped { border-left: 5px solid var(--text-muted); }
+    .opt-rev { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; font-size: 0.88rem; }
+    .opt-rev.ok { background: var(--success-light); border-color: var(--success); }
+    .opt-rev.bad { background: var(--error-light); border-color: var(--error); }
+    .deep-box { margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--accent); font-size: 0.86rem; white-space: pre-wrap; line-height: 1.55; }
+    dialog { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 92%; max-width: 520px; margin: auto; max-height: 90vh; overflow-y: auto; }
+    dialog::backdrop { background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); }
+    .spinner { width: 20px; height: 20px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 99; display: flex; flex-direction: column; gap: 8px; max-width: 330px; }
+    .toast { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-left-width: 4px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; box-shadow: var(--shadow); }
+    .toast.success { border-left-color: var(--success); } .toast.error { border-left-color: var(--error); } .toast.info { border-left-color: var(--accent); } .toast.warning { border-left-color: var(--warning); }
+    .hidden { display: none !important; }
+    details.clean-det { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 12px; }
+    details.clean-det summary { cursor: pointer; font-size: 0.83rem; font-weight: 600; color: var(--text-secondary); user-select: none; }
+  </style>
+</head>
+<body>
 
+<header>
+  <div class="header-wrap">
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v18</span></div>
+    <div class="header-right">
+      <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
+      <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
+      <button id="hdr-auth-btn" class="pill">👤 Sign In</button>
+      <button id="hdr-api-btn" class="pill">🔐 Setup AI Key</button>
+      <button id="theme-btn" class="btn btn-secondary btn-sm" title="Switch Dark / KBC / Light">🎨 Theme</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SETUP VIEW -->
+  <section id="setup-view" class="view-container active">
+    <div class="mode-tabs" id="setup-tabs">
+      <button class="mode-tab active" data-tab="topic">🎯 Topic / Custom Drill</button>
+      <button class="mode-tab" data-tab="mock">📝 Full Mock Exam</button>
+      <button class="mode-tab" data-tab="desc">✍️ Descriptive (PYQ → Similar)</button>
+    </div>
+
+    <div id="tab-topic" class="grid-2col">
+      <div class="glass-panel">
+        <h2 style="font-size:1.15rem;margin-bottom:12px;">Generate Topic or Subsection Drill</h2>
+        <form id="topic-form" novalidate>
+          <div class="form-group">
+            <label for="ai-topic">Subject / Topic / Exact Subsection (type anything or pick from tracker →)</label>
+            <input type="text" id="ai-topic" class="form-control" required placeholder="e.g., Partnership, Error Spotting, OSI Model, Polity Art 352-360, ਪੰਜਾਬੀ ਵਿਆਕਰਨ">
+          </div>
+          <div class="form-group">
+            <label for="ai-constraints">Constraints / Sub-rules (optional)</label>
+            <input type="text" id="ai-constraints" class="form-control" placeholder="e.g., Two-digit only, Eduquity multi-statement, Gurmukhi script">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label for="ai-diff">Difficulty</label>
+              <select id="ai-diff" class="form-control">
+                <option value="easy">Easy (MTS / Prelims)</option>
+                <option value="medium" selected>Medium (CGL T1 / Clerk)</option>
+                <option value="hard">Hard (CGL T2 / PO Mains)</option>
+                <option value="mixed">Mixed (Eduquity 2026)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ai-style">Question Style</label>
+              <select id="ai-style" class="form-control">
+                <option value="standard">Standard Exam MCQ</option>
+                <option value="eduquity">Eduquity Conceptual / Statement</option>
+                <option value="speed-drill">Fast Mental Math Drill</option>
+                <option value="case-study">Table DI / Comprehension</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" id="count-wrap">
+            <label for="ai-count">Questions (5–100, loads 10 per batch): <strong id="ai-count-val">10</strong></label>
+            <input type="range" id="ai-count" class="form-control" min="5" max="100" value="10">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="ai-tricks-cb" checked> Include shortcut / trick in explanations
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="ai-unlimited-cb"> Unlimited Continuous Mode (10 per batch)
+            </label>
+          </div>
+
+          <div class="rules-slab">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group" style="margin:0;">
+                <label for="exam-mins">Duration (minutes)</label>
+                <input type="number" id="exam-mins" class="form-control" value="30" min="1" max="180">
+                <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;cursor:pointer;"><input type="checkbox" id="exam-untimed"> Untimed Mode</label>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="exam-scheme">Marking Scheme</label>
+                <select id="exam-scheme" class="form-control">
+                  <option value="1_0">+1 / 0 (No Negative)</option>
+                  <option value="1_0.25">+1 / −0.25 (Banking / PSSSB)</option>
+                  <option value="1_0.33">+1 / −0.33 (RRB NTPC)</option>
+                  <option value="2_0.5">+2 / −0.5 (SSC CGL Tier-1)</option>
+                  <option value="2_1">+2 / −1</option>
+                  <option value="4_1">+4 / −1</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;margin-top:10px;color:var(--text-secondary);">
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-revisit" checked> Allow revisiting</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-change" checked> Allow changing after lock</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-review" checked> Allow Mark for Review</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-calc"> Allow Calculator</label>
+            </div>
+          </div>
+
+          <button type="submit" id="ai-gen-btn" class="btn btn-primary" style="width:100%;">🚀 Generate &amp; Start Test</button>
+        </form>
+        <div id="gen-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
+          <span class="spinner"></span><span id="gen-progress">Generating first 10 questions...</span>
+        </div>
+        <div id="gen-err-box" class="err-banner hidden"></div>
+      </div>
+
+      <div>
+        <div class="glass-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:1.05rem;">📚 Tracked Topics &amp; Syllabus</h3>
+            <button id="reset-tracker-btn" class="btn btn-secondary btn-sm">Reset Stats</button>
+          </div>
+          <div class="cat-pills" id="tracker-cats">
+            <button class="cat-pill active" data-cat="ALL">All</button>
+            <button class="cat-pill" data-cat="Quant">Quant</button>
+            <button class="cat-pill" data-cat="Reasoning">Reasoning</button>
+            <button class="cat-pill" data-cat="English">English</button>
+            <button class="cat-pill" data-cat="GK & GA">GK &amp; GA</button>
+            <button class="cat-pill" data-cat="Computer">Computer</button>
+            <button class="cat-pill" data-cat="Punjab">Punjab</button>
+            <button class="cat-pill" data-cat="Custom">Custom</button>
+          </div>
+          <input type="text" id="tracker-search" class="form-control" placeholder="Search or filter tracked topics..." style="margin-bottom:8px;padding:7px 10px;font-size:0.85rem;">
+          <div class="topic-list" id="topic-list"></div>
+        </div>
+
+        <div class="glass-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:1.02rem;">💾 Saved Sets (Tap to Start)</h3>
+            <button id="import-json-btn" class="btn btn-secondary btn-sm">📥 Import JSON</button>
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+          </div>
+          <div id="saved-sets-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-mock" class="glass-panel hidden">
+      <h2 style="font-size:1.15rem;margin-bottom:6px;">📝 Full Syllabus Mock Exam Generator</h2>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Generates section-by-section with official marking schemes and starts immediately.</p>
+      <div id="mock-presets-grid" class="grid-2col" style="grid-template-columns:1fr 1fr;gap:10px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
+          <input type="checkbox" id="mock-half-cb"> Quick Half-Length Mock (40 Qs / 25 min — saves API calls)
+        </label>
+        <button id="start-mock-gen-btn" class="btn btn-primary">🚀 Generate &amp; Start Mock</button>
+      </div>
+      <div id="mock-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
+        <span class="spinner"></span><span id="mock-progress">Preparing mock sections...</span>
+      </div>
+      <div id="mock-err-box" class="err-banner hidden"></div>
+    </div>
+
+    <div id="tab-desc" class="glass-panel hidden">
+      <h2 style="font-size:1.15rem;margin-bottom:6px;">✍️ Descriptive Practice (PYQ → Similar Question)</h2>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Step 1: System finds a real Previous Year Question (PYQ). Step 2: Forms a brand-new similar question (not the same) &amp; evaluates your answer.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;">
+        <div class="form-group" style="margin:0;">
+          <label for="desc-exam">Target Exam</label>
+          <select id="desc-exam" class="form-control">
+            <option value="IBPS / SBI PO Mains Descriptive">IBPS / SBI PO Mains</option>
+            <option value="SSC CGL / CHSL Descriptive">SSC Descriptive</option>
+            <option value="PPSC / State PCS Mains">PPSC / State PCS</option>
+            <option value="PSSSB / Punjab Govt Descriptive">PSSSB / Punjab Govt</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="desc-type">Task Type</label>
+          <select id="desc-type" class="form-control">
+            <option value="Essay">Essay Writing (250 words)</option>
+            <option value="Formal Letter">Formal Letter (150 words)</option>
+            <option value="Informal Letter">Informal Letter (150 words)</option>
+            <option value="Precis">Precis Writing (1/3rd length)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="desc-theme">Theme / Issue (optional)</label>
+          <input type="text" id="desc-theme" class="form-control" placeholder="e.g., Digital Banking, AI & Jobs, Environment">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="desc-gen-btn" class="btn btn-primary">🔍 Find PYQ &amp; Create Similar Question</button>
+        <span id="desc-loader" class="hidden" style="font-size:0.86rem;display:inline-flex;align-items:center;gap:8px;"><span class="spinner"></span> Finding PYQ &amp; drafting similar prompt...</span>
+      </div>
+      <div id="desc-err-box" class="err-banner hidden"></div>
+
+      <div id="desc-workspace" class="hidden" style="margin-top:18px;">
+        <div class="pyq-box">
+          <div style="font-size:0.76rem;font-weight:700;color:var(--warning);text-transform:uppercase;margin-bottom:4px;">📌 Step 1: Reference PYQ Found (<span id="desc-pyq-meta"></span>)</div>
+          <div id="desc-pyq-text" style="font-size:0.9rem;"></div>
+        </div>
+        <div class="sim-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="color:var(--accent);">✍️ Step 2: Your Similar Question (Fresh — Not Same)</strong>
+            <span id="desc-limit-badge" class="pill">Limit: 250 words</span>
+          </div>
+          <div id="desc-sim-prompt" style="font-weight:600;white-space:pre-line;"></div>
+          <div id="desc-passage" class="hidden" style="margin-top:10px;padding:10px;background:var(--bg-card);border-radius:8px;font-size:0.88rem;border:1px solid var(--border);"></div>
+        </div>
+
+        <textarea id="desc-answer" class="form-control" rows="10" placeholder="Write your response here..."></textarea>
+        <div class="word-bar">
+          <span>Word Count: <strong id="desc-wc">0</strong> words</span>
+          <span>Time: <strong id="desc-timer">00:00</strong></span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="desc-eval-btn" class="btn btn-success">📊 Submit &amp; Evaluate with AI</button>
+          <span id="desc-eval-loader" class="hidden" style="font-size:0.86rem;display:inline-flex;align-items:center;gap:8px;"><span class="spinner"></span> Grading &amp; generating model answer...</span>
+        </div>
+        <div id="desc-eval-result" class="eval-box hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAM VIEW -->
+  <section id="exam-view" class="view-container">
+    <div class="test-layout">
+      <aside>
+        <div class="glass-panel" style="padding:16px;">
+          <div class="timer-box" id="exam-timer-box">⏱️ <span id="exam-timer-txt">30:00</span></div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <button id="pause-btn" class="btn btn-secondary btn-sm" style="flex:1;">Pause</button>
+            <button id="resume-btn" class="btn btn-success btn-sm hidden" style="flex:1;">Resume</button>
+          </div>
+          <div class="progress-outer"><div class="progress-inner" id="exam-prog-bar"></div></div>
+          <div id="exam-prog-txt" style="font-size:0.8rem;color:var(--text-secondary);text-align:center;">Answered 0 of 0</div>
+          <div class="nav-grid" id="exam-nav"></div>
+          <div id="batch-panel" class="hidden" style="margin-bottom:10px;font-size:0.8rem;color:var(--text-secondary);">
+            <span id="batch-status"></span>
+            <button id="batch-stop-btn" class="btn btn-danger btn-sm" style="width:100%;margin-top:6px;">Stop Background Loading</button>
+          </div>
+
+          <details class="clean-det">
+            <summary>✨ Lifelines (50-50 / Expert / Flip)</summary>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+              <button id="life-5050" class="btn btn-secondary btn-sm">🌓 50-50</button>
+              <button id="life-expert" class="btn btn-secondary btn-sm">🧠 Expert</button>
+              <button id="life-flip" class="btn btn-secondary btn-sm">🔄 Flip</button>
+            </div>
+          </details>
+
+          <button id="submit-trigger" class="btn btn-danger" style="width:100%;margin-top:14px;">Submit Exam</button>
+        </div>
+      </aside>
+
+      <div class="glass-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="q-badge" class="pill">Question 1</span>
+            <span id="q-sec-badge" class="pill hidden"></span>
+            <span id="q-time-badge" class="pill">⏱️ 0s</span>
+            <span id="q-lock-badge" class="pill ok hidden">🔒 Locked</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="calc-open-btn" class="btn btn-secondary btn-sm hidden">🧮 Calc</button>
+            <button id="flag-btn" class="btn btn-secondary btn-sm">🚩 Flag</button>
+          </div>
+        </div>
+        <div id="q-text" style="font-size:1.1rem;font-weight:500;margin-bottom:18px;"></div>
+        <div id="q-options"></div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px dashed var(--border);">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="clear-ans-btn" class="btn btn-secondary btn-sm">Clear</button>
+            <button id="review-next-btn" class="btn btn-warn btn-sm">🚩 Review &amp; Next</button>
+          </div>
+          <button id="lock-next-btn" class="btn btn-success btn-sm">🔒 Lock &amp; Next</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button id="prev-q-btn" class="btn btn-secondary btn-sm">← Previous</button>
+          <button id="next-q-btn" class="btn btn-secondary btn-sm">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS VIEW -->
+  <section id="results-view" class="view-container">
+    <div class="grid-2col" style="grid-template-columns:300px 1fr;">
+      <aside class="glass-panel" style="text-align:center;">
+        <h3>Exam Summary</h3>
+        <div id="res-pct" style="font-size:2.6rem;font-weight:800;color:var(--accent);margin:8px 0;">0%</div>
+        <div id="res-frac" style="color:var(--text-secondary);margin-bottom:10px;">0 / 0</div>
+        <div id="res-banner" class="pill ok" style="margin-bottom:14px;">PASSED</div>
+        <div class="stat-row" style="grid-template-columns:1fr 1fr;">
+          <div class="stat-box"><div class="num" id="res-ok" style="color:var(--success);">0</div><div class="lbl">Correct</div></div>
+          <div class="stat-box"><div class="num" id="res-bad" style="color:var(--error);">0</div><div class="lbl">Wrong</div></div>
+          <div class="stat-box"><div class="num" id="res-skip" style="color:var(--text-muted);">0</div><div class="lbl">Skipped</div></div>
+          <div class="stat-box"><div class="num" id="res-acc">0%</div><div class="lbl">Accuracy</div></div>
+          <div class="stat-box" style="grid-column:span 2;"><div class="num" id="res-marks" style="font-size:1.1rem;">0 / 0</div><div class="lbl" id="res-marks-lbl">Net Marks</div></div>
+        </div>
+        <div id="res-time" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;"></div>
+        <div id="res-sections" style="text-align:left;font-size:0.82rem;margin-bottom:14px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="retry-wrong-btn" class="btn btn-warn hidden">🔁 Retry Wrong Only</button>
+          <button id="retake-btn" class="btn btn-secondary">🔀 Retake (Shuffled)</button>
+          <button id="res-save-set-btn" class="btn btn-secondary">💾 Save Question Set</button>
+          <button id="new-exam-btn" class="btn btn-primary">New Exam</button>
+        </div>
+      </aside>
+
+      <div class="glass-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <h3>Detailed Review</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="res-filter" class="form-control" style="width:auto;padding:5px 10px;">
+              <option value="all">All</option>
+              <option value="wrong">Wrong Only</option>
+              <option value="correct">Correct Only</option>
+              <option value="skipped">Skipped Only</option>
+            </select>
+            <button id="exp-set-json-btn" class="btn btn-secondary btn-sm">Set JSON</button>
+            <button id="exp-json-btn" class="btn btn-secondary btn-sm">Results JSON</button>
+            <button id="exp-csv-btn" class="btn btn-secondary btn-sm">CSV</button>
+          </div>
+        </div>
+        <div id="res-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- DIALOGS -->
+<dialog id="auth-dialog" style="max-width:400px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <h3>☁️ Cloud Sync Account</h3>
+    <button class="btn btn-secondary btn-sm" data-close="auth-dialog">✕</button>
+  </div>
+  <div id="auth-logged-out">
+    <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;">Syncs tracked topics, seen questions, and saved sets (each set in its own cloud doc). AI API keys stay local only.</p>
+    <button id="auth-google-btn" class="btn btn-primary" style="width:100%;margin-bottom:12px;">G Continue with Google</button>
+    <div style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">— or Email &amp; Password —</div>
+    <div class="form-group"><input type="email" id="auth-email" class="form-control" placeholder="Email"></div>
+    <div class="form-group"><input type="password" id="auth-pass" class="form-control" placeholder="Password (min 6 chars)"></div>
+    <div style="display:flex;gap:8px;">
+      <button id="auth-signin-btn" class="btn btn-secondary" style="flex:1;">Sign In</button>
+      <button id="auth-signup-btn" class="btn btn-success" style="flex:1;">Create Account</button>
+    </div>
+  </div>
+  <div id="auth-logged-in" class="hidden">
+    <p style="font-size:0.9rem;margin-bottom:8px;">Signed in as <strong id="auth-user-email"></strong></p>
+    <p id="auth-sync-status" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Cloud sync active (AI keys stay on-device only).</p>
+    <div style="display:flex;gap:8px;">
+      <button id="auth-sync-now-btn" class="btn btn-secondary" style="flex:1;">☁️ Sync Now</button>
+      <button id="auth-signout-btn" class="btn btn-danger" style="flex:1;">Sign Out</button>
+    </div>
+  </div>
+  <div id="auth-err" class="err-banner hidden"></div>
+</dialog>
+
+<dialog id="calc-dialog" style="max-width:330px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong>🧮 Calculator</strong>
+    <button class="btn btn-secondary btn-sm" data-close="calc-dialog">✕</button>
+  </div>
+  <div class="calc-disp" id="calc-disp">0</div>
+  <div class="calc-grid" id="calc-grid">
+    <button class="calc-btn op" data-ck="C">C</button><button class="calc-btn op" data-ck="BK">⌫</button><button class="calc-btn op" data-ck="(">(</button><button class="calc-btn op" data-ck=")">)</button><button class="calc-btn op" data-ck="/">÷</button>
+    <button class="calc-btn" data-ck="7">7</button><button class="calc-btn" data-ck="8">8</button><button class="calc-btn" data-ck="9">9</button><button class="calc-btn op" data-ck="*">×</button><button class="calc-btn op" data-ck="SQRT">√</button>
+    <button class="calc-btn" data-ck="4">4</button><button class="calc-btn" data-ck="5">5</button><button class="calc-btn" data-ck="6">6</button><button class="calc-btn op" data-ck="-">−</button><button class="calc-btn op" data-ck="SQ">x²</button>
+    <button class="calc-btn" data-ck="1">1</button><button class="calc-btn" data-ck="2">2</button><button class="calc-btn" data-ck="3">3</button><button class="calc-btn op" data-ck="+">+</button><button class="calc-btn op" data-ck="%">%</button>
+    <button class="calc-btn" data-ck="0">0</button><button class="calc-btn" data-ck=".">.</button><button class="calc-btn eq" data-ck="=">=</button>
+  </div>
+</dialog>
+
+<dialog id="api-dialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <h3>🔐 AI Key &amp; Settings</h3>
+      <span class="pill" id="hdr-calls" title="API calls made this session">Calls: 0</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" data-close="api-dialog">✕</button>
+  </div>
+  <div class="form-group">
+    <label>Provider</label>
+    <select id="cfg-provider" class="form-control">
+      <option value="gemini">Google Gemini (Free: Flash-Lite / 3.8 Flash)</option>
+      <option value="groq">Groq (Free Tier &amp; Fastest — Recommended!)</option>
+      <option value="openai">OpenAI</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="anthropic">Anthropic Claude</option>
+      <option value="custom">Custom OpenAI-Compatible</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>API Key (auto-detects provider)</label>
+    <div style="display:flex;gap:6px;">
+      <input type="password" id="cfg-key" class="form-control" placeholder="Paste API Key...">
+      <button id="cfg-vis-btn" class="btn btn-secondary btn-sm" type="button">👁️</button>
+      <button id="cfg-test-btn" class="btn btn-secondary btn-sm" type="button">⚡ Test</button>
+    </div>
+    <div id="cfg-test-msg" style="font-size:0.8rem;margin-top:6px;"></div>
+  </div>
+  <div class="form-group">
+    <label>Model</label>
+    <select id="cfg-model" class="form-control"></select>
+  </div>
+  <div class="form-group">
+    <label>Custom Model ID (optional override)</label>
+    <input type="text" id="cfg-custom-model" class="form-control" placeholder="e.g., gemini-3.5-flash-lite">
+  </div>
+  <div class="form-group">
+    <label>Endpoint URL</label>
+    <input type="url" id="cfg-endpoint" class="form-control">
+  </div>
+  <div class="form-group" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.85rem;">
+    <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" id="cfg-session-only" checked> Clear key on tab close</label>
+    <label style="display:flex;align-items:center;gap:6px;margin:0;">Pass %: <input type="number" id="cfg-pass" class="form-control" value="50" style="width:70px;padding:4px 8px;"></label>
+  </div>
+  <div style="display:flex;justify-content:space-between;">
+    <button id="cfg-clear-btn" class="btn btn-danger btn-sm">Clear Key</button>
+    <button id="cfg-save-btn" class="btn btn-success">Save</button>
+  </div>
+</dialog>
+
+<dialog id="submit-dialog">
+  <h3>Submit Exam?</h3>
+  <p id="sub-msg" style="margin:10px 0;"></p>
+  <p id="sub-warn" style="color:var(--warning);font-size:0.9rem;"></p>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+    <button class="btn btn-secondary" data-close="submit-dialog">Go Back</button>
+    <button id="sub-confirm-btn" class="btn btn-danger">Submit</button>
+  </div>
+</dialog>
+
+<dialog id="cancel-dialog" closedby="none">
+  <h3>Leave Active Exam?</h3>
+  <p style="margin:10px 0;color:var(--text-secondary);">You switched tabs or exited fullscreen. Cancel this exam?</p>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+    <button id="cancel-no-btn" class="btn btn-primary">No, Stay</button>
+    <button id="cancel-yes-btn" class="btn btn-danger">Yes, Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="expert-dialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <h3>🧠 Expert Help</h3>
+    <button class="btn btn-secondary btn-sm" data-close="expert-dialog">✕</button>
+  </div>
+  <div id="exp-body"></div>
+</dialog>
+
+<script>
+const BATCH_SIZE = 10;
+const PRESETS = {
+  gemini: { name:'Google Gemini', ep:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', mep:'https://generativelanguage.googleapis.com/v1beta/models', models:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen','gemini-2.5-flash-lite'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  groq: { name:'Groq', ep:'https://api.groq.com/openai/v1/chat/completions', mep:'https://api.groq.com/openai/v1/models', models:['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  openai: { name:'OpenAI', ep:'https://api.openai.com/v1/chat/completions', mep:'https://api.openai.com/v1/models', models:['gpt-4o-mini','gpt-4o','gpt-5-mini'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  openrouter: { name:'OpenRouter', ep:'https://openrouter.ai/api/v1/chat/completions', mep:'https://openrouter.ai/api/v1/models', models:['google/gemini-3.8-flash','meta-llama/llama-3.3-70b-instruct','openrouter/auto'], hdr:'{"Content-Type":"application/json","X-Title":"CBTMaster"}', auth:'Authorization', pre:'Bearer ' },
+  deepseek: { name:'DeepSeek', ep:'https://api.deepseek.com/chat/completions', mep:'https://api.deepseek.com/models', models:['deepseek-chat','deepseek-reasoner'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  anthropic: { name:'Anthropic Claude', ep:'https://api.anthropic.com/v1/messages', mep:'https://api.anthropic.com/v1/models', models:['claude-sonnet-5.5','claude-haiku-5.5'], hdr:'{"Content-Type":"application/json","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}', auth:'x-api-key', pre:'' },
+  custom: { name:'Custom', ep:'https://api.openai.com/v1/chat/completions', mep:'', models:['custom-model'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' }
+};
+
+const BASE_TOPICS = [
+  ['Quant','Number System & Divisibility'],['Quant','HCF & LCM'],['Quant','Simplification & Squares/Cubes'],['Quant','Percentages'],['Quant','Ratio & Proportion'],['Quant','Profit, Loss & Discount'],['Quant','Simple & Compound Interest'],['Quant','Time & Work / Pipes'],['Quant','Time, Speed, Trains & Boats'],['Quant','Averages, Ages & Partnership'],['Quant','Mixtures & Alligations'],['Quant','Algebra & Quadratic Equations'],['Quant','Geometry & Trigonometry'],['Quant','Mensuration 2D & 3D'],['Quant','Data Interpretation (Tables / Charts)'],
+  ['Reasoning','Number & Alphabet Series'],['Reasoning','Coding-Decoding'],['Reasoning','Analogy & Classification'],['Reasoning','Syllogism & Venn Diagrams'],['Reasoning','Blood Relations & Direction Sense'],['Reasoning','Seating Arrangement & Puzzles'],['Reasoning','Order, Ranking & Coded Inequalities'],['Reasoning','Clocks, Calendars & Math Operations'],['Reasoning','Cubes, Dice, Mirror & Figure Counting'],
+  ['English','Error Spotting & Sentence Improvement'],['English','Cloze Test & Fill in the Blanks'],['English','Idioms, Phrases & One-Word Substitution'],['English','Synonyms, Antonyms & Spellings'],['English','Active-Passive & Direct-Indirect Narration'],['English','Para Jumbles (PQRS) & Reading Comprehension'],
+  ['GK & GA','Indian Polity & Constitution (Articles, Amendments, Bodies)'],['GK & GA','Indian History (Ancient, Medieval & Modern)'],['GK & GA','Indian & World Geography (Rivers, Dams, Passes, Straits)'],['GK & GA','Economy, RBI, Banking & Budget Awareness'],['GK & GA','General Science (Physics, Chemistry, Biology)'],['GK & GA','Environment, National Parks & Ramsar Sites'],['GK & GA','Art, Culture, UNESCO & Classical Dances'],['GK & GA','Countries, Capitals, Currencies & Orgs'],['GK & GA','Awards, Books, Days, Sports, Space & Defence'],['GK & GA','Current Affairs & Govt Schemes (Static + Dynamic)'],
+  ['Computer','Computer Generations, Hardware & Memory'],['Computer','OS, MS Word, Excel & Keyboard Shortcuts'],['Computer','Networking, OSI Layers, Protocols & Cyber Security'],
+  ['Punjab','ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਤੇ ਗੁਰਮੁਖੀ ਲਿਪੀ (Punjabi Grammar)'],['Punjab','ਪੰਜਾਬੀ ਮੁਹਾਵਰੇ, ਅਖਾਣ ਤੇ ਸ਼ਬਦਾਵਲੀ (Punjabi Vocab)'],['Punjab','Punjab GK (Sikh Gurus, Rivers, 23 Districts & Culture)']
+];
+
+const MOCK_PRESETS = [
+  { id:'ssc_cgl', name:'SSC CGL Tier-1 Full Mock', desc:'100 Qs • 60 min • +2 / −0.5 • Eduquity Pattern', mins:60, scheme:'2_0.5', secs:[['Reasoning',25],['GK & GA',25],['Quant',25],['English',25]] },
+  { id:'ibps_clerk', name:'IBPS / SBI Clerk Prelims', desc:'100 Qs • 60 min • +1 / −0.25', mins:60, scheme:'1_0.25', secs:[['English',30],['Quant',35],['Reasoning',35]] },
+  { id:'rrb_ntpc', name:'RRB NTPC CBT-1 Mock', desc:'100 Qs • 90 min • +1 / −0.33', mins:90, scheme:'1_0.33', secs:[['GK & GA',40],['Quant',30],['Reasoning',30]] },
+  { id:'psssb', name:'PSSSB Clerk / Punjab Police', desc:'100 Qs • 120 min • +1 / −0.25 (incl. Punjabi)', mins:120, scheme:'1_0.25', secs:[['GK & GA + Punjab GK',25],['Quant & Reasoning',30],['English',15],['Computer',15],['Punjabi (Gurmukhi)',15]] }
+];
+
+const SCHEMES = {
+  '1_0':{lbl:'+1 / 0',ok:1,bad:0}, '1_0.25':{lbl:'+1 / −0.25',ok:1,bad:0.25},
+  '1_0.33':{lbl:'+1 / −0.33',ok:1,bad:1/3}, '2_0.5':{lbl:'+2 / −0.5',ok:2,bad:0.5},
+  '2_1':{lbl:'+2 / −1',ok:2,bad:1}, '4_1':{lbl:'+4 / −1',ok:4,bad:1}
+};
+
+let prefs = Object.assign({ theme:'dark', preset:'gemini', model:'gemini-3.5-flash-lite', customModel:'', ep:PRESETS.gemini.ep, sessionOnly:true, pass:50 }, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
+let tracker = JSON.parse(localStorage.getItem('pm_tracker_v1')||'{}');
+let seenBank = JSON.parse(localStorage.getItem('pm_seen_v1')||'{}');
+let descHistory = JSON.parse(localStorage.getItem('pm_desc_hist_v1')||'[]');
+let liveModels = {};
+let apiCallsCount = 0;
+
+let questions = [], userSel = {}, flagged = new Set(), locked = new Set(), qTime = {};
+let activeTopic = '', curIdx = 0, secsLeft = 1800, totalSecs = 1800, timerId = null, paused = false, startTime = 0, endTime = 0;
+let rules = { revisit:true, change:true, review:true, calc:false }, hiddenOpts = {}, lifelines = { f50:false, exp:false, flip:false };
+let batchCfg = null, batchNum = 0, batchPromise = null, batchStop = false, batchAbort = null;
+let selectedMockId = 'ssc_cgl', trackerCat = 'ALL', descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, exitIntent = false;
+let calcExpr = '0';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const keyStore = () => prefs.sessionOnly ? sessionStorage : localStorage;
+const getKey = (p=prefs.preset) => { try { return (JSON.parse(keyStore().getItem('pm_keys_v2')||'{}')[p]||'').trim(); } catch{return '';} };
+const setKey = (k, p=prefs.preset) => {
+  const s = keyStore(), o = prefs.sessionOnly ? localStorage : sessionStorage;
+  const map = JSON.parse(s.getItem('pm_keys_v2')||'{}');
+  if (k.trim()) map[p]=k.trim(); else delete map[p];
+  s.setItem('pm_keys_v2', JSON.stringify(map)); o.removeItem('pm_keys_v2');
+};
+const savePrefs = () => { localStorage.setItem('pm_prefs_v2', JSON.stringify(prefs)); window.cbtPush?.(); };
+const saveTracker = () => { localStorage.setItem('pm_tracker_v1', JSON.stringify(tracker)); window.cbtPush?.(); };
+
+function shuffleArr(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleRetryQs(qs) {
+  const L = ['A','B','C','D','E'];
+  return shuffleArr(qs).map((q, idx) => {
+    const entries = shuffleArr(Object.entries(q.options || {}));
+    const opts = {}; let newAns = 'A';
+    entries.forEach(([oldK, txt], oi) => {
+      const nk = L[oi] || oldK;
+      opts[nk] = txt;
+      if (oldK === q.correctAnswer) newAns = nk;
+    });
+    return { ...q, questionNumber: idx + 1, options: opts, correctAnswer: newAns, deepExp: '' };
+  });
+}
+
+const normKey = s => String(s||'').toLowerCase().replace(/[^a-z0-9\u0A00-\u0A7F]+/g, ' ').trim();
+const getSeenStems = topic => seenBank[normKey(topic)] || [];
+function rememberStems(topic, qs) {
+  const k = normKey(topic);
+  if (!seenBank[k]) seenBank[k] = [];
+  qs.forEach(q => {
+    const stem = String(q.questionText || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    if (stem && !seenBank[k].includes(stem)) seenBank[k].push(stem);
+  });
+  if (seenBank[k].length > 40) seenBank[k] = seenBank[k].slice(-40);
+  localStorage.setItem('pm_seen_v1', JSON.stringify(seenBank));
+  window.cbtPush?.();
+}
+function dedupQs(incoming, existing, startNum) {
+  const seen = new Set(existing.map(q => normKey(q.questionText)));
+  return incoming.filter(q => {
+    const k = normKey(q.questionText);
+    if (!k || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).map((q, i) => ({ ...q, questionNumber: startNum + i }));
+}
+const getWrongQs = (qs, selMap) => qs.filter(q => selMap[q.questionNumber] && selMap[q.questionNumber] !== q.correctAnswer);
+
+// shortcut: Function eval on strict numeric/operator regex; swap for Shunting-Yard if scientific funcs grow
+function calcEval(raw) {
+  const expr = String(raw || '').trim();
+  if (!expr || /[^0-9+\-*/(). ]/.test(expr)) return null;
+  try {
+    const val = Function(`"use strict"; return (${expr})`)();
+    return typeof val === 'number' && Number.isFinite(val) ? Number(val.toFixed(8)) : null;
+  } catch { return null; }
+}
+const nextBatchSize = (loaded, target) => target === Infinity ? BATCH_SIZE : Math.min(BATCH_SIZE, Math.max(0, target - loaded));
+console.assert(calcEval('12+8*2') === 28 && calcEval('alert(1)') === null, 'calcEval check');
+(() => {
+  const sh = shuffleRetryQs([{ questionNumber:1, options:{A:'one',B:'two',C:'three',D:'four'}, correctAnswer:'C' }]);
+  console.assert(sh[0].options[sh[0].correctAnswer] === 'three', 'shuffleRetryQs check');
+})();
+
+function toast(msg, type='info') {
+  if ($('exam-view').classList.contains('active') && (type==='info'||type==='success')) return;
+  const d = document.createElement('div'); d.className = `toast ${type}`; d.textContent = msg;
+  $('toasts').appendChild(d); setTimeout(() => d.remove(), 3500);
+}
+window.cbtToast = toast;
+
+function showBannerErr(boxId, msg) {
+  const b = $(boxId); if (!b) return;
+  if (!msg) { b.classList.add('hidden'); b.textContent = ''; return; }
+  b.textContent = msg;
+  b.classList.remove('hidden');
+}
+
+function detectProvider(k) {
+  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('gsk_')) return 'groq';
+  if (k.startsWith('sk-or-')) return 'openrouter';
+  if (k.startsWith('sk-ant-')) return 'anthropic';
+  if (k.startsWith('sk-proj-')) return 'openai';
+  return null;
+}
+
+function updateHeaderKeyPill() {
+  const k = getKey(), btn = $('hdr-api-btn'), p = PRESETS[prefs.preset]||PRESETS.gemini;
+  if (k) { btn.textContent = `🔐 ${p.name.split(' ')[0]} (${prefs.customModel||prefs.model})`; btn.className = 'pill ok'; }
+  else { btn.textContent = '🔐 Setup AI Key'; btn.className = 'pill err'; }
+}
+
+function formatQ(raw) {
+  const lines = String(raw||'').replace(/\r\n/g,'\n').split('\n'), out = [];
+  let buf = [];
+  const flush = () => { if(buf.length){ out.push(`<div style="white-space:pre-wrap">${esc(buf.join('\n'))}</div>`); buf=[]; } };
+  const isRow = l => l.includes('|') && l.replace(/\|/g,'').trim().length>0;
+  const isSep = l => /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(l.trim());
+  const cells = l => l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  for(let i=0;i<lines.length;i++){
+    if(i+1<lines.length && isRow(lines[i]) && isSep(lines[i+1])){
+      flush(); const hdr=cells(lines[i]); i+=2; const rows=[];
+      while(i<lines.length && isRow(lines[i]) && !isSep(lines[i])) rows.push(cells(lines[i++]));
+      i--;
+      out.push(`<div class="di-wrap"><table class="di-tbl"><thead><tr>${hdr.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${hdr.map((_,ci)=>`<td>${esc(r[ci]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    } else buf.push(lines[i]);
+  }
+  flush(); return out.join('');
+}
+
+function parseApiError(raw, status) {
+  let msg = '';
+  try {
+    const j = JSON.parse(raw);
+    const errObj = Array.isArray(j) ? j[0]?.error : (j.error || j);
+    msg = errObj?.message || (typeof errObj === 'string' ? errObj : '');
+  } catch { msg = raw; }
+  const clean = String(msg || `HTTP ${status}`).replace(/\s+/g, ' ').trim();
+  return { clean, limitZero: /limit:\s*0\b/i.test(clean) };
+}
+
+async function callAI(prompt, sys, signal=null, fallbackUsed=false, overrideModel=null) {
+  const k = getKey(); if (!k) throw new Error('API key missing. Tap 🔐 Setup AI Key.');
+  const p = PRESETS[prefs.preset]||PRESETS.gemini, ep = prefs.ep||p.ep;
+  const model = overrideModel || prefs.customModel.trim() || prefs.model || p.models[0];
+  const isAnthropic = prefs.preset==='anthropic' || ep.includes('anthropic.com');
+  const hdrs = JSON.parse(p.hdr);
+  if (!isAnthropic) hdrs[p.auth] = `${p.pre}${k}`; else hdrs['x-api-key'] = k;
+  const noTemp = /^(o1|o3|o4|gpt-5|gpt-6)|deepseek-reasoner|claude-.*-5/i.test(model);
+  const body = isAnthropic
+    ? { model, system:sys, messages:[{role:'user',content:prompt}], max_tokens:8192 }
+    : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.65}) };
+
+  apiCallsCount++;
+  $('hdr-calls').textContent = `Calls: ${apiCallsCount}`;
+
+  const res = await fetch(ep, { method:'POST', headers:hdrs, body:JSON.stringify(body), signal });
+  if (!res.ok) {
+    const raw = await res.text().catch(()=>'');
+    const { clean, limitZero } = parseApiError(raw, res.status);
+    if (res.status === 429 && prefs.preset === 'gemini' && limitZero && !fallbackUsed && model !== 'gemini-3.5-flash-lite') {
+      toast(`Model "${model}" has limit:0. Switching once to gemini-3.5-flash-lite...`, 'warning');
+      prefs.model = 'gemini-3.5-flash-lite'; prefs.customModel = ''; savePrefs(); updateHeaderKeyPill();
+      return callAI(prompt, sys, signal, true, 'gemini-3.5-flash-lite');
+    }
+    if (res.status === 429) {
+      const tip = prefs.preset === 'gemini' ? `\n\n💡 Fix: Open 🔐 Setup AI Key → pick "gemini-3.5-flash-lite", OR switch to a free Groq key (console.groq.com).` : '';
+      throw new Error(`HTTP 429 (Model: ${model}): ${clean}${tip}`);
+    }
+    throw new Error(`HTTP ${res.status} (${model}): ${clean.slice(0, 260)}`);
+  }
+  const d = await res.json();
+  return isAnthropic ? (d.content?.[0]?.text||'') : (d.choices?.[0]?.message?.content||'');
+}
+
+function parseJSON(raw) {
+  let t = String(raw||'').trim();
+  const m = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) t = m[1].trim();
+  try { return JSON.parse(t); } catch {}
+  const a = t.indexOf('['), b = t.lastIndexOf(']'), c = t.indexOf('{'), d = t.lastIndexOf('}');
+  for (const sub of [a!==-1&&b>a?t.slice(a,b+1):'', c!==-1&&d>c?t.slice(c,d+1):'']) {
+    if (sub) try { return JSON.parse(sub); } catch {}
+  }
+  throw new Error('Could not parse JSON from AI response.');
+}
+
+function normalizeQs(arr, startNum=1, section='') {
+  const L = ['A','B','C','D','E'];
+  return arr.map((q, i) => {
+    const opts = {};
+    if (Array.isArray(q.options)) q.options.forEach((o, oi) => {
+      const m = String(o).match(/^\s*([A-E])[\)\.\:\s-]+\s*(.+)$/i);
+      if (m) opts[m[1].toUpperCase()] = m[2].trim(); else if (oi<5) opts[L[oi]] = String(o).trim();
+    }); else if (q.options && typeof q.options==='object') Object.entries(q.options).forEach(([k,v]) => opts[k.toUpperCase().slice(0,1)] = String(v).trim());
+    return {
+      questionNumber: startNum + i,
+      section: q.section || section || '',
+      topic: q.topic || activeTopic || 'Custom',
+      questionText: String(q.questionText || q.question || '').trim(),
+      options: Object.keys(opts).length>=2 ? opts : {A:'Option A',B:'Option B',C:'Option C',D:'Option D'},
+      correctAnswer: (String(q.correctAnswer||'A').match(/[A-E]/i)?.[0]||'A').toUpperCase(),
+      explanation: String(q.explanation||'').trim(),
+      deepExp: ''
+    };
+  });
+}
+
+function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true) {
+  const punjabi = /ਪੰਜਾਬੀ|punjabi/i.test(topic + ' ' + constraints);
+  const di = style==='case-study' || /\b(di|data interpretation|table)\b/i.test(topic);
+  const avoidList = [...new Set(avoid)].slice(-35);
+  return `Generate ${count} completely NEW ${diff} MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}. Style:${style}.
+${avoidList.length ? `STRICTLY DO NOT repeat, paraphrase, or reuse the same core item/idiom/concept as ANY of these already-asked questions:\n- ${avoidList.join('\n- ')}\n` : ''}Rules: Cover ${count} different sub-concepts. No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks?' Explanation: shortcut trick + 1-line proof.':''}
+Return ONLY JSON array:[{"questionNumber":${startNum},"questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
+}
+
+function upsertSavedSet(label, qs) {
+  if (!qs.length) return;
+  const setObj = { name: label, questions: qs, updatedAt: Date.now() };
+  let sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]').filter(s=>s.name!==label);
+  sets.unshift(setObj);
+  const popped = sets.length > 5 ? sets.pop() : null;
+  localStorage.setItem('ai_question_sets', JSON.stringify(sets));
+  renderSavedSets();
+  window.cbtPushSet?.(setObj);
+  if (popped) window.cbtDelSet?.(popped.name);
+}
+
+function autoCacheLatestSet(name, qs) {
+  upsertSavedSet(`Auto: ${name.slice(0, 26)}`, qs);
+}
+
+function renderTracker() {
+  const q = $('tracker-search').value.toLowerCase();
+  const list = $('topic-list');
+  const allItems = [...BASE_TOPICS.map(([cat,name])=>({key:`${cat}::${name}`,cat,name}))];
+  Object.entries(tracker).forEach(([k, v]) => {
+    if (!allItems.some(x => x.key === k)) allItems.unshift({ key:k, cat:v.cat||'Custom', name:v.name||k });
+  });
+  const filtered = allItems.filter(x => (trackerCat==='ALL' || x.cat===trackerCat) && (x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)));
+  list.innerHTML = filtered.map(x => {
+    const st = tracker[x.key];
+    let meta = 'Not practiced';
+    if (st && st.solved > 0) {
+      const acc = Math.round((st.correct/st.solved)*100), avg = Math.round(st.totalSec/st.solved);
+      meta = `<span class="${acc<70?'tag-weak':'tag-strong'}">${acc}%</span> • ${st.solved} Qs • ${avg}s/q`;
+    }
+    return `<div class="topic-row" data-tname="${esc(x.name)}" data-tcat="${esc(x.cat)}"><div><strong>[${esc(x.cat)}]</strong> ${esc(x.name)}</div><div class="topic-meta">${meta}</div></div>`;
+  }).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);padding:8px;">No matching topics.</p>';
+}
+
+function recordTopicStat(qObj, isCorrect, sec) {
+  const name = qObj.topic || activeTopic || 'General';
+  const match = BASE_TOPICS.find(t => t[1] === name);
+  const cat = match ? match[0] : (qObj.section || 'Custom');
+  const key = `${cat}::${name}`;
+  if (!tracker[key]) tracker[key] = { name, cat, solved:0, correct:0, totalSec:0 };
+  tracker[key].solved++;
+  if (isCorrect) tracker[key].correct++;
+  tracker[key].totalSec += Math.max(1, sec);
+  saveTracker();
+}
+
+async function generateTopicQuiz(e) {
+  e.preventDefault();
+  showBannerErr('gen-err-box', '');
+  const topic = $('ai-topic').value.trim();
+  if (!topic) return toast('Enter or select a topic first.', 'error');
+  activeTopic = topic;
+  const constraints = $('ai-constraints').value.trim();
+  const unlim = $('ai-unlimited-cb').checked;
+  const tricks = $('ai-tricks-cb').checked;
+  const targetTotal = unlim ? Infinity : (parseInt($('ai-count').value, 10) || 10);
+  const firstSz = nextBatchSize(0, targetTotal);
+  const diff = unlim ? 'easy' : $('ai-diff').value;
+  const style = $('ai-style').value;
+
+  batchCfg = targetTotal > firstSz ? { topic, constraints, diff, style, tricks, targetTotal, unlim } : null;
+  batchNum = 1; batchStop = false; batchPromise = null;
+
+  $('ai-gen-btn').disabled = true; $('gen-loader').classList.remove('hidden');
+  $('gen-progress').textContent = `Generating first ${firstSz} questions...`;
+  try {
+    const avoid = getSeenStems(topic);
+    const raw = await callAI(buildMCQPrompt(topic, constraints, diff, firstSz, style, 1, avoid, tricks), 'Exam setter. Output strictly valid JSON.');
+    questions = dedupQs(normalizeQs(parseJSON(raw), 1), [], 1);
+    rememberStems(topic, questions);
+    autoCacheLatestSet(topic, questions);
+    startExam();
+  } catch (err) {
+    batchCfg = null;
+    showBannerErr('gen-err-box', err.message);
+  } finally {
+    $('ai-gen-btn').disabled = false; $('gen-loader').classList.add('hidden');
+  }
+}
+
+function renderMockPresets() {
+  $('mock-presets-grid').innerHTML = MOCK_PRESETS.map(m => `
+    <div class="mock-card ${m.id===selectedMockId?'selected':''}" data-mid="${m.id}">
+      <h4>${esc(m.name)}</h4><p>${esc(m.desc)}</p>
+    </div>`).join('');
+}
+
+async function generateFullMock() {
+  showBannerErr('mock-err-box', '');
+  const preset = MOCK_PRESETS.find(m => m.id === selectedMockId) || MOCK_PRESETS[0];
+  const half = $('mock-half-cb').checked;
+  const factor = half ? 0.4 : 1;
+  $('start-mock-gen-btn').disabled = true; $('mock-loader').classList.remove('hidden');
+  batchCfg = null;
+  try {
+    const all = [];
+    for (const [sec, cnt] of preset.secs) {
+      const target = Math.max(5, Math.round(cnt * factor));
+      let done = 0;
+      while (done < target) {
+        const ch = Math.min(BATCH_SIZE, target - done);
+        $('mock-progress').textContent = `Generating ${sec} (${done+1}–${done+ch} of ${target})...`;
+        const secKey = `${preset.name} — ${sec}`;
+        const avoid = [...getSeenStems(secKey), ...all.map(x=>x.questionText.slice(0,90))];
+        const prompt = buildMCQPrompt(secKey, `Strict ${sec} syllabus`, 'mixed', ch, 'eduquity', all.length+1, avoid, true);
+        const raw = await callAI(prompt, 'Exam setter. Output ONLY valid JSON.');
+        const fresh = dedupQs(normalizeQs(parseJSON(raw), all.length+1, sec), all, all.length+1);
+        rememberStems(secKey, fresh);
+        all.push(...fresh);
+        done += ch;
+      }
+    }
+    questions = all;
+    activeTopic = preset.name;
+    autoCacheLatestSet(preset.name, questions);
+    $('exam-mins').value = half ? Math.max(15, Math.round(preset.mins * 0.42)) : preset.mins;
+    $('exam-scheme').value = preset.scheme;
+    startExam();
+  } catch (err) {
+    showBannerErr('mock-err-box', err.message);
+  } finally {
+    $('start-mock-gen-btn').disabled = false; $('mock-loader').classList.add('hidden');
+  }
+}
+
+async function generateDescriptive() {
+  showBannerErr('desc-err-box', '');
+  const exam = $('desc-exam').value, type = $('desc-type').value, theme = $('desc-theme').value.trim();
+  $('desc-gen-btn').disabled = true; $('desc-loader').classList.remove('hidden');
+  $('desc-eval-result').classList.add('hidden');
+  try {
+    const prompt = `Examiner for ${exam} (${type})${theme?` on "${theme}"`:''}.
+1. Recall a real PYQ (cite exam & approx year).
+2. Create a BRAND-NEW SIMILAR (not identical) prompt in that exact style.${type==='Precis'?' Include ~190-word sourcePassage.':''}
+Return ONLY JSON:{"pyqExam":"...","pyqYear":"...","pyqText":"...","similarPrompt":"...","wordLimit":${type==='Essay'?250:150},"tone":"Formal","sourcePassage":""}`;
+    const raw = await callAI(prompt, 'Output strictly valid JSON.');
+    currentDesc = parseJSON(raw);
+    $('desc-pyq-meta').textContent = `${currentDesc.pyqExam||'PYQ'} ${currentDesc.pyqYear||''}`;
+    $('desc-pyq-text').textContent = currentDesc.pyqText;
+    $('desc-limit-badge').textContent = `Target: ~${currentDesc.wordLimit||200} words • ${currentDesc.tone||'Formal'}`;
+    $('desc-sim-prompt').textContent = currentDesc.similarPrompt;
+    if (currentDesc.sourcePassage) {
+      $('desc-passage').textContent = currentDesc.sourcePassage;
+      $('desc-passage').classList.remove('hidden');
+    } else $('desc-passage').classList.add('hidden');
+    $('desc-answer').value = ''; $('desc-wc').textContent = '0'; descSecs = 0;
+    if (descTimerId) clearInterval(descTimerId);
+    descTimerId = setInterval(() => {
+      descSecs++;
+      $('desc-timer').textContent = `${String(Math.floor(descSecs/60)).padStart(2,'0')}:${String(descSecs%60).padStart(2,'0')}`;
+    }, 1000);
+    $('desc-workspace').classList.remove('hidden');
+  } catch (err) { showBannerErr('desc-err-box', err.message); }
+  finally { $('desc-gen-btn').disabled = false; $('desc-loader').classList.add('hidden'); }
+}
+
+async function evaluateDescriptive() {
+  const ans = $('desc-answer').value.trim();
+  if (ans.split(/\s+/).filter(Boolean).length < 15) return toast('Write at least 15 words before evaluating.', 'warning');
+  $('desc-eval-btn').disabled = true; $('desc-eval-loader').classList.remove('hidden');
+  try {
+    const wc = ans.split(/\s+/).filter(Boolean).length;
+    const prompt = `Grade ${$('desc-exam').value} (${$('desc-type').value}). Prompt: ${currentDesc.similarPrompt}. Limit: ${currentDesc.wordLimit} (wrote ${wc}).
+Answer: """${ans}"""
+Return ONLY JSON:{"score":18,"maxScore":25,"contentFeedback":"...","structureFeedback":"...","grammarFixes":["..."],"modelAnswer":"..."}`;
+    const raw = await callAI(prompt, 'Strict exam evaluator. Output valid JSON.');
+    const ev = parseJSON(raw);
+    if (descTimerId) clearInterval(descTimerId);
+    descHistory.unshift({ date:new Date().toLocaleDateString(), prompt:currentDesc.similarPrompt.slice(0,80), score:`${ev.score}/${ev.maxScore}` });
+    localStorage.setItem('pm_desc_hist_v1', JSON.stringify(descHistory.slice(0,20)));
+    window.cbtPush?.();
+    $('desc-eval-result').innerHTML = `
+      <h3 style="color:var(--accent);margin-bottom:8px;">Score: ${esc(ev.score)} / ${esc(ev.maxScore)}</h3>
+      <p style="font-size:0.9rem;margin-bottom:6px;"><strong>Content &amp; Relevance:</strong> ${esc(ev.contentFeedback)}</p>
+      <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Structure &amp; Word Limit:</strong> ${esc(ev.structureFeedback)}</p>
+      ${(ev.grammarFixes||[]).length ? `<div style="font-size:0.86rem;margin-bottom:10px;"><strong>Fixes:</strong><ul style="margin-left:18px;">${ev.grammarFixes.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:0.88rem;white-space:pre-line;"><strong>Model Answer:</strong>\n${esc(ev.modelAnswer)}</div>`;
+    $('desc-eval-result').classList.remove('hidden');
+  } catch (err) { showBannerErr('desc-err-box', err.message); }
+  finally { $('desc-eval-btn').disabled = false; $('desc-eval-loader').classList.add('hidden'); }
+}
+
+function renderSavedSets() {
+  const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
+  $('saved-sets-list').innerHTML = sets.length ? sets.map((s,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;">
+      <div><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
+      <div style="display:flex;gap:6px;"><button class="btn btn-primary btn-sm" onclick="loadSet(${i})">Start</button><button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button></div>
+    </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
+}
+window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; batchCfg=null; startExam(); } };
+window.delSet = i => {
+  const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
+  const [removed] = sets.splice(i,1);
+  localStorage.setItem('ai_question_sets',JSON.stringify(sets));
+  renderSavedSets();
+  if (removed?.name) window.cbtDelSet?.(removed.name);
+};
+
+function hasMoreBatches() {
+  return Boolean(batchCfg && !batchStop && nextBatchSize(questions.length, batchCfg.targetTotal) > 0);
+}
+
+function updateBatchUI() {
+  const more = hasMoreBatches();
+  $('batch-panel').classList.toggle('hidden', !more && !batchPromise);
+  if (!more && !batchPromise) return;
+  const tgt = batchCfg.targetTotal === Infinity ? '∞' : batchCfg.targetTotal;
+  $('batch-status').textContent = batchPromise
+    ? `Loading next ${nextBatchSize(questions.length, batchCfg.targetTotal)} Qs (${questions.length}/${tgt})...`
+    : `Loaded ${questions.length}/${tgt} Qs (10/batch)`;
+}
+
+function startExam() {
+  if (!questions.length) return toast('No questions to start.', 'error');
+  rules = {
+    revisit: $('rule-revisit').checked,
+    change: $('rule-change').checked,
+    review: $('rule-revisit').checked && $('rule-review').checked,
+    calc: $('rule-calc').checked
+  };
+  totalSecs = ($('exam-untimed').checked || batchCfg?.unlim) ? 0 : (parseInt($('exam-mins').value,10)||30)*60;
+  secsLeft = totalSecs; paused = false; exitIntent = false;
+  userSel = {}; flagged.clear(); locked.clear(); qTime = {}; hiddenOpts = {}; lifelines = { f50:false, exp:false, flip:false };
+  $('life-5050').disabled = false; $('life-expert').disabled = false; $('life-flip').disabled = false;
+  $('calc-open-btn').classList.toggle('hidden', !rules.calc);
+  if ($('calc-dialog').open) $('calc-dialog').close();
+  calcExpr = '0'; $('calc-disp').textContent = '0';
+  curIdx = 0; startTime = Date.now();
+  renderExamQ(); renderNav(); updateProg(); updateBatchUI(); runTimer();
+  switchView(getActiveView(), 'exam-view');
+  examLocked = true;
+}
+
+function runTimer() {
+  if (timerId) clearInterval(timerId);
+  const upd = () => {
+    const m = String(Math.floor(secsLeft/60)).padStart(2,'0'), s = String(secsLeft%60).padStart(2,'0');
+    const txt = totalSecs===0 ? `Elapsed ${m}:${s}` : `${m}:${s}`;
+    $('exam-timer-txt').textContent = txt; $('hdr-timer').textContent = `⏱️ ${txt}`;
+    $('exam-timer-box').classList.toggle('warn', totalSecs>0 && secsLeft<=300);
+  };
+  upd();
+  timerId = setInterval(() => {
+    if (paused) return;
+    const q = questions[curIdx];
+    if (q) { qTime[q.questionNumber] = (qTime[q.questionNumber]||0)+1; $('q-time-badge').textContent = `⏱️ ${qTime[q.questionNumber]}s`; }
+    if (totalSecs === 0) { secsLeft++; upd(); }
+    else { secsLeft--; upd(); if (secsLeft <= 0) { clearInterval(timerId); submitExam(); } }
+  }, 1000);
+}
+
+function renderExamQ() {
+  const q = questions[curIdx]; if (!q) return;
+  const isLocked = locked.has(q.questionNumber), immut = isLocked && !rules.change;
+  $('q-badge').textContent = `Question ${q.questionNumber}`;
+  if (q.section) { $('q-sec-badge').textContent = q.section; $('q-sec-badge').classList.remove('hidden'); } else $('q-sec-badge').classList.add('hidden');
+  $('q-time-badge').textContent = `⏱️ ${qTime[q.questionNumber]||0}s`;
+  $('q-lock-badge').classList.toggle('hidden', !isLocked);
+  $('flag-btn').classList.toggle('hidden', !rules.review);
+  $('review-next-btn').classList.toggle('hidden', !rules.review);
+  $('flag-btn').textContent = flagged.has(q.questionNumber) ? '🚩 Flagged' : '🚩 Flag';
+  $('q-text').innerHTML = formatQ(q.questionText);
+  const hid = hiddenOpts[curIdx] || [];
+  $('q-options').innerHTML = Object.entries(q.options).map(([k,v]) => `
+    <div class="option-card ${userSel[q.questionNumber]===k?'selected':''} ${immut?'locked-opt':''}" data-opt="${k}" style="${hid.includes(k)?'visibility:hidden;pointer-events:none;':''}">
+      <div class="option-letter">${k}</div><div style="flex:1;font-size:0.95rem;">${esc(v)}</div>
+    </div>`).join('');
+  $('prev-q-btn').disabled = curIdx===0 || !rules.revisit;
+  $('next-q-btn').textContent = (curIdx===questions.length-1 && !hasMoreBatches()) ? 'Finish →' : 'Next →';
+}
+
+function renderNav() {
+  $('exam-nav').innerHTML = questions.map((q,i) => {
+    const cls = ['nav-box'];
+    if (i===curIdx) cls.push('current');
+    if (locked.has(q.questionNumber)) cls.push('locked'); else if (userSel[q.questionNumber]) cls.push('answered');
+    if (rules.review && flagged.has(q.questionNumber)) cls.push('flagged');
+    if (!rules.revisit && i!==curIdx) cls.push('disabled');
+    return `<div class="${cls.join(' ')}" data-nidx="${i}">${q.questionNumber}</div>`;
+  }).join('');
+}
+
+function updateProg() {
+  const ans = Object.keys(userSel).filter(k=>userSel[k]).length;
+  const totalDisp = batchCfg && !batchStop ? (batchCfg.targetTotal === Infinity ? `${questions.length}+` : batchCfg.targetTotal) : questions.length;
+  const denom = (batchCfg && !batchStop && batchCfg.targetTotal !== Infinity) ? batchCfg.targetTotal : questions.length;
+  $('exam-prog-bar').style.width = `${denom ? (ans/denom)*100 : 0}%`;
+  $('exam-prog-txt').textContent = `Answered ${ans} of ${totalDisp}`;
+  if (hasMoreBatches() && !batchPromise && (questions.length - 1 - curIdx) <= 4) fetchNextBatch();
+}
+
+function fetchNextBatch() {
+  if (batchPromise) return batchPromise;
+  if (!hasMoreBatches()) return Promise.resolve();
+  const sz = nextBatchSize(questions.length, batchCfg.targetTotal);
+  if (sz <= 0) return Promise.resolve();
+  batchAbort = new AbortController();
+  batchPromise = (async () => {
+    try {
+      const nextB = batchNum + 1, start = questions.length + 1;
+      const diff = batchCfg.unlim ? (nextB <= 2 ? 'medium' : 'hard') : batchCfg.diff;
+      const avoid = [...getSeenStems(batchCfg.topic), ...questions.map(x => x.questionText.slice(0, 90))];
+      const raw = await callAI(buildMCQPrompt(batchCfg.topic, batchCfg.constraints, diff, sz, batchCfg.style, start, avoid, batchCfg.tricks), 'Exam setter. Output ONLY valid JSON.', batchAbort.signal);
+      const fresh = dedupQs(normalizeQs(parseJSON(raw), start), questions, start);
+      rememberStems(batchCfg.topic, fresh);
+      questions.push(...fresh);
+      batchNum = nextB;
+      autoCacheLatestSet(batchCfg.topic, questions);
+      renderNav(); renderExamQ(); updateProg();
+    } catch (err) {
+      if (err.name !== 'AbortError') toast(`Batch load paused: ${err.message}`, 'error');
+    } finally {
+      batchPromise = null; updateBatchUI();
+    }
+  })();
+  updateBatchUI();
+  return batchPromise;
+}
+
+function submitExam() {
+  if (timerId) clearInterval(timerId);
+  examLocked = false; exitIntent = true; batchStop = true;
+  if (batchAbort) batchAbort.abort();
+  $('submit-dialog').close();
+  if ($('calc-dialog').open) $('calc-dialog').close();
+  endTime = Date.now();
+
+  const sch = SCHEMES[$('exam-scheme').value] || SCHEMES['1_0'];
+  let ok=0, bad=0, skip=0; const secMap = {};
+  questions.forEach(q => {
+    const sel = userSel[q.questionNumber], isOk = sel === q.correctAnswer;
+    if (sel) recordTopicStat(q, isOk, qTime[q.questionNumber]||10);
+    if (!sel) skip++; else if (isOk) ok++; else bad++;
+    if (q.section) {
+      if (!secMap[q.section]) secMap[q.section] = { ok:0, bad:0, skip:0, tot:0 };
+      secMap[q.section].tot++;
+      if (!sel) secMap[q.section].skip++; else if (isOk) secMap[q.section].ok++; else secMap[q.section].bad++;
+    }
+  });
+  renderTracker();
+  const maxM = questions.length * sch.ok, netM = ok*sch.ok - bad*sch.bad;
+  const pct = maxM>0 ? Math.max(0, Math.round((netM/maxM)*100)) : 0;
+  const acc = (ok+bad)>0 ? Math.round((ok/(ok+bad))*100) : 0;
+  const fmt = n => Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/,'');
+  $('res-pct').textContent = `${pct}%`; $('res-frac').textContent = `${ok} / ${questions.length}`;
+  $('res-ok').textContent = ok; $('res-bad').textContent = bad; $('res-skip').textContent = skip; $('res-acc').textContent = `${acc}%`;
+  $('res-marks').textContent = `${fmt(netM)} / ${fmt(maxM)}`; $('res-marks-lbl').textContent = sch.lbl;
+  $('res-banner').textContent = pct >= prefs.pass ? 'PASSED' : 'FAILED';
+  $('res-banner').className = `pill ${pct>=prefs.pass?'ok':'err'}`;
+  const rw = $('retry-wrong-btn');
+  rw.classList.toggle('hidden', bad === 0);
+  rw.textContent = `🔁 Retry Wrong Only (${bad})`;
+  const elapsed = Math.max(1, Math.round((endTime - startTime)/1000));
+  $('res-time').textContent = `Time: ${Math.floor(elapsed/60)}m ${elapsed%60}s • Avg ${(elapsed/questions.length).toFixed(1)}s/Q`;
+  $('res-sections').innerHTML = Object.keys(secMap).length
+    ? `<strong>Section Breakdown:</strong><br>` + Object.entries(secMap).map(([s,d])=>`<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${esc(s)}</span><span>${d.ok}/${d.tot} (✓${d.ok} ✗${d.bad})</span></div>`).join('')
+    : '';
+  $('res-filter').value = 'all';
+  renderResultsReview();
+  switchView('exam-view', 'results-view');
+}
+
+function renderResultsReview() {
+  const f = $('res-filter').value;
+  $('res-list').innerHTML = questions.map((q, qi) => {
+    const sel = userSel[q.questionNumber], st = !sel?'skipped':(sel===q.correctAnswer?'correct':'wrong');
+    if (f!=='all' && f!==st) return '';
+    return `<div class="review-card ${st}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <strong>Q${q.questionNumber} ${q.section?`(${esc(q.section)})`:''} • ⏱️ ${qTime[q.questionNumber]||0}s</strong>
+        <span class="pill ${st==='correct'?'ok':(st==='wrong'?'err':'')}">${st.toUpperCase()}</span>
+      </div>
+      <div style="margin-bottom:8px;">${formatQ(q.questionText)}</div>
+      ${Object.entries(q.options).map(([k,v])=>`<div class="opt-rev ${k===q.correctAnswer?'ok':(k===sel&&st==='wrong'?'bad':'')}"><strong>${k})</strong> ${esc(v)}</div>`).join('')}
+      ${q.explanation ? `<div style="margin-top:8px;padding:10px;border-radius:8px;background:var(--accent-light);font-size:0.86rem;">${esc(q.explanation)}</div>` : ''}
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-secondary btn-sm" onclick="openInGemini(${qi})">↗ Ask in Gemini</button>
+        <button class="btn btn-primary btn-sm" onclick="explainRes(${qi})">✨ Explain in Detail</button>
+      </div>
+      <div id="deep-box-${qi}" class="deep-box ${q.deepExp?'':'hidden'}">${esc(q.deepExp||'')}</div>
+    </div>`;
+  }).join('') || '<p style="color:var(--text-muted)">No questions match this filter.</p>';
+}
+
+function buildDetailPrompt(q) {
+  const sel = userSel[q.questionNumber] || 'Skipped';
+  const opts = Object.entries(q.options).map(([k,v]) => `${k}) ${v}`).join('\n');
+  return `Question (${q.topic || activeTopic || 'Exam'}):\n${q.questionText}\n\nOptions:\n${opts}\n\nCorrect Answer: ${q.correctAnswer} | My Choice: ${sel}\n\nExplain in detail:\n- If this is Maths/Quant/Reasoning: show clear step-by-step working with the reason behind each step, plus why the wrong choices are common traps.\n- If this is English/Vocab/One-Word Substitution/GK/Punjabi: explain ALL 4 options (A, B, C, D) individually so I learn every option, and why ${q.correctAnswer} is right.`;
+}
+
+window.explainRes = async qi => {
+  const q = questions[qi], box = $(`deep-box-${qi}`);
+  if (q.deepExp) { box.classList.toggle('hidden'); return; }
+  box.classList.remove('hidden');
+  box.textContent = 'Generating detailed explanation...';
+  try {
+    q.deepExp = (await callAI(buildDetailPrompt(q), 'Clear Indian competitive exam tutor. Plain readable text with bullet points.')).trim();
+    box.textContent = q.deepExp;
+  } catch (e) { box.textContent = e.message; }
+};
+
+window.openInGemini = async qi => {
+  const q = questions[qi];
+  const prompt = buildDetailPrompt(q) + '\n\nWait for my follow-up doubts after explaining.';
+  try {
+    await navigator.clipboard.writeText(prompt);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = prompt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+  toast('Prompt copied! Paste into Gemini.', 'success');
+  window.open('https://gemini.google.com/app', '_blank', 'noopener');
+};
+
+window.cbtReloadLocal = () => {
+  tracker = JSON.parse(localStorage.getItem('pm_tracker_v1')||'{}');
+  seenBank = JSON.parse(localStorage.getItem('pm_seen_v1')||'{}');
+  descHistory = JSON.parse(localStorage.getItem('pm_desc_hist_v1')||'[]');
+  prefs = Object.assign(prefs, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
+  document.documentElement.setAttribute('data-theme', prefs.theme);
+  updateHeaderKeyPill(); renderTracker(); renderSavedSets();
+};
+
+function getActiveView() { return ['setup-view','exam-view','results-view'].find(id => $(id).classList.contains('active')) || 'setup-view'; }
+function switchView(from, to) {
+  $(from).classList.remove('active'); $(to).classList.add('active');
+  $('hdr-new-btn').classList.toggle('hidden', to==='setup-view');
+  $('hdr-timer').classList.toggle('hidden', to!=='exam-view');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function sortFreeGeminiFirst(models) {
+  const blocked = /embedding|imagen|veo|tts|image|audio|live|robotics|computer-use|deep-research|banana|argon|carbon|neon|3\.1-pro|pro-preview/i;
+  const filtered = models.filter(id => !blocked.test(id));
+  const priority = ['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-2.5-flash'];
+  return filtered.sort((a, b) => {
+    const ia = priority.indexOf(a), ib = priority.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.setAttribute('data-theme', prefs.theme);
+  updateHeaderKeyPill();
+  renderTracker();
+  renderSavedSets();
+  renderMockPresets();
+
+  $('setup-tabs').addEventListener('click', e => {
+    const b = e.target.closest('.mode-tab'); if (!b) return;
+    document.querySelectorAll('.mode-tab').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    ['topic','mock','desc'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', b.dataset.tab!==t));
+  });
+
+  $('theme-btn').addEventListener('click', () => {
+    prefs.theme = prefs.theme==='dark'?'kbc':(prefs.theme==='kbc'?'light':'dark');
+    document.documentElement.setAttribute('data-theme', prefs.theme); savePrefs();
+  });
+
+  $('tracker-cats').addEventListener('click', e => {
+    const b = e.target.closest('.cat-pill'); if (!b) return;
+    document.querySelectorAll('.cat-pill').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    trackerCat = b.dataset.cat; renderTracker();
+  });
+  $('tracker-search').addEventListener('input', renderTracker);
+  $('topic-list').addEventListener('click', e => {
+    const r = e.target.closest('.topic-row'); if (!r) return;
+    $('ai-topic').value = r.dataset.tname;
+    toast(`Selected: ${r.dataset.tname}`, 'info');
+  });
+  $('reset-tracker-btn').addEventListener('click', () => { tracker={}; seenBank={}; localStorage.removeItem('pm_seen_v1'); saveTracker(); renderTracker(); });
+
+  $('mock-presets-grid').addEventListener('click', e => {
+    const c = e.target.closest('.mock-card'); if (!c) return;
+    selectedMockId = c.dataset.mid; renderMockPresets();
+  });
+  $('start-mock-gen-btn').addEventListener('click', generateFullMock);
+
+  $('ai-count').addEventListener('input', e => $('ai-count-val').textContent = e.target.value);
+  $('ai-unlimited-cb').addEventListener('change', e => $('count-wrap').classList.toggle('hidden', e.target.checked));
+  $('exam-untimed').addEventListener('change', e => $('exam-mins').disabled = e.target.checked);
+  $('topic-form').addEventListener('submit', generateTopicQuiz);
+
+  $('desc-gen-btn').addEventListener('click', generateDescriptive);
+  $('desc-answer').addEventListener('input', e => $('desc-wc').textContent = e.target.value.trim().split(/\s+/).filter(Boolean).length);
+  $('desc-eval-btn').addEventListener('click', evaluateDescriptive);
+
+  $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
+  $('import-json-input').addEventListener('change', e => {
+    const f = e.target.files?.[0]; if(!f) return;
+    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); batchCfg=null; startExam(); } catch(err){ toast(err.message,'error'); } e.target.value=''; }; r.readAsText(f);
+  });
+
+  $('q-options').addEventListener('click', e => {
+    const card = e.target.closest('.option-card'); if (!card) return;
+    const q = questions[curIdx];
+    if (locked.has(q.questionNumber) && !rules.change) return toast('Locked!', 'warning');
+    userSel[q.questionNumber] = card.dataset.opt;
+    renderExamQ(); renderNav(); updateProg();
+  });
+  $('exam-nav').addEventListener('click', e => {
+    const b = e.target.closest('.nav-box'); if(!b || b.classList.contains('disabled')) return;
+    curIdx = Number(b.dataset.nidx); renderExamQ(); renderNav(); updateProg();
+  });
+  $('prev-q-btn').addEventListener('click', () => { if(curIdx>0 && rules.revisit){ curIdx--; renderExamQ(); renderNav(); } });
+  $('next-q-btn').addEventListener('click', async () => {
+    if (curIdx < questions.length - 1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
+    else if (hasMoreBatches() || batchPromise) {
+      await fetchNextBatch();
+      if (curIdx < questions.length - 1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
+    } else $('submit-trigger').click();
+  });
+  $('clear-ans-btn').addEventListener('click', () => { const q=questions[curIdx]; if(locked.has(q.questionNumber)&&!rules.change)return; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); renderExamQ(); renderNav(); updateProg(); });
+  $('flag-btn').addEventListener('click', () => { const q=questions[curIdx]; flagged.has(q.questionNumber)?flagged.delete(q.questionNumber):flagged.add(q.questionNumber); renderExamQ(); renderNav(); });
+  $('review-next-btn').addEventListener('click', () => { flagged.add(questions[curIdx].questionNumber); $('next-q-btn').click(); });
+  $('lock-next-btn').addEventListener('click', () => { const q=questions[curIdx]; if(!userSel[q.questionNumber]) return toast('Select an option first.','warning'); locked.add(q.questionNumber); flagged.delete(q.questionNumber); $('next-q-btn').click(); });
+  $('pause-btn').addEventListener('click', () => { paused=true; $('pause-btn').classList.add('hidden'); $('resume-btn').classList.remove('hidden'); });
+  $('resume-btn').addEventListener('click', () => { paused=false; $('resume-btn').classList.add('hidden'); $('pause-btn').classList.remove('hidden'); });
+  $('batch-stop-btn').addEventListener('click', () => { batchStop=true; if(batchAbort)batchAbort.abort(); updateBatchUI(); renderExamQ(); updateProg(); });
+  $('submit-trigger').addEventListener('click', () => {
+    const ans = Object.keys(userSel).filter(k=>userSel[k]).length;
+    $('sub-msg').textContent = `Answered ${ans} of ${questions.length} loaded questions.`;
+    $('sub-warn').textContent = (questions.length-ans)>0 ? `⚠️ ${questions.length-ans} unanswered.` : '';
+    $('submit-dialog').showModal();
+  });
+  $('sub-confirm-btn').addEventListener('click', submitExam);
+
+  $('calc-open-btn').addEventListener('click', () => { if (rules.calc) $('calc-dialog').showModal(); });
+  $('calc-grid').addEventListener('click', e => {
+    const k = e.target.dataset.ck; if (!k) return;
+    if (calcExpr === 'Error' && k !== 'C') calcExpr = '0';
+    if (k === 'C') calcExpr = '0';
+    else if (k === 'BK') calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : '0';
+    else if (k === '=') { const v = calcEval(calcExpr); calcExpr = v === null ? 'Error' : String(v); }
+    else if (k === 'SQRT' || k === 'SQ' || k === '%') {
+      const v = calcEval(calcExpr);
+      if (v === null || (k === 'SQRT' && v < 0)) calcExpr = 'Error';
+      else calcExpr = String(Number((k === 'SQRT' ? Math.sqrt(v) : (k === 'SQ' ? v*v : v/100)).toFixed(8)));
+    } else {
+      calcExpr = (calcExpr === '0' && /^[0-9(]$/.test(k)) ? k : calcExpr + k;
+    }
+    $('calc-disp').textContent = calcExpr;
+  });
+
+  $('life-5050').addEventListener('click', () => {
+    if (lifelines.f50) return toast('50-50 already used.','warning');
+    const q = questions[curIdx], wrong = Object.keys(q.options).filter(k=>k!==q.correctAnswer);
+    if (wrong.length<2) return;
+    hiddenOpts[curIdx] = wrong.sort(()=>0.5-Math.random()).slice(0,2);
+    lifelines.f50 = true; $('life-5050').disabled = true; renderExamQ();
+  });
+  $('life-expert').addEventListener('click', () => {
+    if (lifelines.exp) return toast('Expert already used.','warning');
+    const q = questions[curIdx]; lifelines.exp = true; $('life-expert').disabled = true;
+    $('exp-body').innerHTML = `<p><strong>Suggested: Option ${esc(q.correctAnswer)}</strong></p><p style="margin-top:8px;font-size:0.9rem;">${esc(q.explanation||'Based on syllabus principles.')}</p>`;
+    $('expert-dialog').showModal();
+  });
+  $('life-flip').addEventListener('click', async () => {
+    if (lifelines.flip) return toast('Flip already used.','warning');
+    const q = questions[curIdx], topic = q.topic||activeTopic||'General';
+    try {
+      const avoid = [...getSeenStems(topic), ...questions.map(x=>x.questionText.slice(0,90))];
+      const raw = await callAI(buildMCQPrompt(topic, '', 'medium', 1, 'eduquity', q.questionNumber, avoid), 'Output valid JSON array of 1 item.');
+      const nq = normalizeQs(parseJSON(raw), q.questionNumber, q.section)[0];
+      rememberStems(topic, [nq]);
+      questions[curIdx] = nq; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); flagged.delete(q.questionNumber);
+      lifelines.flip = true; $('life-flip').disabled = true; renderExamQ(); renderNav();
+    } catch (e) { toast(e.message, 'error'); }
+  });
+
+  $('res-filter').addEventListener('change', renderResultsReview);
+  $('retry-wrong-btn').addEventListener('click', () => {
+    const wrongQs = getWrongQs(questions, userSel);
+    if (!wrongQs.length) return;
+    questions = shuffleRetryQs(wrongQs);
+    batchCfg = null;
+    startExam();
+  });
+  $('retake-btn').addEventListener('click', () => {
+    questions = shuffleRetryQs(questions);
+    batchCfg = null;
+    startExam();
+  });
+  $('res-save-set-btn').addEventListener('click', () => {
+    const n = prompt('Name this question set:', activeTopic || 'My Exam Set');
+    if (!n || !n.trim()) return;
+    upsertSavedSet(n.trim(), questions);
+    toast('Saved!', 'success');
+  });
+  $('new-exam-btn').addEventListener('click', () => { examLocked=false; switchView(getActiveView(),'setup-view'); });
+  $('hdr-new-btn').addEventListener('click', () => { if(getActiveView()==='exam-view') $('cancel-dialog').showModal(); else switchView(getActiveView(),'setup-view'); });
+  $('cancel-no-btn').addEventListener('click', () => $('cancel-dialog').close());
+  $('cancel-yes-btn').addEventListener('click', () => { $('cancel-dialog').close(); if($('calc-dialog').open)$('calc-dialog').close(); examLocked=false; batchStop=true; if(batchAbort)batchAbort.abort(); if(timerId)clearInterval(timerId); switchView('exam-view','setup-view'); });
+  $('exp-set-json-btn').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(questions,null,2)); a.download='cbtmaster_set.json'; a.click();
+  });
+  $('exp-json-btn').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({questions,userSel},null,2)); a.download='cbtmaster_results.json'; a.click();
+  });
+  $('exp-csv-btn').addEventListener('click', () => {
+    let csv = 'QNum,Question,YourChoice,Correct,TimeSec\n';
+    questions.forEach(q => csv += `${q.questionNumber},"${q.questionText.replace(/"/g,'""')}",${userSel[q.questionNumber]||''},${q.correctAnswer},${qTime[q.questionNumber]||0}\n`);
+    const a = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='cbtmaster_results.csv'; a.click();
+  });
+
+  function syncModalPreset(pk) {
+    const p = PRESETS[pk]||PRESETS.gemini, list = liveModels[pk]||p.models;
+    $('cfg-endpoint').value = p.ep;
+    $('cfg-model').innerHTML = list.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    if (list.includes(prefs.model)) $('cfg-model').value = prefs.model;
+    $('cfg-key').value = getKey(pk);
+  }
+  $('hdr-api-btn').addEventListener('click', () => {
+    $('cfg-provider').value = prefs.preset;
+    $('cfg-custom-model').value = prefs.customModel||'';
+    $('cfg-session-only').checked = prefs.sessionOnly;
+    $('cfg-pass').value = prefs.pass;
+    $('cfg-test-msg').textContent = '';
+    syncModalPreset(prefs.preset);
+    $('cfg-endpoint').value = prefs.ep || PRESETS[prefs.preset].ep;
+    $('api-dialog').showModal();
+  });
+  $('cfg-provider').addEventListener('change', e => syncModalPreset(e.target.value));
+  $('cfg-key').addEventListener('input', e => {
+    const det = detectProvider(e.target.value.trim());
+    if (det && det !== $('cfg-provider').value) { $('cfg-provider').value = det; syncModalPreset(det); $('cfg-key').value = e.target.value.trim(); }
+  });
+  $('cfg-vis-btn').addEventListener('click', () => $('cfg-key').type = $('cfg-key').type==='password'?'text':'password');
+  $('cfg-test-btn').addEventListener('click', async () => {
+    const pk = $('cfg-provider').value, k = $('cfg-key').value.trim(), p = PRESETS[pk];
+    if (!k) return $('cfg-test-msg').textContent = 'Enter a key first.';
+    $('cfg-test-msg').textContent = 'Testing & syncing free-tier models...';
+    try {
+      if (p.mep) {
+        const hdr = pk==='gemini'?{'x-goog-api-key':k}:(pk==='anthropic'?{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Authorization':`Bearer ${k}`});
+        const r = await fetch(p.mep, { headers: hdr });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        const rawIds = pk==='gemini'
+          ? (d.models||[]).filter(x=>x.supportedGenerationMethods?.includes('generateContent')).map(x=>x.name.replace('models/',''))
+          : (d.data||[]).map(x=>x.id).slice(0,50);
+        const ms = pk==='gemini' ? sortFreeGeminiFirst(rawIds) : rawIds;
+        if (ms.length) {
+          liveModels[pk] = ms;
+          $('cfg-model').innerHTML = ms.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+          $('cfg-model').value = ms[0];
+        }
+      }
+      $('cfg-test-msg').style.color = 'var(--success)';
+      $('cfg-test-msg').textContent = `✓ Key valid! Top model selected: ${$('cfg-model').value}`;
+    } catch (e) { $('cfg-test-msg').style.color = 'var(--error)'; $('cfg-test-msg').textContent = `✗ ${e.message}`; }
+  });
+  $('cfg-save-btn').addEventListener('click', () => {
+    const pk = $('cfg-provider').value;
+    prefs.sessionOnly = $('cfg-session-only').checked;
+    prefs.preset = pk; prefs.model = $('cfg-model').value; prefs.customModel = $('cfg-custom-model').value.trim();
+    prefs.ep = $('cfg-endpoint').value.trim(); prefs.pass = parseInt($('cfg-pass').value,10)||50;
+    setKey($('cfg-key').value, pk); savePrefs(); updateHeaderKeyPill(); $('api-dialog').close(); toast('API settings saved!', 'success');
+  });
+  $('cfg-clear-btn').addEventListener('click', () => { setKey('', $('cfg-provider').value); $('cfg-key').value=''; updateHeaderKeyPill(); toast('Key cleared.','info'); });
+
+  document.addEventListener('click', e => { if(e.target.dataset.close) $(e.target.dataset.close).close(); });
+  document.addEventListener('visibilitychange', () => { if(document.hidden && examLocked && !exitIntent) $('cancel-dialog').showModal(); });
+});
+
+if ('serviceWorker' in navigator) {
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; window.location.reload(); }
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(()=>{});
+  });
+}
+</script>
+
+<!-- Firebase Auth + Firestore Subcollection Sync (1 doc per saved set; AI keys stay local) -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCddn6zx8jBdX-s_psbXC_obuLYQfgDhpc",
+  authDomain: "cbtmaster-daba0.firebaseapp.com",
+  projectId: "cbtmaster-daba0",
+  storageBucket: "cbtmaster-daba0.firebasestorage.app",
+  messagingSenderId: "195076652502",
+  appId: "1:195076652502:web:591bf5adb6671789723877"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+const $ = id => document.getElementById(id);
+let curUser = null, pushTimer = null;
+
+const setDocId = name => String(name || '').toLowerCase().replace(/[^a-z0-9\u0A00-\u0A7F]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || ('set_' + Date.now());
+console.assert(setDocId('Auto: SSC CGL!') === 'auto_ssc_cgl', 'setDocId check');
+
+function mergeTrackers(localT, cloudT) {
+  const out = { ...cloudT };
+  Object.entries(localT || {}).forEach(([k, v]) => {
+    if (!out[k] || (v.solved || 0) > (out[k].solved || 0)) out[k] = v;
+  });
+  return out;
+}
+
+function readMetaPayload() {
+  return {
+    tracker: JSON.parse(localStorage.getItem('pm_tracker_v1') || '{}'),
+    seenBank: JSON.parse(localStorage.getItem('pm_seen_v1') || '{}'),
+    descHistory: JSON.parse(localStorage.getItem('pm_desc_hist_v1') || '[]'),
+    prefs: JSON.parse(localStorage.getItem('pm_prefs_v2') || '{}'),
+    updatedAt: Date.now()
+  };
+}
+
+async function pushMeta(immediate = false) {
+  if (!curUser) return;
+  clearTimeout(pushTimer);
+  const run = async () => {
+    try {
+      await setDoc(doc(db, 'users', curUser.uid), readMetaPayload(), { merge: true });
+      $('auth-sync-status').textContent = `Last synced: ${new Date().toLocaleTimeString()}`;
+    } catch (e) { $('auth-sync-status').textContent = `Sync error: ${e.message}`; }
+  };
+  if (immediate) await run(); else pushTimer = setTimeout(run, 1200);
+}
+
+async function pushSingleSet(setObj) {
+  if (!curUser || !setObj?.name) return;
+  try {
+    await setDoc(doc(db, 'users', curUser.uid, 'sets', setDocId(setObj.name)), {
+      name: setObj.name,
+      questions: setObj.questions || [],
+      updatedAt: setObj.updatedAt || Date.now()
+    });
+  } catch (e) { $('auth-sync-status').textContent = `Set sync error: ${e.message}`; }
+}
+
+async function delSingleSet(name) {
+  if (!curUser || !name) return;
+  try { await deleteDoc(doc(db, 'users', curUser.uid, 'sets', setDocId(name))); } catch {}
+}
+
+window.cbtPush = () => pushMeta(false);
+window.cbtPushSet = pushSingleSet;
+window.cbtDelSet = delSingleSet;
+
+async function pullAndMerge(user) {
+  try {
+    const [metaSnap, setsSnap] = await Promise.all([
+      getDoc(doc(db, 'users', user.uid)),
+      getDocs(collection(db, 'users', user.uid, 'sets'))
+    ]);
+    const l = readMetaPayload();
+    const localSets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
+    const cloudSets = setsSnap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    if (metaSnap.exists()) {
+      const c = metaSnap.data();
+      // Include any v17 legacy savedSets during migration
+      if (Array.isArray(c.savedSets) && !cloudSets.length) cloudSets.push(...c.savedSets);
+      const mergedT = mergeTrackers(l.tracker, c.tracker || {});
+      const mergedSeen = { ...(c.seenBank || {}) };
+      Object.entries(l.seenBank || {}).forEach(([k, arr]) => {
+        mergedSeen[k] = [...new Set([...(mergedSeen[k] || []), ...arr])].slice(-40);
+      });
+      const mergedDesc = [...(l.descHistory || []), ...(c.descHistory || [])].slice(0, 20);
+      localStorage.setItem('pm_tracker_v1', JSON.stringify(mergedT));
+      localStorage.setItem('pm_seen_v1', JSON.stringify(mergedSeen));
+      localStorage.setItem('pm_desc_hist_v1', JSON.stringify(mergedDesc));
+      if (c.prefs) localStorage.setItem('pm_prefs_v2', JSON.stringify({ ...c.prefs, ...l.prefs }));
+    }
+
+    const seenNames = new Set();
+    const mergedSets = [...localSets, ...cloudSets]
+      .filter(s => s?.name && Array.isArray(s.questions) && !seenNames.has(s.name) && seenNames.add(s.name))
+      .slice(0, 5);
+    localStorage.setItem('ai_question_sets', JSON.stringify(mergedSets));
+    window.cbtReloadLocal?.();
+
+    const cloudIds = new Set(setsSnap.docs.map(d => d.id));
+    await Promise.all([
+      pushMeta(true),
+      ...mergedSets.filter(s => !cloudIds.has(setDocId(s.name))).map(pushSingleSet)
+    ]);
+  } catch (e) { $('auth-sync-status').textContent = `Sync warning: ${e.message}`; }
+}
+
+const showAuthErr = m => { const el = $('auth-err'); el.textContent = m || ''; el.classList.toggle('hidden', !m); };
+
+onAuthStateChanged(auth, async user => {
+  curUser = user;
+  const btn = $('hdr-auth-btn');
+  if (user) {
+    const label = (user.displayName || user.email || 'Account').split(/[@ ]/)[0].slice(0, 12);
+    btn.textContent = `☁️ ${label}`; btn.className = 'pill ok';
+    $('auth-user-email').textContent = user.email || user.displayName;
+    $('auth-logged-out').classList.add('hidden');
+    $('auth-logged-in').classList.remove('hidden');
+    await pullAndMerge(user);
+  } else {
+    btn.textContent = '👤 Sign In'; btn.className = 'pill';
+    $('auth-logged-out').classList.remove('hidden');
+    $('auth-logged-in').classList.add('hidden');
+  }
+});
+
+$('hdr-auth-btn').addEventListener('click', () => { showAuthErr(''); $('auth-dialog').showModal(); });
+$('auth-google-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
+  } catch (e) { showAuthErr(`${e.message}\nTip: If popup is blocked in standalone PWA, use Email & Password below.`); }
+});
+$('auth-signin-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  try {
+    await signInWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-pass').value);
+    $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
+  } catch (e) { showAuthErr(e.message); }
+});
+$('auth-signup-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  try {
+    await createUserWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-pass').value);
+    $('auth-dialog').close(); window.cbtToast?.('Account created & synced!', 'success');
+  } catch (e) { showAuthErr(e.message); }
+});
+$('auth-sync-now-btn').addEventListener('click', async () => {
+  const localSets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
+  await Promise.all([pushMeta(true), ...localSets.map(pushSingleSet)]);
+  window.cbtToast?.('Synced to cloud!', 'success');
+});
+$('auth-signout-btn').addEventListener('click', async () => { await signOut(auth); $('auth-dialog').close(); window.cbtToast?.('Signed out.', 'info'); });
+</script>
+</body>
+</html>
