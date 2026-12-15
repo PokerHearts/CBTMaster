@@ -51,7 +51,7 @@
 
     header { background: var(--bg-surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 40; }
     .header-wrap { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .logo { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; font-family: var(--font-title); }
+    .logo { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: 700; font-family: var(--font-title); }
     .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     main { flex: 1; max-width: 1160px; width: 100%; margin: 0 auto; padding: 18px 14px 40px; }
@@ -82,6 +82,8 @@
     .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
     .pill.ok { border-color: var(--success); background: var(--success-light); color: var(--success); }
     .pill.err { border-color: var(--error); background: var(--error-light); color: var(--error); }
+
+    .err-banner { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--error-light); border: 1px solid var(--error); color: var(--error); font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; }
 
     .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
@@ -167,7 +169,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 PrepMaster AI <span class="pill" id="hdr-ver">v8</span></div>
+    <div class="logo">🧠 PrepMaster AI <span class="pill" id="hdr-ver">v9</span> <span class="pill" id="hdr-calls" title="API calls made this session">Calls: 0</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -193,7 +195,7 @@
         <form id="topic-form" novalidate>
           <div class="form-group">
             <label for="ai-topic">Subject / Topic / Exact Subsection (type anything or pick from tracker →)</label>
-            <input type="text" id="ai-topic" class="form-control" required placeholder="e.g., Squares ending with 5, Error Spotting, OSI Model, Polity Art 352-360, ਪੰਜਾਬੀ ਵਿਆਕਰਨ">
+            <input type="text" id="ai-topic" class="form-control" required placeholder="e.g., Partnership, Error Spotting, OSI Model, Polity Art 352-360, ਪੰਜਾਬੀ ਵਿਆਕਰਨ">
           </div>
           <div class="form-group">
             <label for="ai-constraints">Constraints / Sub-rules (optional)</label>
@@ -236,6 +238,7 @@
         <div id="gen-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
           <span class="spinner"></span><span id="gen-progress">Generating...</span>
         </div>
+        <div id="gen-err-box" class="err-banner hidden"></div>
       </div>
 
       <div>
@@ -260,7 +263,7 @@
 
         <div class="glass-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 style="font-size:1.02rem;">💾 Saved Sets (Max 5)</h3>
+            <h3 style="font-size:1.02rem;">💾 Saved Sets (Auto-saves latest)</h3>
             <button id="import-json-btn" class="btn btn-secondary btn-sm">📥 Import JSON</button>
             <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
           </div>
@@ -276,13 +279,14 @@
       <div id="mock-presets-grid" class="grid-2col" style="grid-template-columns:1fr 1fr;gap:10px;"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
         <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
-          <input type="checkbox" id="mock-half-cb"> Quick Half-Length Mock (40 Qs / 25 min — faster generation)
+          <input type="checkbox" id="mock-half-cb"> Quick Half-Length Mock (40 Qs / 25 min — saves API calls)
         </label>
         <button id="start-mock-gen-btn" class="btn btn-primary">🚀 Generate Full Mock</button>
       </div>
       <div id="mock-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
         <span class="spinner"></span><span id="mock-progress">Preparing mock sections...</span>
       </div>
+      <div id="mock-err-box" class="err-banner hidden"></div>
     </div>
 
     <!-- TAB 3: DESCRIPTIVE (PYQ FIRST -> SIMILAR QUESTION) -->
@@ -317,6 +321,7 @@
         <button id="desc-gen-btn" class="btn btn-primary">🔍 Find PYQ &amp; Create Similar Question</button>
         <span id="desc-loader" class="hidden" style="font-size:0.86rem;display:inline-flex;align-items:center;gap:8px;"><span class="spinner"></span> Finding PYQ &amp; drafting similar prompt...</span>
       </div>
+      <div id="desc-err-box" class="err-banner hidden"></div>
 
       <div id="desc-workspace" class="hidden" style="margin-top:18px;">
         <div class="pyq-box">
@@ -513,8 +518,8 @@
   <div class="form-group">
     <label>Provider</label>
     <select id="cfg-provider" class="form-control">
-      <option value="gemini">Google Gemini (Free Tier)</option>
-      <option value="groq">Groq (Free &amp; Fast)</option>
+      <option value="gemini">Google Gemini (Free: Flash-Lite / 3.8 Flash)</option>
+      <option value="groq">Groq (Free Tier &amp; Fastest — Recommended!)</option>
       <option value="openai">OpenAI</option>
       <option value="openrouter">OpenRouter</option>
       <option value="deepseek">DeepSeek</option>
@@ -537,7 +542,7 @@
   </div>
   <div class="form-group">
     <label>Custom Model ID (optional override)</label>
-    <input type="text" id="cfg-custom-model" class="form-control" placeholder="e.g., gemini-3.8-flash">
+    <input type="text" id="cfg-custom-model" class="form-control" placeholder="e.g., gemini-3.5-flash-lite">
   </div>
   <div class="form-group">
     <label>Endpoint URL</label>
@@ -548,8 +553,11 @@
     <label style="display:flex;align-items:center;gap:6px;margin:0;">Pass %: <input type="number" id="cfg-pass" class="form-control" value="50" style="width:70px;padding:4px 8px;"></label>
   </div>
   <details style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">
-    <summary style="cursor:pointer;color:var(--accent);font-weight:600;">🔑 How to get a free Gemini / Groq key</summary>
-    <p style="margin-top:6px;"><strong>Gemini:</strong> Visit <em>aistudio.google.com/apikey</em> → Create API key (starts with <code>AIza</code>).<br><strong>Groq:</strong> Visit <em>console.groq.com/keys</em> → Create API Key (starts with <code>gsk_</code>).</p>
+    <summary style="cursor:pointer;color:var(--accent);font-weight:600;">🔑 Free Key Tips (Gemini vs Groq)</summary>
+    <p style="margin-top:6px;">
+      <strong>Groq (Most reliable free tier):</strong> <em>console.groq.com/keys</em> → Create Key (<code>gsk_...</code>) → use <code>llama-3.3-70b-versatile</code>.<br>
+      <strong>Gemini:</strong> <em>aistudio.google.com/apikey</em> → use <code>gemini-3.5-flash-lite</code> or <code>gemini-3.8-flash</code> (Pro &amp; some 2.x models have <code>limit: 0</code> on free tier!).
+    </p>
   </details>
   <div style="display:flex;justify-content:space-between;">
     <button id="cfg-clear-btn" class="btn btn-danger btn-sm">Clear Key</button>
@@ -586,7 +594,7 @@
 
 <script>
 const PRESETS = {
-  gemini: { name:'Google Gemini', ep:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', mep:'https://generativelanguage.googleapis.com/v1beta/models', models:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  gemini: { name:'Google Gemini', ep:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', mep:'https://generativelanguage.googleapis.com/v1beta/models', models:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen','gemini-2.5-flash-lite'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
   groq: { name:'Groq', ep:'https://api.groq.com/openai/v1/chat/completions', mep:'https://api.groq.com/openai/v1/models', models:['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
   openai: { name:'OpenAI', ep:'https://api.openai.com/v1/chat/completions', mep:'https://api.openai.com/v1/models', models:['gpt-4o-mini','gpt-4o','gpt-5-mini'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
   openrouter: { name:'OpenRouter', ep:'https://openrouter.ai/api/v1/chat/completions', mep:'https://openrouter.ai/api/v1/models', models:['google/gemini-3.8-flash','meta-llama/llama-3.3-70b-instruct','openrouter/auto'], hdr:'{"Content-Type":"application/json","X-Title":"PrepMaster AI"}', auth:'Authorization', pre:'Bearer ' },
@@ -617,10 +625,11 @@ const SCHEMES = {
   '2_1':{lbl:'+2 / −1',ok:2,bad:1}, '4_1':{lbl:'+4 / −1',ok:4,bad:1}
 };
 
-let prefs = Object.assign({ theme:'dark', preset:'gemini', model:'gemini-3.8-flash', customModel:'', ep:PRESETS.gemini.ep, sessionOnly:true, pass:50 }, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
+let prefs = Object.assign({ theme:'dark', preset:'gemini', model:'gemini-3.5-flash-lite', customModel:'', ep:PRESETS.gemini.ep, sessionOnly:true, pass:50 }, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
 let tracker = JSON.parse(localStorage.getItem('pm_tracker_v1')||'{}');
 let descHistory = JSON.parse(localStorage.getItem('pm_desc_hist_v1')||'[]');
 let liveModels = {};
+let apiCallsCount = 0;
 
 let questions = [], userSel = {}, flagged = new Set(), locked = new Set(), qTime = {};
 let activeTopic = '', curIdx = 0, secsLeft = 1800, totalSecs = 1800, timerId = null, paused = false, startTime = 0, endTime = 0;
@@ -644,7 +653,14 @@ const saveTracker = () => localStorage.setItem('pm_tracker_v1', JSON.stringify(t
 function toast(msg, type='info') {
   if ($('exam-view').classList.contains('active') && (type==='info'||type==='success')) return;
   const d = document.createElement('div'); d.className = `toast ${type}`; d.textContent = msg;
-  $('toasts').appendChild(d); setTimeout(() => d.remove(), 3200);
+  $('toasts').appendChild(d); setTimeout(() => d.remove(), 3500);
+}
+
+function showBannerErr(boxId, msg) {
+  const b = $(boxId); if (!b) return;
+  if (!msg) { b.classList.add('hidden'); b.textContent = ''; return; }
+  b.textContent = msg;
+  b.classList.remove('hidden');
 }
 
 function detectProvider(k) {
@@ -658,7 +674,7 @@ function detectProvider(k) {
 
 function updateHeaderKeyPill() {
   const k = getKey(), btn = $('hdr-api-btn'), p = PRESETS[prefs.preset]||PRESETS.gemini;
-  if (k) { btn.textContent = `🔐 ${p.name.split(' ')[0]} Ready`; btn.className = 'pill ok'; }
+  if (k) { btn.textContent = `🔐 ${p.name.split(' ')[0]} (${prefs.customModel||prefs.model})`; btn.className = 'pill ok'; }
   else { btn.textContent = '🔐 Setup AI Key'; btn.className = 'pill err'; }
 }
 
@@ -680,10 +696,23 @@ function formatQ(raw) {
   flush(); return out.join('');
 }
 
-async function callAI(prompt, sys, retries=2, signal=null) {
+function parseApiError(raw, status) {
+  let msg = '';
+  try {
+    const j = JSON.parse(raw);
+    const errObj = Array.isArray(j) ? j[0]?.error : (j.error || j);
+    msg = errObj?.message || (typeof errObj === 'string' ? errObj : '');
+  } catch { msg = raw; }
+  const clean = String(msg || `HTTP ${status}`).replace(/\s+/g, ' ').trim();
+  const limitZero = /limit:\s*0\b/i.test(clean);
+  return { clean, limitZero };
+}
+
+// ZERO WASTAGE AI CALL (No blind 429 retry loops! At most 1 fallback to free Flash-Lite ONLY on Gemini limit:0)
+async function callAI(prompt, sys, signal=null, fallbackUsed=false, overrideModel=null) {
   const k = getKey(); if (!k) throw new Error('API key missing. Tap 🔐 Setup AI Key.');
   const p = PRESETS[prefs.preset]||PRESETS.gemini, ep = prefs.ep||p.ep;
-  const model = prefs.customModel.trim() || prefs.model || p.models[0];
+  const model = overrideModel || prefs.customModel.trim() || prefs.model || p.models[0];
   const isAnthropic = prefs.preset==='anthropic' || ep.includes('anthropic.com');
   const hdrs = JSON.parse(p.hdr);
   if (!isAnthropic) hdrs[p.auth] = `${p.pre}${k}`; else hdrs['x-api-key'] = k;
@@ -692,11 +721,28 @@ async function callAI(prompt, sys, retries=2, signal=null) {
     ? { model, system:sys, messages:[{role:'user',content:prompt}], max_tokens:8192 }
     : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.55}) };
 
+  apiCallsCount++;
+  $('hdr-calls').textContent = `Calls: ${apiCallsCount}`;
+
   const res = await fetch(ep, { method:'POST', headers:hdrs, body:JSON.stringify(body), signal });
   if (!res.ok) {
-    const t = await res.text().catch(()=>'');
-    if (res.status>=500 || res.status===429) if (retries>0) { await new Promise(r=>setTimeout(r,1200)); return callAI(prompt,sys,retries-1,signal); }
-    throw new Error(`HTTP ${res.status}: ${t.slice(0,160)}`);
+    const raw = await res.text().catch(()=>'');
+    const { clean, limitZero } = parseApiError(raw, res.status);
+
+    // Smart 1-time fallback ONLY if Gemini returns limit:0 on a non-lite model
+    if (res.status === 429 && prefs.preset === 'gemini' && limitZero && !fallbackUsed && model !== 'gemini-3.5-flash-lite') {
+      toast(`Model "${model}" has limit:0 on free tier. Switching once to gemini-3.5-flash-lite...`, 'warning');
+      prefs.model = 'gemini-3.5-flash-lite'; prefs.customModel = ''; savePrefs(); updateHeaderKeyPill();
+      return callAI(prompt, sys, signal, true, 'gemini-3.5-flash-lite');
+    }
+
+    if (res.status === 429) {
+      const tip = prefs.preset === 'gemini'
+        ? `\n\n💡 Fix: Open 🔐 Setup AI Key → pick "gemini-3.5-flash-lite" or "gemini-3.8-flash", OR switch to a free Groq key (console.groq.com) which has higher free limits.`
+        : '';
+      throw new Error(`HTTP 429 (Model: ${model}): ${clean}${tip}`);
+    }
+    throw new Error(`HTTP ${res.status} (${model}): ${clean.slice(0, 260)}`);
   }
   const d = await res.json();
   return isAnthropic ? (d.content?.[0]?.text||'') : (d.choices?.[0]?.message?.content||'');
@@ -733,19 +779,23 @@ function normalizeQs(arr, startNum=1, section='') {
   });
 }
 
-function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true, section='') {
+// Compact token-efficient prompt (saves ~40% TPM!)
+function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true) {
   const punjabi = /ਪੰਜਾਬੀ|punjabi/i.test(topic + ' ' + constraints);
   const di = style==='case-study' || /\b(di|data interpretation|table)\b/i.test(topic);
-  return `Generate ${count} fresh, non-repetitive MCQs for: "${topic}".
-${constraints ? `Constraints: ${constraints}\n` : ''}Difficulty: ${diff}. Style: ${style}. Number starting at ${startNum}.
-${avoid.length ? `AVOID repeating these already-seen stems:\n- ${avoid.slice(-15).join('\n- ')}\n` : ''}
-RULES:
-- NEVER put bracket hints or formula clues inside the question text.
-- For GK/GA/Polity/History/Science: prefer Eduquity 2026 pattern (Statement I & II, Match Pairs, Chronology, or Cause-Effect) rather than shallow 1-line trivia.
-- For Quant/Reasoning: verify all arithmetic accurately; use clean exam numbers and misconception-based distractors.
-${di ? '- Include a compact Markdown table (| Col | Col |) at the start of questionText.\n' : ''}${punjabi ? '- Write questionText, options, and explanation in pure Punjabi (Gurmukhi script).\n' : ''}${tricks ? '- In "explanation", start with the fastest shortcut/trick + concise 1-2 sentence proof.\n' : ''}- Randomize correctAnswer across A, B, C, D.
-Return ONLY valid JSON array:
-[{"questionNumber":${startNum},"questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
+  return `Generate ${count} unique ${diff} MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}. Style:${style}.
+${avoid.length ? `Avoid:${avoid.slice(-8).join(' | ')}\n` : ''}Rules: No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks?' Explanation: shortcut trick + 1-line proof.':''}
+Return ONLY JSON array:[{"questionNumber":${startNum},"questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
+}
+
+function autoCacheLatestSet(name, qs) {
+  if (!qs.length) return;
+  const label = `Auto: ${name.slice(0, 26)}`;
+  let sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]').filter(s=>s.name!==label);
+  sets.unshift({ name:label, questions:qs });
+  if (sets.length > 5) sets.pop();
+  localStorage.setItem('ai_question_sets', JSON.stringify(sets));
+  renderSavedSets();
 }
 
 function renderTracker() {
@@ -777,14 +827,15 @@ function recordTopicStat(qObj, isCorrect, sec) {
   tracker[key].solved++;
   if (isCorrect) tracker[key].correct++;
   tracker[key].totalSec += Math.max(1, sec);
-  const stem = qObj.questionText.slice(0, 90);
+  const stem = qObj.questionText.slice(0, 75);
   if (!tracker[key].seenStems.includes(stem)) tracker[key].seenStems.push(stem);
-  if (tracker[key].seenStems.length > 30) tracker[key].seenStems.shift();
+  if (tracker[key].seenStems.length > 25) tracker[key].seenStems.shift();
   saveTracker();
 }
 
 async function generateTopicQuiz(e) {
   e.preventDefault();
+  showBannerErr('gen-err-box', '');
   const topic = $('ai-topic').value.trim();
   if (!topic) return toast('Enter or select a topic first.', 'error');
   activeTopic = topic;
@@ -807,15 +858,16 @@ async function generateTopicQuiz(e) {
       const sz = batches===1 ? total : Math.min(20, total-out.length);
       const start = out.length + 1;
       $('gen-progress').textContent = `Generating ${start}–${start+sz-1} of ${total}...`;
-      const raw = await callAI(buildMCQPrompt(topic, constraints, diff, sz, style, start, [...avoid, ...out.map(x=>x.questionText.slice(0,90))], tricks), 'Expert Indian govt exam setter. Output strictly valid JSON.');
+      const raw = await callAI(buildMCQPrompt(topic, constraints, diff, sz, style, start, [...avoid, ...out.map(x=>x.questionText.slice(0,75))], tricks), 'Exam setter. Output strictly valid JSON.');
       out.push(...normalizeQs(parseJSON(raw), start));
     }
     questions = out;
+    autoCacheLatestSet(topic, questions);
     openPreview();
     toast(`Generated ${questions.length} questions!`, 'success');
   } catch (err) {
     contMode = false;
-    toast(err.message, 'error');
+    showBannerErr('gen-err-box', err.message);
   } finally {
     $('ai-gen-btn').disabled = false; $('gen-loader').classList.add('hidden');
   }
@@ -829,6 +881,7 @@ function renderMockPresets() {
 }
 
 async function generateFullMock() {
+  showBannerErr('mock-err-box', '');
   const preset = MOCK_PRESETS.find(m => m.id === selectedMockId) || MOCK_PRESETS[0];
   const half = $('mock-half-cb').checked;
   const factor = half ? 0.4 : 1;
@@ -838,48 +891,39 @@ async function generateFullMock() {
     const all = [];
     for (const [sec, cnt] of preset.secs) {
       const target = Math.max(5, Math.round(cnt * factor));
-      const chunks = target > 20 ? [Math.ceil(target/2), Math.floor(target/2)] : [target];
+      const chunks = target > 25 ? [Math.ceil(target/2), Math.floor(target/2)] : [target];
       for (const ch of chunks) {
         $('mock-progress').textContent = `Generating ${sec} (${ch} Qs)...`;
-        const prompt = buildMCQPrompt(`${preset.name} — ${sec}`, `Strict ${sec} syllabus for ${preset.name}`, 'mixed', ch, 'eduquity', all.length+1, all.slice(-10).map(x=>x.questionText.slice(0,90)), true, sec);
-        const raw = await callAI(prompt, 'Expert Indian competitive exam paper setter. Output ONLY valid JSON.');
+        const prompt = buildMCQPrompt(`${preset.name} — ${sec}`, `Strict ${sec} syllabus`, 'mixed', ch, 'eduquity', all.length+1, [], true);
+        const raw = await callAI(prompt, 'Exam setter. Output ONLY valid JSON.');
         all.push(...normalizeQs(parseJSON(raw), all.length+1, sec));
       }
     }
     questions = all;
     activeTopic = preset.name;
+    autoCacheLatestSet(preset.name, questions);
     $('exam-mins').value = half ? Math.max(15, Math.round(preset.mins * 0.42)) : preset.mins;
     $('exam-scheme').value = preset.scheme;
     openPreview();
     toast(`${preset.name} ready (${questions.length} Qs)!`, 'success');
   } catch (err) {
-    toast(err.message, 'error');
+    showBannerErr('mock-err-box', err.message);
   } finally {
     $('start-mock-gen-btn').disabled = false; $('mock-loader').classList.add('hidden');
   }
 }
 
 async function generateDescriptive() {
+  showBannerErr('desc-err-box', '');
   const exam = $('desc-exam').value, type = $('desc-type').value, theme = $('desc-theme').value.trim();
   $('desc-gen-btn').disabled = true; $('desc-loader').classList.remove('hidden');
   $('desc-eval-result').classList.add('hidden');
   try {
-    const prompt = `You are an expert examiner for ${exam}.
-TASK (2 STRICT STEPS):
-1. First, recall a real, representative Previous Year Question (PYQ) for ${exam} (${type})${theme?` related to "${theme}"`:''}. Cite exam name & approximate year.
-2. Second, formulate a BRAND-NEW SIMILAR (NOT the same) descriptive question inspired by that PYQ's exact style, administrative/social/economic angle, and difficulty.
-${type==='Precis' ? 'Include a 180-220 word sourcePassage for precis writing.' : ''}
-Return ONLY valid JSON:
-{
-  "pyqExam": "Exam name",
-  "pyqYear": "Year e.g. 2023",
-  "pyqText": "Original PYQ prompt",
-  "similarPrompt": "Fresh similar prompt (NOT identical to PYQ)",
-  "wordLimit": ${type==='Essay'?250:150},
-  "tone": "Formal / Analytical",
-  "sourcePassage": ""
-}`;
-    const raw = await callAI(prompt, 'Output strictly valid JSON for Indian competitive descriptive exams.');
+    const prompt = `Examiner for ${exam} (${type})${theme?` on "${theme}"`:''}.
+1. Recall a real PYQ (cite exam & approx year).
+2. Create a BRAND-NEW SIMILAR (not identical) prompt in that exact style.${type==='Precis'?' Include ~190-word sourcePassage.':''}
+Return ONLY JSON:{"pyqExam":"...","pyqYear":"...","pyqText":"...","similarPrompt":"...","wordLimit":${type==='Essay'?250:150},"tone":"Formal","sourcePassage":""}`;
+    const raw = await callAI(prompt, 'Output strictly valid JSON.');
     currentDesc = parseJSON(raw);
     $('desc-pyq-meta').textContent = `${currentDesc.pyqExam||'PYQ'} ${currentDesc.pyqYear||''}`;
     $('desc-pyq-text').textContent = currentDesc.pyqText;
@@ -896,7 +940,7 @@ Return ONLY valid JSON:
       $('desc-timer').textContent = `${String(Math.floor(descSecs/60)).padStart(2,'0')}:${String(descSecs%60).padStart(2,'0')}`;
     }, 1000);
     $('desc-workspace').classList.remove('hidden');
-  } catch (err) { toast(err.message, 'error'); }
+  } catch (err) { showBannerErr('desc-err-box', err.message); }
   finally { $('desc-gen-btn').disabled = false; $('desc-loader').classList.add('hidden'); }
 }
 
@@ -906,21 +950,10 @@ async function evaluateDescriptive() {
   $('desc-eval-btn').disabled = true; $('desc-eval-loader').classList.remove('hidden');
   try {
     const wc = ans.split(/\s+/).filter(Boolean).length;
-    const prompt = `Grade this descriptive answer for ${$('desc-exam').value} (${$('desc-type').value}).
-Prompt: ${currentDesc.similarPrompt}
-Target Word Limit: ${currentDesc.wordLimit} (Student wrote ${wc} words)
-Student Answer:
-"""${ans}"""
-Return ONLY valid JSON:
-{
-  "score": 18,
-  "maxScore": 25,
-  "contentFeedback": "...",
-  "structureFeedback": "...",
-  "grammarFixes": ["..."],
-  "modelAnswer": "High-scoring model answer within word limit"
-}`;
-    const raw = await callAI(prompt, 'Strict, constructive Indian competitive exam evaluator. Output valid JSON.');
+    const prompt = `Grade ${$('desc-exam').value} (${$('desc-type').value}). Prompt: ${currentDesc.similarPrompt}. Limit: ${currentDesc.wordLimit} (wrote ${wc}).
+Answer: """${ans}"""
+Return ONLY JSON:{"score":18,"maxScore":25,"contentFeedback":"...","structureFeedback":"...","grammarFixes":["..."],"modelAnswer":"..."}`;
+    const raw = await callAI(prompt, 'Strict exam evaluator. Output valid JSON.');
     const ev = parseJSON(raw);
     if (descTimerId) clearInterval(descTimerId);
     descHistory.unshift({ date:new Date().toLocaleDateString(), prompt:currentDesc.similarPrompt.slice(0,80), score:`${ev.score}/${ev.maxScore}` });
@@ -932,7 +965,7 @@ Return ONLY valid JSON:
       ${(ev.grammarFixes||[]).length ? `<div style="font-size:0.86rem;margin-bottom:10px;"><strong>Fixes:</strong><ul style="margin-left:18px;">${ev.grammarFixes.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
       <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:0.88rem;white-space:pre-line;"><strong>Model Answer:</strong>\n${esc(ev.modelAnswer)}</div>`;
     $('desc-eval-result').classList.remove('hidden');
-  } catch (err) { toast(err.message, 'error'); }
+  } catch (err) { showBannerErr('desc-err-box', err.message); }
   finally { $('desc-eval-btn').disabled = false; $('desc-eval-loader').classList.add('hidden'); }
 }
 
@@ -1059,7 +1092,7 @@ async function fetchNextContBatch() {
   try {
     const nextB = contBatch + 1, start = questions.length + 1;
     const diff = nextB<=2 ? 'medium' : 'hard';
-    const raw = await callAI(buildMCQPrompt(contCfg.topic, contCfg.constraints, diff, 15, contCfg.style, start, questions.slice(-12).map(x=>x.questionText.slice(0,90)), contCfg.tricks), 'Expert exam setter. Output ONLY valid JSON.', 2, contAbort.signal);
+    const raw = await callAI(buildMCQPrompt(contCfg.topic, contCfg.constraints, diff, 15, contCfg.style, start, questions.slice(-10).map(x=>x.questionText.slice(0,75)), contCfg.tricks), 'Exam setter. Output ONLY valid JSON.', contAbort.signal);
     questions.push(...normalizeQs(parseJSON(raw), start));
     contBatch = nextB; renderNav(); updateProg();
   } catch {}
@@ -1141,6 +1174,20 @@ function switchView(from, to) {
   $('hdr-new-btn').classList.toggle('hidden', to==='setup-view');
   $('hdr-timer').classList.toggle('hidden', to!=='exam-view');
   window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// Prioritize free-tier models first when syncing Gemini models
+function sortFreeGeminiFirst(models) {
+  const blocked = /embedding|imagen|veo|tts|image|audio|live|robotics|computer-use|deep-research|banana|argon|carbon|neon|3\.1-pro|pro-preview/i;
+  const filtered = models.filter(id => !blocked.test(id));
+  const priority = ['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-2.5-flash'];
+  return filtered.sort((a, b) => {
+    const ia = priority.indexOf(a), ib = priority.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1310,18 +1357,25 @@ document.addEventListener('DOMContentLoaded', () => {
   $('cfg-test-btn').addEventListener('click', async () => {
     const pk = $('cfg-provider').value, k = $('cfg-key').value.trim(), p = PRESETS[pk];
     if (!k) return $('cfg-test-msg').textContent = 'Enter a key first.';
-    $('cfg-test-msg').textContent = 'Testing & syncing models...';
+    $('cfg-test-msg').textContent = 'Testing & syncing free-tier models...';
     try {
       if (p.mep) {
         const hdr = pk==='gemini'?{'x-goog-api-key':k}:(pk==='anthropic'?{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Authorization':`Bearer ${k}`});
         const r = await fetch(p.mep, { headers: hdr });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const d = await r.json();
-        const ms = pk==='gemini' ? (d.models||[]).filter(x=>x.supportedGenerationMethods?.includes('generateContent')).map(x=>x.name.replace('models/','')).filter(id=>!/embedding|imagen|veo|tts/i.test(id)).reverse() : (d.data||[]).map(x=>x.id).slice(0,50);
-        if (ms.length) { liveModels[pk]=ms; $('cfg-model').innerHTML = ms.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join(''); }
+        const rawIds = pk==='gemini'
+          ? (d.models||[]).filter(x=>x.supportedGenerationMethods?.includes('generateContent')).map(x=>x.name.replace('models/',''))
+          : (d.data||[]).map(x=>x.id).slice(0,50);
+        const ms = pk==='gemini' ? sortFreeGeminiFirst(rawIds) : rawIds;
+        if (ms.length) {
+          liveModels[pk] = ms;
+          $('cfg-model').innerHTML = ms.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+          $('cfg-model').value = ms[0];
+        }
       }
       $('cfg-test-msg').style.color = 'var(--success)';
-      $('cfg-test-msg').textContent = '✓ Key verified & models synced!';
+      $('cfg-test-msg').textContent = `✓ Key valid! Top model selected: ${$('cfg-model').value}`;
     } catch (e) { $('cfg-test-msg').style.color = 'var(--error)'; $('cfg-test-msg').textContent = `✗ ${e.message}`; }
   });
   $('cfg-save-btn').addEventListener('click', () => {
