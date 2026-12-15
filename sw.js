@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quant-studio-v17';
+const CACHE_NAME = 'quant-studio-v18';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
@@ -20,7 +20,6 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Never intercept cross-origin Firebase Auth/Firestore or AI API traffic
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cached => {
