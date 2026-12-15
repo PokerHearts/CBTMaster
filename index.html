@@ -1,1544 +1,832 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Govt Exam Quant, Reasoning, GK & Punjab Studio (82 Chapters)</title>
-<meta name="theme-color" content="#2563eb">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Govt Exam AI Quiz Studio (Eduquity + PSSSB)</title>
+<meta name="theme-color" content="#2563eb" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <style>
   :root {
     --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-    --border: #e2e8f0; --primary: #2563eb; --primary-light: #eff6ff;
-    --quant: #0284c7; --quant-bg: #e0f2fe; --reas: #7c3aed; --reas-bg: #ede9fe;
-    --gk: #059669; --gk-bg: #d1fae5; --pb: #c2410c; --pb-bg: #ffedd5;
-    --ok: #16a34a; --ok-bg: #dcfce7; --err: #dc2626; --err-bg: #fee2e2;
-    --warn: #b45309; --warn-bg: #fef3c7;
+    --border: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --correct-bg: #ecfdf5; --correct-border: #10b981; --correct-text: #065f46;
+    --wrong-bg: #fef2f2; --wrong-border: #ef4444; --wrong-text: #991b1b;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  body {
-    margin: 0;
-    font-family: "Noto Sans Gurmukhi", "Raavi", "Kohinoor Gurmukhi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.55;
+  * {
+    box-sizing: border-box;
+    font-family: "Noto Sans Gurmukhi", "Raavi", "Kohinoor Gurmukhi", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
-  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .brand { font-weight: 800; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer; font-family: inherit; }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  main { max-width: 920px; margin: 0 auto; padding: 16px; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-  .badge { font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; display: inline-block; }
-  .b-quant { background: var(--quant-bg); color: var(--quant); }
-  .b-reas { background: var(--reas-bg); color: var(--reas); }
-  .b-gk { background: var(--gk-bg); color: var(--gk); }
-  .b-pb { background: var(--pb-bg); color: var(--pb); }
-  .b-easy { background: var(--ok-bg); color: var(--ok); }
-  .b-medium { background: var(--warn-bg); color: var(--warn); }
-  .b-hard { background: var(--err-bg); color: var(--err); }
-  .b-timer { background: #f1f5f9; color: #334155; font-variant-numeric: tabular-nums; }
-  .b-weak { background: var(--err-bg); color: var(--err); }
-  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-  .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-  .diff-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; }
-  .diff-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 5px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .diff-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .q-text { font-size: 1.2rem; font-weight: 700; margin: 16px 0; white-space: pre-line; line-height: 1.6; }
-  .q-visual { margin: 12px 0; overflow-x: auto; }
-  table.di-tbl { border-collapse: collapse; width: 100%; max-width: 480px; font-size: 0.9rem; margin: 8px 0; }
-  table.di-tbl th, table.di-tbl td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
-  table.di-tbl th { background: #f1f5f9; }
-  .ans-box { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; padding: 12px 16px; border: 2px solid var(--border); border-radius: 12px; background: #f8fafc; min-height: 54px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .ans-box.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
-  .ans-box.err { border-color: var(--err); background: var(--err-bg); color: var(--err); }
-  .mcq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0; }
-  .mcq-btn { text-align: left; padding: 13px 15px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit; line-height: 1.5; }
-  .mcq-btn.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
-  .mcq-btn.err { border-color: var(--err); background: var(--err-bg); color: var(--err); }
-  .order-pool, .order-slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; padding: 10px; border: 1px dashed var(--border); border-radius: 12px; margin-bottom: 10px; background: #f8fafc; }
-  .chip { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 700; cursor: pointer; }
-  .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 440px; }
-  .key { padding: 14px 8px; font-size: 1.15rem; font-weight: 700; border: 1px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer; text-align: center; }
-  .key:active { background: #e2e8f0; }
-  .key.disabled { opacity: 0.28; pointer-events: none; }
-  .key.action { background: #f1f5f9; font-size: 0.95rem; }
-  .key.submit { background: var(--primary); color: #fff; border-color: var(--primary); grid-column: span 2; }
-  .guide-drawer { background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 8px; margin-top: 12px; display: none; font-size: 0.92rem; }
-  .guide-drawer.open { display: block; }
-  .sol-drawer { background: #fffbeb; border-left: 4px solid var(--warn); padding: 12px 14px; border-radius: 8px; margin-top: 10px; display: none; font-size: 0.93rem; white-space: pre-line; line-height: 1.55; }
-  .sol-drawer.open { display: block; }
-  .feedback { font-weight: 700; min-height: 24px; margin: 8px 0; font-size: 0.98rem; }
-  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  .stat-pill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-  .stat-val { font-size: 1.2rem; font-weight: 800; }
-  .stat-lbl { font-size: 0.75rem; color: var(--muted); }
-  .search-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; margin-bottom: 12px; font-family: inherit; }
-  .chap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-  .chap-item { border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; background: var(--card); display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
-  .chap-item.checked { border-color: var(--primary); background: var(--primary-light); }
-  .chap-item input { margin-top: 4px; transform: scale(1.2); }
-  .guide-card { border: 1px solid var(--border); border-radius: 14px; padding: 15px; background: var(--card); margin-bottom: 12px; }
-  .guide-card h3 { margin: 6px 0 8px; font-size: 1.05rem; }
-  .guide-card ul { margin: 6px 0 10px 18px; padding: 0; font-size: 0.92rem; }
-  .guide-card li { margin-bottom: 5px; }
-  table.hist-tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  table.hist-tbl th, table.hist-tbl td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; line-height: 1.5; }
+  .shell { width: 100%; max-width: 680px; }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 12px;
+  }
+  .brand { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+  .pill.ai-on { background: var(--correct-bg); color: var(--correct-text); }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .controls-grid { grid-template-columns: 1fr; } }
+  select, input[type="text"], input[type="password"], textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff; color: var(--text);
+  }
+  label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .gen-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .status-msg { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+  .status-msg.err { color: var(--wrong-text); font-weight: 600; }
+
+  /* Exact Interactive Quiz Card UI */
+  .quiz-card { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }
+  .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .progress-track { width: 100%; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+  .subtopic-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+  .question-text { font-size: 17.5px; font-weight: 600; line-height: 1.55; margin-bottom: 14px; white-space: pre-line; }
+  .hint-toggle { background: none; border: 1px dashed var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; margin-bottom: 14px; }
+  .hint-box { display: none; background: #fefce8; border: 1px solid #fde047; color: #854d0e; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { text-align: left; background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: all 0.15s ease; width: 100%; color: var(--text); }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .option-btn:disabled { cursor: default; }
+  .option-header { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; font-weight: 500; line-height: 1.45; }
+  .badge { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .rationale { display: none; margin-top: 8px; padding-left: 34px; font-size: 13.5px; line-height: 1.45; }
+
+  .option-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
+  .option-btn.correct .badge { background: var(--correct-border); color: #fff; border-color: var(--correct-border); }
+  .option-btn.correct .rationale { display: block; }
+
+  .option-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
+  .option-btn.wrong .badge { background: var(--wrong-border); color: #fff; border-color: var(--wrong-border); }
+  .option-btn.wrong .rationale { display: block; }
+
+  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 8px; }
+  .next-btn { background: var(--accent); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; display: none; margin-left: auto; }
+  .summary { text-align: center; padding: 18px 8px; }
+  .score-big { font-size: 36px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
   .modal-bg.open { display: flex; }
-  .modal-box { background: var(--card); border-radius: 16px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; }
+  .modal-box { background: var(--card); border-radius: 16px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 18px; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat-box strong { display: block; font-size: 18px; }
+  .stat-box span { font-size: 11px; color: var(--muted); }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">🎯 Quant & GK Studio <span class="badge b-timer" id="hdrVer">v5</span> <span class="badge b-timer" id="hdrTimer">Session: 0s</span></div>
-  <div class="nav-tabs" id="navTabs">
-    <button class="tab-btn active" data-view="practice">Practice</button>
-    <button class="tab-btn" data-view="chapters">Chapters (<span id="selCount">82</span>/82)</button>
-    <button class="tab-btn" data-view="guides">Guides (82)</button>
-    <button class="tab-btn" data-view="history">History</button>
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      🎯 Eduquity & PSSSB AI Studio
+      <span class="pill" id="hdrVer">v7</span>
+      <span class="pill" id="keyStatusPill">No API Key</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnOpenSettings">⚙️ AI Key</button>
+      <button class="btn" id="btnOpenVault">📦 Vault & Import</button>
+      <button class="btn" id="btnOpenStats">📊 Stats</button>
+    </div>
   </div>
-</header>
 
-<main>
-  <section id="view-practice" class="view active">
-    <div class="stats-bar">
-      <div class="stat-pill"><div class="stat-val" id="stSolved">0</div><div class="stat-lbl">Solved</div></div>
-      <div class="stat-pill"><div class="stat-val" id="stAcc">0%</div><div class="stat-lbl">Accuracy</div></div>
-      <div class="stat-pill"><div class="stat-val" id="stAvg">0s</div><div class="stat-lbl">Avg Speed</div></div>
-      <div class="stat-pill"><div class="stat-val" id="stStreak">0</div><div class="stat-lbl">Streak</div></div>
-    </div>
-
-    <div class="diff-bar" id="diffBar">
-      <strong style="font-size:0.84rem;color:var(--muted);">Level (Quant & Reasoning):</strong>
-      <button class="diff-btn active" data-diff="mixed">Mixed</button>
-      <button class="diff-btn" data-diff="easy">Easy</button>
-      <button class="diff-btn" data-diff="medium">Medium</button>
-      <button class="diff-btn" data-diff="hard">Hard</button>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <span class="badge b-quant" id="qCatBadge">Quant</span>
-          <span class="badge b-easy" id="qDiffBadge" style="margin-left:4px;">Easy</span>
-          <strong id="qChapTitle" style="margin-left:6px;">Chapter</strong>
-        </div>
-        <div class="row" style="gap:6px;">
-          <span class="badge b-timer" id="qTimerBadge">0s</span>
-          <button class="btn btn-sm" id="btnToggleGuide">📖 Guide</button>
-          <button class="btn btn-sm" id="btnToggleSol">💡 Solution</button>
-          <button class="btn btn-sm" id="btnSkip">Skip ➔</button>
-          <button class="btn btn-sm btn-primary" id="btnFinish">Finish</button>
-        </div>
+  <!-- CHAPTER & GENERATOR PANEL -->
+  <div class="panel">
+    <div class="controls-grid">
+      <div>
+        <label class="lbl">1. Subject Filter</label>
+        <select id="catSelect">
+          <option value="ALL">All 82 Chapters</option>
+          <option value="Quant">Quantitative Aptitude (30)</option>
+          <option value="Reasoning">Logical Reasoning (29)</option>
+          <option value="GK">GK & Constitution (20)</option>
+          <option value="Punjab">Punjab Exams & Punjabi (3)</option>
+        </select>
       </div>
-
-      <div class="guide-drawer" id="inAppGuide"></div>
-      <div class="sol-drawer" id="inAppSolution"></div>
-      <div class="q-text" id="qPrompt">Loading question...</div>
-      <div class="q-visual" id="qVisual"></div>
-
-      <div id="inputAreaKeypad">
-        <div class="ans-box" id="ansDisplay"><span id="ansText"></span><span style="font-size:0.8rem;color:var(--muted);" id="ansHint"></span></div>
-        <div class="keypad" id="keypadGrid"></div>
+      <div>
+        <label class="lbl">2. Chapter / Topic</label>
+        <select id="chapSelect"></select>
       </div>
-
-      <div id="inputAreaMcq" style="display:none;">
-        <div class="mcq-grid" id="mcqGrid"></div>
+      <div>
+        <label class="lbl">3. Pattern & Difficulty</label>
+        <select id="modeSelect">
+          <option value="Eduquity SSC 2026 (Conceptual & Multi-Statement, Medium-Hard)">Eduquity 2026 Pattern (Conceptual / Multi-Statement)</option>
+          <option value="Easy (RRB Group D / SSC MTS / Clerk Prelims)">Easy (Prelims / Foundation)</option>
+          <option value="Moderate (SSC CGL Tier-1 / IBPS Clerk / PSSSB)">Moderate (Tier-1 / PSSSB)</option>
+          <option value="Hard (SSC CGL Tier-2 / IBPS PO Mains / PPSC)">Hard (Tier-2 / PO Mains)</option>
+        </select>
       </div>
-
-      <div id="inputAreaOrder" style="display:none;">
-        <div style="font-size:0.85rem;color:var(--muted);margin-bottom:4px;">Your Arranged Order (tap to remove):</div>
-        <div class="order-slots" id="orderSlots"></div>
-        <div style="font-size:0.85rem;color:var(--muted);margin-bottom:4px;">Available Ratios (tap in order):</div>
-        <div class="order-pool" id="orderPool"></div>
-        <button class="btn btn-primary" id="btnCheckOrder">Check Order</button>
-      </div>
-
-      <div class="feedback" id="qFeedback"></div>
-    </div>
-  </section>
-
-  <section id="view-chapters" class="view">
-    <div class="card">
-      <div class="row" style="margin-bottom:10px;">
-        <strong>Target Chapters (Select 1 or Multiple)</strong>
-        <div class="row" style="gap:6px;">
-          <button class="btn btn-sm" data-filter="all">All (82)</button>
-          <button class="btn btn-sm" data-filter="quant">Quant (30)</button>
-          <button class="btn btn-sm" data-filter="reas">Reasoning (29)</button>
-          <button class="btn btn-sm" data-filter="gk">GK & Polity (20)</button>
-          <button class="btn btn-sm" data-filter="pb">Punjab (3)</button>
-          <button class="btn btn-sm" data-filter="weak">Weakest</button>
-          <button class="btn btn-sm" data-filter="none">Clear</button>
-          <button class="btn btn-sm btn-ok" id="btnStartSelected">Start Practice ➔</button>
-        </div>
-      </div>
-      <input type="text" class="search-input" id="chapSearch" placeholder="Search (e.g., Mensuration, Punjabi, Punjab, Ratio, Constitution)...">
-      <div class="chap-grid" id="chapGrid"></div>
-    </div>
-  </section>
-
-  <section id="view-guides" class="view">
-    <div class="card">
-      <div class="row" style="margin-bottom:10px;">
-        <strong>Important Exam Guides (All 82 Chapters)</strong>
-        <div class="row" style="gap:6px;">
-          <button class="btn btn-sm active" data-gcat="ALL">All (82)</button>
-          <button class="btn btn-sm" data-gcat="Quant">Quant (30)</button>
-          <button class="btn btn-sm" data-gcat="Reasoning">Reasoning (29)</button>
-          <button class="btn btn-sm" data-gcat="GK">GK (20)</button>
-          <button class="btn btn-sm" data-gcat="Punjab">Punjab (3)</button>
-        </div>
-      </div>
-      <input type="text" class="search-input" id="guideSearch" placeholder="Search Mensuration, ਪੰਜਾਬੀ, Punjab, Articles, Rivers, Formulas...">
-      <div id="guidesList"></div>
-    </div>
-  </section>
-
-  <section id="view-history" class="view">
-    <div class="card">
-      <div class="row" style="margin-bottom:12px;">
-        <strong>Lifetime Performance & Weak Area Tracker</strong>
-        <button class="btn btn-sm" id="btnResetHist" style="color:var(--err);">Reset History</button>
-      </div>
-      <div class="stats-bar" id="lifeStatsBar"></div>
-      <div style="overflow-x:auto;">
-        <table class="hist-tbl" id="histChapTable">
-          <thead><tr><th>Chapter</th><th>Cat</th><th>Solved</th><th>Accuracy</th><th>Avg Time</th><th>Status</th></tr></thead>
-          <tbody></tbody>
-        </table>
+      <div>
+        <label class="lbl">4. Questions per Batch</label>
+        <select id="countSelect">
+          <option value="5">5 Fresh Questions</option>
+          <option value="10" selected>10 Fresh Questions</option>
+          <option value="15">15 Fresh Questions</option>
+        </select>
       </div>
     </div>
-    <div class="card">
-      <strong>Recent Practice Sessions</strong>
-      <div style="overflow-x:auto;margin-top:8px;">
-        <table class="hist-tbl" id="histSessTable">
-          <thead><tr><th>Date</th><th>Solved</th><th>Accuracy</th><th>Avg Speed</th><th>Total Time</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
 
-<div class="modal-bg" id="summaryModal">
+    <div class="gen-row">
+      <button class="btn btn-primary" id="btnGenAI">✨ Generate Fresh AI Quiz</button>
+      <button class="btn" id="btnPlaySaved">▶ Practice Offline Vault (<span id="vaultCount">0</span>)</button>
+      <button class="btn" id="btnPlayStarter">⚡ Starter Demo</button>
+    </div>
+    <div class="status-msg" id="genStatus">Add a free Gemini or Groq API key in ⚙️ AI Key to generate unlimited non-repeating Eduquity questions.</div>
+  </div>
+
+  <!-- INTERACTIVE QUIZ CARD -->
+  <div class="quiz-card" id="app"></div>
+</div>
+
+<!-- SETTINGS MODAL (BYOK API KEY) -->
+<div class="modal-bg" id="settingsModal">
   <div class="modal-box">
-    <div class="row"><h2 style="margin:0;">Session Summary</h2><button class="btn btn-sm" id="btnCloseSummary">Close</button></div>
-    <div id="summaryBody" style="margin-top:12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>⚙️ Bring Your Own AI Key (Stored Locally)</strong>
+      <button class="btn" data-close="settingsModal">Close</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">
+      Your key is saved <strong>only in your browser's localStorage</strong> and goes directly to Google/Groq/OpenAI—never to any third-party server.
+    </p>
+    <label class="lbl">AI Provider</label>
+    <select id="cfgProvider" style="margin-bottom:10px;">
+      <option value="gemini">Google Gemini (Free Tier — aistudio.google.com)</option>
+      <option value="groq">Groq (Free Tier & Fastest — console.groq.com)</option>
+      <option value="openai">OpenAI (platform.openai.com)</option>
+      <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+    </select>
+
+    <div id="customUrlWrap" style="display:none;margin-bottom:10px;">
+      <label class="lbl">Custom Chat Completions URL</label>
+      <input type="text" id="cfgEndpoint" placeholder="https://openrouter.ai/api/v1/chat/completions" />
+    </div>
+
+    <label class="lbl">Model ID</label>
+    <input type="text" id="cfgModel" style="margin-bottom:10px;" placeholder="gemini-3.8-flash" />
+
+    <label class="lbl">API Key</label>
+    <input type="password" id="cfgKey" style="margin-bottom:12px;" placeholder="Paste your API key here..." />
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" id="btnClearKey" style="color:var(--wrong-text);">Remove Key</button>
+      <button class="btn btn-primary" id="btnSaveKey">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- OFFLINE VAULT & JSON IMPORT MODAL -->
+<div class="modal-bg" id="vaultModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>📦 Offline Vault & JSON Importer</strong>
+      <button class="btn" data-close="vaultModal">Close</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">
+      AI-generated batches are auto-saved per chapter for offline study. You can also paste raw JSON (<code>{"questions":[...]}</code>) below.
+    </p>
+    <textarea id="importJsonBox" rows="6" placeholder='Paste JSON here: {"questions":[{"subtopic":"...","question":"...","hint":"...","options":[...]}]}'></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="btn btn-primary" id="btnImportJson">Import into Selected Chapter</button>
+      <button class="btn" id="btnExportVault">Export All Vault JSON</button>
+      <button class="btn" id="btnClearChapVault" style="color:var(--wrong-text);">Clear This Chapter</button>
+    </div>
+    <div class="status-msg" id="importStatus"></div>
+  </div>
+</div>
+
+<!-- STATS & DEDUP MODAL -->
+<div class="modal-bg" id="statsModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>📊 Lifetime Progress & Seen Subtopics</strong>
+      <button class="btn" data-close="statsModal">Close</button>
+    </div>
+    <div class="stat-row" id="lifeStatsRow"></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
+      <strong>Deduplication Memory:</strong> <span id="seenCountTxt">0</span> subtopics tracked for the selected chapter (sent to AI so it avoids repeats).
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="btnResetSubtopics">Reset Seen Subtopics for Chapter</button>
+      <button class="btn" id="btnResetAllStats" style="color:var(--wrong-text);">Reset All Stats</button>
+    </div>
   </div>
 </div>
 
 <script>
 (function() {
-  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-  const pick = arr => arr[rand(0, arr.length - 1)];
-  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
-  const gcd = (a, b) => b === 0 ? Math.abs(a) : gcd(b, a % b);
-  const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
-  const fmtSec = s => {
-    s = Math.round(s);
-    if (s < 60) return s + 's';
-    return Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's';
-  };
-
-  const recentPrompts = [];
-  const lastChapMode = {};
-  const bankBags = {};
-  function pickMode(chapId, count) {
-    const prev = lastChapMode[chapId];
-    let m = rand(1, count);
-    if (count > 1 && m === prev) m = (m % count) + 1;
-    lastChapMode[chapId] = m;
-    return m;
-  }
-  function pickFromBank(chapId, bank) {
-    if (!bankBags[chapId] || bankBags[chapId].length === 0) {
-      bankBags[chapId] = shuffle(bank.map((_, i) => i));
-    }
-    const idx = bankBags[chapId].pop();
-    const [q, a, w1, w2, w3, note] = bank[idx].split('|');
-    return { type: 'mcq', prompt: q, options: shuffle([a, w1, w2, w3]), answer: a, sol: note ? `Answer: ${a}\n${note}` : `Correct Answer: ${a}` };
-  }
-
-  const CAP_CUR = [
-    ['India','New Delhi','Indian Rupee'],['Bangladesh','Dhaka','Taka'],['Nepal','Kathmandu','Nepalese Rupee'],
-    ['Bhutan','Thimphu','Ngultrum'],['Sri Lanka','Sri Jayawardenepura Kotte','Sri Lankan Rupee'],['Myanmar','Naypyidaw','Kyat'],
-    ['Pakistan','Islamabad','Pakistani Rupee'],['Afghanistan','Kabul','Afghani'],['Maldives','Malé','Rufiyaa'],
-    ['China','Beijing','Renminbi (Yuan)'],['Japan','Tokyo','Yen'],['South Korea','Seoul','Won'],
-    ['Thailand','Bangkok','Baht'],['Vietnam','Hanoi','Dong'],['Malaysia','Kuala Lumpur','Ringgit'],
-    ['Indonesia','Jakarta','Rupiah'],['Philippines','Manila','Philippine Peso'],['Singapore','Singapore','Singapore Dollar'],
-    ['Cambodia','Phnom Penh','Riel'],['Laos','Vientiane','Kip'],['Kazakhstan','Astana','Tenge'],
-    ['Uzbekistan','Tashkent','Som'],['Mongolia','Ulaanbaatar','Tugrik'],['Iran','Tehran','Iranian Rial'],
-    ['Iraq','Baghdad','Iraqi Dinar'],['Saudi Arabia','Riyadh','Saudi Riyal'],['UAE','Abu Dhabi','Dirham'],
-    ['Qatar','Doha','Qatari Riyal'],['Kuwait','Kuwait City','Kuwaiti Dinar'],['Oman','Muscat','Omani Rial'],
-    ['Turkey','Ankara','Turkish Lira'],['Russia','Moscow','Ruble'],['United Kingdom','London','Pound Sterling'],
-    ['France','Paris','Euro'],['Germany','Berlin','Euro'],['Italy','Rome','Euro'],
-    ['Spain','Madrid','Euro'],['Bulgaria','Sofia','Euro'],['Switzerland','Bern','Swiss Franc'],
-    ['Norway','Oslo','Norwegian Krone'],['Sweden','Stockholm','Swedish Krona'],['Denmark','Copenhagen','Danish Krone'],
-    ['Poland','Warsaw','Zloty'],['Ukraine','Kyiv','Hryvnia'],['Hungary','Budapest','Forint'],
-    ['USA','Washington, D.C.','US Dollar'],['Canada','Ottawa','Canadian Dollar'],['Mexico','Mexico City','Mexican Peso'],
-    ['Brazil','Brasilia','Real'],['Argentina','Buenos Aires','Argentine Peso'],['Australia','Canberra','Australian Dollar'],
-    ['New Zealand','Wellington','New Zealand Dollar'],['Egypt','Cairo','Egyptian Pound'],['Kenya','Nairobi','Kenyan Shilling'],
-    ['Nigeria','Abuja','Naira'],['Ethiopia','Addis Ababa','Birr'],['Morocco','Rabat','Dirham']
-  ];
-
-  const GK_BANKS = {
-    gk_history: [
-      'The Great Bath of the Indus Valley Civilisation was excavated at?|Mohenjo-daro|Harappa|Lothal|Kalibangan|Excavated at Mohenjo-daro (Sindh).',
-      'Which Harappan site is famous for its ancient dockyard?|Lothal|Ropar|Banawali|Dholavira|Lothal (Gujarat) on the Bhogava river.',
-      'The Gayatri Mantra is in which Mandala of the Rigveda?|Third Mandala|First Mandala|Seventh Mandala|Tenth Mandala|Composed by Sage Vishwamitra.',
-      'Where did Gautama Buddha deliver his first sermon?|Sarnath|Bodh Gaya|Kushinagar|Lumbini|Dharmachakra Pravartana took place at Sarnath.',
-      'The Fourth Buddhist Council (Kashmir) was held under which ruler?|Kanishka|Ashoka|Ajatashatru|Kalasoka|Buddhism split into Hinayana and Mahayana.',
-      'Who was the 24th and last Tirthankara of Jainism?|Vardhamana Mahavira|Rishabhanatha|Parshvanatha|Neminatha|Rishabhanatha was the 1st Tirthankara.',
-      'Who founded the Mauryan Empire in 322 BCE?|Chandragupta Maurya|Bindusara|Ashoka|Brihadratha|With guidance from Chanakya.',
-      'Which Gupta ruler is called the "Napoleon of India"?|Samudragupta|Chandragupta I|Chandragupta II|Kumaragupta|Recorded in Prayag Prashasti by Harisena.',
-      'Which Chinese pilgrim visited India during Harshavardhana’s reign?|Xuanzang (Hiuen Tsang)|Faxian (Fa-Hien)|I-Tsing|Marco Polo|Faxian visited during Chandragupta II.',
-      'Who introduced Market Control / Price Regulation in the Delhi Sultanate?|Alauddin Khilji|Iltutmish|Balban|Muhammad bin Tughlaq|Set up regulated markets in Delhi.',
-      'The Battle of Talikota (1565) caused the downfall of?|Vijayanagara Empire|Bahmani Kingdom|Maratha Empire|Chola Empire|Fought against Deccan Sultanates.',
-      'First Battle of Panipat (Babur vs Ibrahim Lodi) was fought in?|1526|1556|1761|1539|1526 = 1st; 1556 = 2nd; 1761 = 3rd.',
-      'Who introduced the Mansabdari system in Mughal administration?|Akbar|Babur|Shah Jahan|Aurangzeb|Ranked nobles by Zat and Sawar.',
-      'Shivaji Maharaj’s council of eight ministers was called?|Ashtapradhan|Navratna|Ashtadiggajas|Panchayat|Headed by the Peshwa.',
-      'Who founded the Brahmo Samaj in 1828?|Raja Ram Mohan Roy|Swami Vivekananda|Dayananda Saraswati|Jyotiba Phule|Opposed Sati and social evils.',
-      'Who founded the Satyashodhak Samaj in 1873?|Jyotiba Phule|B.R. Ambedkar|M.G. Ranade|Gopal Hari Deshmukh|Founded in Maharashtra.',
-      'First woman President of the Indian National Congress (1917)?|Annie Besant|Sarojini Naidu|Nellie Sengupta|Sucheta Kripalani|Sarojini Naidu was first Indian woman (1925).',
-      'During which movement did Gandhiji give "Do or Die"?|Quit India Movement (1942)|Non-Cooperation Movement|Civil Disobedience Movement|Champaran Satyagraha|8 August 1942 at Bombay.',
-      'Which Viceroy partitioned Bengal in 1905?|Lord Curzon|Lord Ripon|Lord Dalhousie|Lord Canning|Annulled in 1911.',
-      'Which Governor-General abolished Sati in 1829?|Lord William Bentinck|Lord Cornwallis|Lord Wellesley|Warren Hastings|Bengal Sati Regulation XVII.'
-    ],
-    gk_indgeo: [
-      'Which latitude passes through the middle of India across 8 states?|Tropic of Cancer (23.5° N)|Equator (0°)|Tropic of Capricorn|Arctic Circle|GJ, RJ, MP, CG, JH, WB, TR, MZ.',
-      'Which river is called the "Dakshin Ganga"?|Godavari|Krishna|Kaveri|Mahanadi|Longest peninsular river.',
-      'Which two major rivers flow west into the Arabian Sea through rift valleys?|Narmada and Tapi|Godavari and Krishna|Mahanadi and Kaveri|Subarnarekha and Brahmani|Form estuaries instead of deltas.',
-      'In Tibet, the Brahmaputra is known as?|Yarlung Tsangpo|Meghna|Lohit|Teesta|Called Dihang in Arunachal, Jamuna in Bangladesh.',
-      'Lucknow is situated on the banks of which river?|Gomti|Yamuna|Saryu|Ghaghara|Tributary of Ganga.',
-      'Chilika Lake, India’s largest brackish lagoon, is in?|Odisha|Andhra Pradesh|Tamil Nadu|West Bengal|Also India’s 1st Ramsar site (1981).',
-      'Loktak Lake (floating phumdis) is in which state?|Manipur|Meghalaya|Mizoram|Tripura|Houses Keibul Lamjao NP.',
-      'Hirakud Dam is built across which river?|Mahanadi|Godavari|Krishna|Damodar|Near Sambalpur, Odisha.',
-      'Tehri Dam, India’s highest dam, is built on?|Bhagirathi|Alaknanda|Sutlej|Beas|In Uttarakhand (~260.5 m).',
-      'Guru Shikhar is the highest peak of which range?|Aravalli Range|Satpura Range|Vindhya Range|Eastern Ghats|Mount Abu, Rajasthan.',
-      'Anamudi, highest peak of South India, lies in?|Western Ghats (Anamalai)|Eastern Ghats|Cardamom Hills|Satpura|In Kerala (2,695 m).',
-      'Nathu La and Jelep La passes are in which state?|Sikkim|Arunachal Pradesh|Uttarakhand|Himachal Pradesh|Connect Sikkim with Tibet.',
-      'Zoji La pass connects Srinagar with?|Leh (Ladakh)|Shimla|Gangtok|Tawang|Located on NH-1.',
-      'Longest National Highway in India (Srinagar to Kanyakumari)?|NH-44|NH-27|NH-19|NH-48|Approx 3,745 km.',
-      'Headquarters of South Coast Railway Zone?|Visakhapatnam|Vijayawada|Secunderabad|Hubballi|18th Railway Zone of India.',
-      'Which state has the longest coastline in India?|Gujarat|Andhra Pradesh|Tamil Nadu|Maharashtra|Gujarat 1st, Andhra Pradesh 2nd.'
-    ],
-    gk_worldgeo: [
-      'Which strait separates Asia from North America?|Bering Strait|Gibraltar Strait|Palk Strait|Malacca Strait|Between Russia and Alaska.',
-      'Which strait connects the Mediterranean Sea to the Atlantic Ocean?|Strait of Gibraltar|Strait of Hormuz|Bab-el-Mandeb|Bosphorus Strait|Between Spain and Morocco.',
-      'Which canal connects the Mediterranean Sea and the Red Sea?|Suez Canal|Panama Canal|Kiel Canal|Erie Canal|Located in Egypt.',
-      'Largest hot desert in the world?|Sahara Desert|Gobi Desert|Kalahari Desert|Atacama Desert|Located in North Africa.',
-      'Temperate grasslands of Argentina are called?|Pampas|Prairies|Steppes|Downs|Prairies=NA, Steppes=Eurasia, Downs=Australia.',
-      'Temperate grasslands of Australia are called?|Downs|Veld|Savanna|Prairies|Veld = South Africa.',
-      'River carrying the largest water volume in the world?|Amazon River|Nile River|Yangtze River|Mississippi River|Nile is longest; Amazon has largest discharge.',
-      'Lake Baikal, the world’s deepest freshwater lake, is in?|Russia|Canada|Kazakhstan|Mongolia|Located in Siberia.',
-      'Mount Kilimanjaro, Africa’s highest peak, is in?|Tanzania|Kenya|Ethiopia|Uganda|Dormant volcano in NE Tanzania.',
-      'How many degrees of longitude equal 1 hour of time?|15 degrees|10 degrees|30 degrees|24 degrees|360° ÷ 24 hrs = 15°/hr.',
-      'International Date Line roughly follows which meridian?|180° Longitude|0° Prime Meridian|90° E|23.5° N|Crossing changes the calendar date by 1 day.',
-      'Smallest ocean in the world?|Arctic Ocean|Indian Ocean|Southern Ocean|Atlantic Ocean|Pacific is largest.'
-    ],
-    gk_polity: [
-      'Who was the permanent President of the Constituent Assembly?|Dr. Rajendra Prasad|Dr. Sachchidananda Sinha|Dr. B.R. Ambedkar|Jawaharlal Nehru|Elected 11 Dec 1946.',
-      'Chairman of the Drafting Committee of the Indian Constitution?|Dr. B.R. Ambedkar|B.N. Rau|Alladi Krishnaswami Ayyar|Sardar Patel|B.N. Rau was Constitutional Advisor.',
-      'Fundamental Rights were borrowed from which country?|USA|UK|Ireland|Canada|Also Judicial Review from USA.',
-      'Directive Principles (DPSP) were borrowed from?|Ireland|Australia|Germany|France|Part IV, Articles 36–51.',
-      'Fundamental Duties (Article 51A) were borrowed from?|USSR (Soviet Union)|USA|Canada|Japan|Added by 42nd Amendment (1976).',
-      'Which Amendment added "Socialist, Secular, Integrity" to the Preamble?|42nd Amendment (1976)|44th Amendment|73rd Amendment|86th Amendment|Called Mini Constitution.',
-      'Which Part deals with Fundamental Rights (Articles 12–35)?|Part III|Part II|Part IV|Part IVA|Part II=Citizenship, IV=DPSP, IVA=FD.',
-      'Which Article is called "Heart and Soul of the Constitution" by Ambedkar?|Article 32|Article 14|Article 21|Article 19|Right to Constitutional Remedies.',
-      'Right to Education (Article 21A) was added by which Amendment?|86th Amendment (2002)|42nd Amendment|44th Amendment|91st Amendment|Free education for age 6–14.',
-      'Which Article abolishes Untouchability in India?|Article 17|Article 15|Article 16|Article 18|Art 18 = Abolition of Titles.',
-      'Which Schedule contains the Anti-Defection Law (52nd Amendment)?|10th Schedule|8th Schedule|9th Schedule|11th Schedule|Added in 1985.',
-      'Which Schedule lists the 22 official languages?|8th Schedule|7th Schedule|11th Schedule|12th Schedule|Originally 14 languages, now 22.',
-      'Which Schedule deals with Panchayati Raj (73rd Amendment)?|11th Schedule|10th Schedule|12th Schedule|9th Schedule|12th Schedule = Municipalities.',
-      'Which Amendment lowered the voting age from 21 to 18?|61st Amendment (1988)|42nd Amendment|52nd Amendment|73rd Amendment|Amended Article 326.',
-      'Which Amendment introduced GST in India?|101st Amendment|100th Amendment|103rd Amendment|106th Amendment|103rd = 10% EWS.',
-      '106th Amendment (Nari Shakti Vandan Adhiniyam) reserves 33% seats for women in?|Lok Sabha and State Assemblies|Rajya Sabha only|Supreme Court|Gram Panchayats only|Passed in 2023.',
-      'Which Article provides for the Election Commission of India?|Article 324|Article 280|Article 148|Article 315|280=Fin Comm, 148=CAG, 315=UPSC.',
-      'Which Article establishes the Finance Commission?|Article 280|Article 324|Article 110|Article 352|Constituted every 5 years by President.',
-      'Which Article deals with the Comptroller and Auditor General (CAG)?|Article 148|Article 76|Article 124|Article 214|Art 76 = Attorney General.',
-      'Money Bill is defined under which Article?|Article 110|Article 112|Article 117|Article 123|Introduced only in Lok Sabha.',
-      'President promulgates Ordinances under which Article?|Article 123|Article 213|Article 72|Article 356|Governor = Article 213.',
-      'National Emergency is under which Article?|Article 352|Article 356|Article 360|Article 368|356=President Rule, 360=Financial.',
-      'Financial Emergency (never invoked so far) is under?|Article 360|Article 352|Article 356|Article 370|Provided in Part XVIII.',
-      'Maximum gap allowed between two sessions of Parliament?|6 months|3 months|4 months|1 year|At least 2 sessions per year.'
-    ],
-    gk_economy: [
-      'RBI was established on 1 April in which year (under RBI Act 1934)?|1935|1949|1955|1969|Nationalized on 1 Jan 1949.',
-      'In which year was the RBI nationalized?|1949|1935|1956|1969|1 January 1949.',
-      'Short-term lending rate of RBI to commercial banks is called?|Repo Rate|Reverse Repo Rate|Bank Rate|CRR|Used to manage liquidity & inflation.',
-      'Minimum % of deposits banks must keep as cash with RBI?|Cash Reserve Ratio (CRR)|SLR|Repo Rate|MSF|SLR is kept by banks themselves.',
-      'Which body replaced the Planning Commission on 1 Jan 2015?|NITI Aayog|Finance Commission|SEBI|NABARD|Chaired by Prime Minister.',
-      'First Five-Year Plan (1951–56) was based on which model?|Harrod-Domar Model|Mahalanobis Model|Gandhian Model|LPG Model|Focused on agriculture.',
-      'Second Five-Year Plan (1956–61) was based on?|P.C. Mahalanobis Model|Harrod-Domar Model|Bombay Plan|Keynes Model|Focused on heavy industries.',
-      'Which body regulates the stock/capital markets in India?|SEBI|RBI|IRDAI|SIDBI|Statutory status in 1992; HQ Mumbai.',
-      'NABARD (1982, Shivaraman Committee) focuses on?|Agriculture and Rural Development|Insurance|Stock Markets|Foreign Trade|HQ in Mumbai.',
-      'Headquarters of SIDBI (Small Industries Dev Bank)?|Lucknow|Mumbai|New Delhi|Bengaluru|Supports MSMEs.',
-      'GNP minus Depreciation equals?|Net National Product (NNP)|GDP|Personal Income|Fiscal Deficit|Gross − Depreciation = Net.',
-      'GST (implemented 1 July 2017) is a?|Indirect Destination-based Tax|Direct Tax|Wealth Tax|Corporate Tax|Added by 101st Amendment.'
-    ],
-    gk_physics: [
-      'SI unit of Electric Current?|Ampere|Volt|Ohm|Watt|Volt=Potential, Ohm=Resistance.',
-      'SI unit of Force?|Newton|Joule|Pascal|Watt|1 N = 1 kg·m/s².',
-      'SI unit of Pressure?|Pascal|Newton|Barometer|Joule|1 Pa = 1 N/m².',
-      'SI unit of Frequency?|Hertz|Decibel|Watt|Tesla|Cycles per second.',
-      'Light-year is a unit of?|Astronomical Distance|Time|Speed|Intensity|Distance light travels in 1 year.',
-      'Twinkling of stars is caused by?|Atmospheric Refraction|Total Internal Reflection|Scattering|Dispersion|Varying air densities bend starlight.',
-      'Optical fibres work on which principle?|Total Internal Reflection|Diffraction|Polarisation|Interference|Light reflects internally.',
-      'Myopia (nearsightedness) is corrected using?|Concave lens|Convex lens|Cylindrical lens|Bifocal lens|Hypermetropia = Convex lens.',
-      'Sound waves cannot travel through?|Vacuum|Steel|Water|Air|Sound requires a material medium.',
-      'Instrument measuring atmospheric pressure?|Barometer|Hygrometer|Anemometer|Altimeter|Sudden drop = storm.',
-      'Instrument measuring relative humidity?|Hygrometer|Hydrometer|Barometer|Lactometer|Lactometer tests milk purity.',
-      'Instrument measuring blood pressure?|Sphygmomanometer|Stethoscope|ECG|Anemometer|Normal BP = 120/80 mmHg.'
-    ],
-    gk_chem: [
-      'Chemical formula of Baking Soda?|NaHCO₃|Na₂CO₃|NaOH|CaCO₃|Sodium Bicarbonate.',
-      'Chemical name of Washing Soda?|Sodium Carbonate (Na₂CO₃·10H₂O)|Sodium Bicarbonate|Calcium Hypochlorite|Sodium Hydroxide|Removes permanent water hardness.',
-      'Bleaching Powder is chemically?|Calcium Oxychloride (CaOCl₂)|Sodium Chloride|Calcium Sulphate|Potassium Nitrate|Made from Cl₂ + dry slaked lime.',
-      'Plaster of Paris (POP) is made by heating?|Gypsum (CaSO₄·2H₂O)|Limestone|Bauxite|Dolomite|Heated to 373 K.',
-      'Acid present in Vinegar?|Acetic Acid|Citric Acid|Tartaric Acid|Formic Acid|Citric=Lemon, Tartaric=Tamarind.',
-      'Acid injected by an ant sting?|Formic (Methanoic) Acid|Lactic Acid|Oxalic Acid|Malic Acid|Lactic = Curd.',
-      'Brass is an alloy of?|Copper and Zinc|Copper and Tin|Lead and Tin|Iron and Chromium|Bronze = Copper + Tin.',
-      'Bronze is an alloy of?|Copper and Tin|Copper and Zinc|Aluminium and Magnesium|Nickel and Iron|Used for medals and statues.',
-      'Non-metal that is liquid at room temperature?|Bromine|Mercury|Gallium|Chlorine|Mercury is the liquid metal.',
-      'Main component of Biogas / CNG?|Methane (CH₄)|Butane|Propane|Carbon Monoxide|LPG = Butane + Propane.',
-      'pH value of pure neutral water at 25°C?|7|0|14|5.5|<7 Acidic, >7 Basic.',
-      'Which gas is called Laughing Gas?|Nitrous Oxide (N₂O)|Nitric Oxide|Sulphur Dioxide|Ammonia|Mild dental anaesthetic.'
-    ],
-    gk_bio: [
-      'Organelle called "Powerhouse of the Cell"?|Mitochondria|Ribosome|Lysosome|Golgi Apparatus|Produces ATP.',
-      'Deficiency of Vitamin C causes?|Scurvy|Rickets|Beriberi|Pellagra|Bleeding gums.',
-      'Deficiency of Vitamin D causes?|Rickets|Scurvy|Goitre|Night Blindness|Soft bones in children.',
-      'Deficiency of Vitamin B1 (Thiamine) causes?|Beriberi|Anaemia|Scurvy|Osteomalacia|Vit A = Night Blindness.',
-      'Vitamin essential for blood clotting?|Vitamin K|Vitamin E|Vitamin A|Vitamin B12|Synthesizes clotting proteins.',
-      'Blood group known as "Universal Donor" (RBCs)?|O Negative (O−)|AB Positive|AB Negative|A Positive|No A, B, or Rh antigens.',
-      'Blood group known as "Universal Recipient"?|AB Positive (AB+)|O Negative|O Positive|B Positive|No antibodies against A, B, Rh.',
-      'Gland called the "Master Gland"?|Pituitary Gland|Thyroid Gland|Adrenal Gland|Pancreas|Located at base of brain.',
-      'Insulin is secreted by Beta cells of?|Pancreas|Liver|Kidney|Spleen|Islets of Langerhans.',
-      'Vector mosquito for Malaria?|Female Anopheles|Aedes aegypti|Culex|Male Anopheles|Aedes spreads Dengue.',
-      'Plant tissue transporting water from roots?|Xylem|Phloem|Parenchyma|Collenchyma|Phloem transports food.',
-      'Gas released during Photosynthesis?|Oxygen|Carbon Dioxide|Nitrogen|Methane|6CO₂ + 6H₂O → Glucose + 6O₂.'
-    ],
-    gk_env: [
-      'India’s first National Park (1936, Hailey NP)?|Jim Corbett National Park|Kaziranga NP|Kanha NP|Bandipur NP|Located in Uttarakhand.',
-      'World’s only floating National Park (Loktak Lake)?|Keibul Lamjao National Park|Sundarbans|Bhitarkanika|Chilika|Located in Manipur; Sangai deer.',
-      'Kaziranga National Park (Assam) is famous for?|One-horned Rhinoceros|Asiatic Lion|Snow Leopard|Red Panda|UNESCO site.',
-      'Gir National Park (Gujarat) is the natural home of?|Asiatic Lion|Royal Bengal Tiger|Wild Ass|Blackbuck|Saurashtra, Gujarat.',
-      'Year "Project Tiger" was launched in India?|1973|1972|1980|1992|1 April 1973.',
-      'Wildlife Protection Act of India was enacted in?|1972|1986|1980|2002|Env Protection Act = 1986.',
-      'Ramsar Convention (1971) protects?|Wetlands|Ozone Layer|Tigers|Coral Reefs|2 Feb = World Wetlands Day.',
-      'India’s first Biosphere Reserve (1986)?|Nilgiri Biosphere Reserve|Sundarbans|Nanda Devi|Gulf of Mannar|Spans TN, KL, KA.',
-      'Montreal Protocol (1987) protects the?|Ozone Layer|Aquifers|Rainforests|Coral Reefs|16 Sept = Ozone Day.',
-      'Largest contributor to human-induced Greenhouse Effect?|Carbon Dioxide (CO₂)|Helium|Argon|Oxygen|CO₂, CH₄, N₂O.',
-      'Two gases primarily causing Acid Rain?|Sulphur Dioxide and Nitrogen Oxides|Methane and Ozone|CO and Argon|Hydrogen and Neon|Form H₂SO₄ and HNO₃.'
-    ],
-    gk_art: [
-      'Sattriya is a classical dance of which state?|Assam|Manipur|Odisha|Tripura|Introduced by Sankardev.',
-      'Kuchipudi classical dance originated in?|Andhra Pradesh|Tamil Nadu|Karnataka|Kerala|Named after Kuchipudi village.',
-      'Mohiniyattam is a classical dance of?|Kerala|Tamil Nadu|Odisha|Andhra Pradesh|Kerala has Kathakali & Mohiniyattam.',
-      'Yakshagana folk theatre belongs to?|Karnataka|Maharashtra|Gujarat|Andhra Pradesh|Combines dance, music & dialogue.',
-      'Lavani folk dance belongs to?|Maharashtra|Rajasthan|Punjab|MP|Performed to Dholki.',
-      'Ustad Bismillah Khan was maestro of?|Shehnai|Sitar|Sarod|Tabla|Bharat Ratna 2001.',
-      'Pandit Shivkumar Sharma played which instrument?|Santoor|Flute|Sarangi|Veena|Kashmiri classical Santoor.',
-      'Pandit Hariprasad Chaurasia is renowned for?|Flute (Bansuri)|Tabla|Sitar|Santoor|Zakir Hussain = Tabla.',
-      'Hornbill Festival is celebrated in?|Nagaland|Mizoram|Meghalaya|Arunachal Pradesh|1–10 December.',
-      'Madhubani painting originated in?|Bihar|Jharkhand|West Bengal|Odisha|Mithila region.',
-      'Warli tribal painting is native to?|Maharashtra|Chhattisgarh|Rajasthan|Assam|Geometric white figures.',
-      'Brihadeeswarar Temple (Thanjavur) was built by?|Rajaraja Chola I|Rajendra Chola I|Karikala Chola|Narasimhavarman I|Dravida style.',
-      '45th UNESCO World Heritage Site of India (July 2026)?|Ancient Buddhist Site of Sarnath|Moidams of Charaideo|Maratha Military Landscapes|Dholavira|43rd Moidams, 44th Maratha Forts, 45th Sarnath.',
-      'How many Indian languages hold "Classical Language" status?|11|6|8|22|5 added in Oct 2024 (Marathi, Pali, Prakrit, Assamese, Bengali).'
-    ],
-    gk_sports: [
-      'Players per team on field in Kabaddi?|7|9|11|6|Basketball=5, Volleyball=6.',
-      'Players per team on court in Basketball?|5|6|7|9|5 active players.',
-      'Players per team in Hockey, Football, and Cricket?|11|9|10|12|All 11.',
-      'Thomas Cup and Uber Cup belong to?|Badminton|Table Tennis|Tennis|Squash|Men’s & Women’s team.',
-      'Santosh Trophy and Durand Cup belong to?|Football|Hockey|Cricket|Polo|Durand Cup started 1888.',
-      'Ranji Trophy and Irani Cup belong to?|Cricket|Hockey|Badminton|Football|Domestic Indian cricket.',
-      'Sultan Azlan Shah Cup is associated with?|Field Hockey|Cricket|Football|Polo|Also Aga Khan Cup.',
-      '"Grandmaster" and "Gambit" belong to?|Chess|Billiards|Bridge|Golf|Also Castling, Stalemate.',
-      'Narendra Modi Stadium (world’s largest cricket stadium) is in?|Ahmedabad|Mumbai|Kolkata|Hyderabad|Motera, Ahmedabad.',
-      'First Indian individual Olympic Gold medallist (2008)?|Abhinav Bindra|Neeraj Chopra|K.D. Jadhav|R.S. Rathore|10m Air Rifle.',
-      'Major Dhyan Chand Khel Ratna Award was previously?|Rajiv Gandhi Khel Ratna Award|Arjuna Award|Dronacharya Award|MAKA Trophy|Renamed Aug 2021.'
-    ],
-    gk_orgs: [
-      'Headquarters of UN and UNICEF?|New York|Geneva|Vienna|Paris|UNESCO = Paris.',
-      'Headquarters of UNESCO?|Paris|Geneva|Rome|London|Cultural & Educational UN agency.',
-      'Headquarters of WHO, WTO, and ILO?|Geneva|Vienna|New York|Brussels|Also Red Cross & WIPO.',
-      'Headquarters of FAO (Food & Agriculture Org)?|Rome|Paris|Vienna|Nairobi|WFP is also in Rome.',
-      'Headquarters of IMF and World Bank?|Washington, D.C.|New York|Geneva|Basel|Bretton Woods twins (1944).',
-      'Headquarters of International Court of Justice (ICJ)?|The Hague (Netherlands)|Geneva|Vienna|Strasbourg|Peace Palace.',
-      'Headquarters of Asian Development Bank (ADB)?|Manila (Philippines)|Tokyo|Singapore|Bangkok|Founded 1966.',
-      'Headquarters of SAARC?|Kathmandu|Dhaka|New Delhi|Colombo|Founded in Dhaka 1985.',
-      'Headquarters of ASEAN?|Jakarta|Kuala Lumpur|Bangkok|Singapore|10-nation SE Asian bloc.',
-      'Headquarters of NATO?|Brussels|Paris|London|Berlin|Belgium.',
-      'Headquarters of OPEC?|Vienna|Riyadh|Doha|Abu Dhabi|Austria.',
-      'Headquarters of New Development Bank (BRICS)?|Shanghai|Beijing|Mumbai|Moscow|AIIB = Beijing.'
-    ],
-    gk_defence: [
-      'Headquarters of Indian Army’s Northern Command?|Udhampur|Chandimandir|Jaipur|Pune|Western=Chandimandir, Southern=Pune.',
-      'Headquarters of Indian Navy’s Western Naval Command?|Mumbai|Kochi|Visakhapatnam|Karwar|Eastern=Visakhapatnam, Southern=Kochi.',
-      'Highest wartime gallantry award in India?|Param Vir Chakra|Ashoka Chakra|Maha Vir Chakra|Vir Chakra|1st PVC: Major Somnath Sharma.',
-      'Highest peacetime gallantry award in India?|Ashoka Chakra|Param Vir Chakra|Kirti Chakra|Shaurya Chakra|AC → KC → SC.',
-      'BrahMos missile was jointly developed by India and?|Russia|France|Israel|USA|Brahmaputra + Moskva.',
-      '"Yudh Abhyas" and "Vajra Prahar" are exercises between India and?|USA|France|Japan|Australia|Bilateral military exercises.',
-      '"Shakti", "Varuna", and "Garuda" are joint exercises with?|France|UK|Russia|Sri Lanka|Army, Navy, Air Force.',
-      'Exercise "INDRA" is between India and?|Russia|Indonesia|Israel|Japan|Garuda Shakti = Indonesia.',
-      'Exercise "Malabar" involves India, USA, Japan, and?|Australia|UK|France|Singapore|The 4 Quad nations.',
-      'Paramilitary force guarding India–China Himalayan border?|ITBP|BSF|SSB|CISF|BSF = Pak/Bangladesh.'
-    ],
-    gk_space: [
-      'Hottest planet in our Solar System?|Venus|Mercury|Mars|Jupiter|Thick CO₂ runaway greenhouse.',
-      'Largest planet in our Solar System?|Jupiter|Saturn|Neptune|Uranus|Shortest day (~10 hrs).',
-      'Planet with highest number of known moons?|Saturn|Jupiter|Uranus|Neptune|Includes Titan.',
-      'Asteroid Belt lies between which two planets?|Mars and Jupiter|Earth and Mars|Jupiter and Saturn|Venus and Earth|Inner vs outer planets.',
-      'Headquarters of ISRO?|Bengaluru|Thiruvananthapuram|Sriharikota|Ahmedabad|Antariksh Bhavan.',
-      'ISRO’s main satellite launchpad (Satish Dhawan Space Centre)?|Sriharikota (AP)|Thumba (KL)|Chandipur (OD)|Mahendragiri|Andhra Pradesh coast.',
-      'India’s first artificial satellite (19 April 1975)?|Aryabhata|Bhaskara-I|Rohini|INSAT-1A|Launched via Soviet Kosmos-3M.',
-      'Chandrayaan-3 landed near which region (23 Aug 2023)?|Lunar South Pole|Lunar North Pole|Sea of Tranquility|Ocean of Storms|Shiv Shakti Point (National Space Day).',
-      'Rover carried by Chandrayaan-3 Vikram lander?|Pragyan|Mangalyaan|Gagan|Aditya|Lander = Vikram, Rover = Pragyan.',
-      'Aditya-L1 solar observatory is placed at?|Sun-Earth Lagrange Point L1|Moon L2|GEO|LEO|~1.5 million km from Earth.',
-      'India’s first human spaceflight mission?|Gaganyaan|Samudrayaan|Shukrayaan|Mangalyaan-2|Samudrayaan = deep ocean mission.'
-    ],
-    gk_awards: [
-      'First recipients of Bharat Ratna (1954) included C. Rajagopalachari, S. Radhakrishnan, and?|C.V. Raman|Jawaharlal Nehru|M. Visvesvaraya|Rajendra Prasad|Three inaugural recipients.',
-      'First foreigner to receive Bharat Ratna (1987)?|Khan Abdul Ghaffar Khan|Nelson Mandela|Mother Teresa|Aung San Suu Kyi|Nelson Mandela received in 1990.',
-      'First sportsperson to receive Bharat Ratna (2014)?|Sachin Tendulkar|Dhyan Chand|Milkha Singh|Viswanathan Anand|Also youngest recipient.',
-      'Year Nobel Prizes were first awarded?|1901|1895|1913|1920|Economics added in 1969.',
-      'First Indian (and Asian) Nobel Laureate (Literature, 1913)?|Rabindranath Tagore|C.V. Raman|Hargobind Khorana|Amartya Sen|For Gitanjali.',
-      'C.V. Raman won the 1930 Physics Nobel for?|Scattering of Light (Raman Effect)|X-Rays|Black Holes|Photoelectric Effect|Discovered 28 Feb 1928.',
-      'Nobel Peace Prize is awarded in which city?|Oslo (Norway)|Stockholm|Geneva|Zurich|All other Nobel prizes in Stockholm.',
-      'First recipient of the Jnanpith Award (1965)?|G. Sankara Kurup|Sumitranandan Pant|Umashankar Joshi|Firaq Gorakhpuri|Malayalam poet (Odakkuzhal).',
-      'First recipient of Dadasaheb Phalke Award (1969)?|Devika Rani|Prithviraj Kapoor|Satyajit Ray|B.N. Sircar|Highest Indian cinema award.',
-      'First Indian author to win International Booker Prize (2022, "Tomb of Sand")?|Geetanjali Shree|Arundhati Roy|Kiran Desai|Salman Rushdie|Translated by Daisy Rockwell.'
-    ],
-    gk_books: [
-      'Author of "Arthashastra"?|Kautilya (Chanakya)|Megasthenes|Kalidasa|Panini|Mauryan statecraft.',
-      'Author of "Indica"?|Megasthenes|Faxian|Al-Biruni|Herodotus|Greek ambassador to Chandragupta Maurya.',
-      'Author of Sanskrit grammar "Ashtadhyayi"?|Panini|Patanjali|Charaka|Sushruta|Patanjali wrote Mahabhashya.',
-      'Author of "Abhijnanashakuntalam" and "Meghaduta"?|Kalidasa|Banabhatta|Bhasa|Shudraka|Gupta court poet.',
-      'Author of "Harshacharita"?|Banabhatta|Kalhana|Harshavardhana|Ashvaghosha|Biography of Harshavardhana.',
-      'Author of "Rajatarangini" (History of Kashmir)?|Kalhana|Bilhana|Hemachandra|Amir Khusrau|12th-century Sanskrit chronicle.',
-      'Author of "My Experiments with Truth"?|Mahatma Gandhi|Jawaharlal Nehru|Subhas Chandra Bose|Lala Lajpat Rai|Originally in Gujarati.',
-      'Author of "Discovery of India"?|Jawaharlal Nehru|Mahatma Gandhi|Maulana Azad|Rajendra Prasad|Written at Ahmednagar Fort.',
-      'Author of autobiography "Wings of Fire"?|Dr. A.P.J. Abdul Kalam|Vikram Sarabhai|Homi Bhabha|K. Sivan|With Arun Tiwari.',
-      'Author of "India Wins Freedom"?|Maulana Abul Kalam Azad|Sardar Patel|C. Rajagopalachari|Subhas Chandra Bose|India’s 1st Education Minister.'
-    ],
-    gk_days: [
-      'National Youth Day (Swami Vivekananda)?|12 January|23 January|15 January|25 January|23 Jan = Parakram Diwas.',
-      'National Voters’ Day in India?|25 January|26 January|24 January|15 August|ECI founded 25 Jan 1950.',
-      'National Science Day (Raman Effect)?|28 February|14 November|11 May|22 December|11 May = Tech Day.',
-      'International Women’s Day?|8 March|8 May|1 May|10 December|1 May = Labour Day.',
-      'World Water Day?|22 March|22 April|5 June|22 May|22 Mar=Water, 22 Apr=Earth.',
-      'Earth Day?|22 April|22 March|5 June|16 September|Observed since 1970.',
-      'World Environment Day?|5 June|22 April|16 September|2 February|2 Feb = Wetlands Day.',
-      'International Yoga Day?|21 June|5 June|21 May|29 August|Summer Solstice.',
-      'National Sports Day (Major Dhyan Chand)?|29 August|15 August|5 September|14 November|5 Sep = Teachers Day.',
-      'World Ozone Day?|16 September|5 June|22 April|2 February|Montreal Protocol 1987.',
-      'Constitution Day (Samvidhan Diwas) of India?|26 November|26 January|15 August|2 October|Adopted 26 Nov 1949.'
-    ],
-    gk_misc: [
-      'Designer of the Indian National Flag?|Pingali Venkayya|Bankim Chandra|Rabindranath Tagore|Bhikaji Cama|Length:Width ratio = 3:2.',
-      'Date National Flag was adopted by Constituent Assembly?|22 July 1947|26 January 1950|15 August 1947|24 January 1950|Anthem adopted 24 Jan 1950.',
-      'India’s National Aquatic Animal?|Gangetic River Dolphin|Gharial|Olive Ridley Turtle|Dugong|Heritage animal = Elephant.',
-      'First Indian woman to climb Mount Everest (1984)?|Bachendri Pal|Santosh Yadav|Arunima Sinha|Premlata Agarwal|Santosh Yadav climbed twice.',
-      'First Indian in space (1984)?|Rakesh Sharma|Kalpana Chawla|Sunita Williams|Ravish Malhotra|Soyuz T-11 mission.',
-      'Largest Indian state by area?|Rajasthan|Madhya Pradesh|Maharashtra|Uttar Pradesh|Smallest = Goa.',
-      'Census 2011: State with highest literacy rate?|Kerala|Mizoram|Goa|Tripura|Kerala ~94%, Lowest = Bihar.',
-      'Census 2011: State with highest population density?|Bihar|West Bengal|Kerala|Uttar Pradesh|Bihar (1,106/sq km); Lowest = Arunachal (17).',
-      'Boundary line between India and Pakistan/Bangladesh?|Radcliffe Line|McMahon Line|Durand Line|Maginot Line|Drawn in 1947.',
-      'Title "Sardar" was given to Vallabhbhai Patel by women of?|Bardoli (1928)|Kheda|Champaran|Dandi|Bardoli Satyagraha.'
-    ],
-    gk_comp: [
-      'Component used in 1st Generation computers?|Vacuum Tubes|Transistors|ICs|Microprocessors|2nd=Transistors, 3rd=ICs.',
-      'Which memory is volatile (loses data on power off)?|RAM|ROM|Hard Disk|SSD|ROM is non-volatile.',
-      'How many bits make 1 Byte?|8 bits|4 bits|16 bits|32 bits|1 Nibble = 4 bits.',
-      'What does "HTTP" stand for?|HyperText Transfer Protocol|High Text Transfer Process|Hyperlink Terminal Protocol|Host Transfer Protocol|HTTPS uses port 443.',
-      'Shortcut in MS Windows/Office to "Copy"?|Ctrl + C|Ctrl + X|Ctrl + V|Ctrl + Z|X=Cut, V=Paste, Z=Undo.',
-      'Function key commonly used to Refresh?|F5|F1|F2|F12|F1=Help, F2=Rename.',
-      'OSI layer responsible for IP routing?|Network Layer (Layer 3)|Physical Layer|Data Link Layer|Application Layer|Transport = Layer 4.',
-      'Default port number for HTTPS?|443|80|21|25|HTTP=80, FTP=21, SMTP=25.',
-      'Full form of "URL"?|Uniform Resource Locator|Universal Reference Link|Unified Routing Language|User Resource Library|Web address.',
-      'Software that secretly monitors or steals user data?|Spyware|Firmware|Freeware|Shareware|Firmware sits in ROM.'
-    ],
-
-    pb_punjabi: [
-      'ਗੁਰਮੁਖੀ ਲਿਪੀ ਵਿੱਚ ਕੁੱਲ ਕਿੰਨੀਆਂ ਲਗਾਂ (ਮਾਤਰਾਵਾਂ) ਹੁੰਦੀਆਂ ਹਨ?|10|3|8|12|ਮੁਕਤਾ, ਕੰਨਾ, ਸਿਹਾਰੀ, ਬਿਹਾਰੀ, ਔਂਕੜ, ਦੁਲੈਂਕੜ, ਲਾਂ, ਦੁਲਾਵਾਂ, ਹੋੜਾ, ਕਨੌੜਾ (ਕੁੱਲ 10 ਲਗਾਂ)।',
-      'ਗੁਰਮੁਖੀ ਲਿਪੀ ਵਿੱਚ ਲਗਾਖਰ (ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ) ਕਿੰਨੇ ਹਨ?|3|5|2|6|ਤਿੰਨ ਲਗਾਖਰ: ਬਿੰਦੀ (ਂ), ਟਿੱਪੀ (ੰ), ਅੱਧਕ (ੱ)।',
-      'ਗੁਰਮੁਖੀ ਵਿੱਚ ਮੂਲ ਅੱਖਰ (ਪੈਂਤੀ ਅੱਖਰੀ) ਕਿੰਨੇ ਹਨ, ਅਤੇ ਪੈਰ ਬਿੰਦੀ ਵਾਲੇ 6 ਅੱਖਰਾਂ ਸਮੇਤ ਕੁੱਲ ਕਿੰਨੇ ਹਨ?|35 ਮੂਲ, 41 ਕੁੱਲ|35 ਮੂਲ, 38 ਕੁੱਲ|32 ਮੂਲ, 38 ਕੁੱਲ|36 ਮੂਲ, 42 ਕੁੱਲ|ਪੈਰ ਬਿੰਦੀ ਵਾਲੇ (ਸ਼, ਖ਼, ਗ਼, ਜ਼, ਫ਼, ਲ਼) ਮਿਲਾ ਕੇ 41 ਅੱਖਰ ਹਨ।',
-      'ਗੁਰਮੁਖੀ ਵਰਣਮਾਲਾ ਵਿੱਚ ਸਵਰ (Vowel bearers) ਅੱਖਰ ਕਿੰਨੇ ਹਨ?|3 (ੳ, ਅ, ੲ)|5|2|10|ਗੁਰਮੁਖੀ ਵਿੱਚ ਕੇਵਲ 3 ਸਵਰ-ਵਾਹਕ ਅੱਖਰ ਹਨ: ੳ, ਅ, ੲ।',
-      'ਗੁਰਮੁਖੀ ਵਿੱਚ ਦੁੱਤ ਅੱਖਰ (ਪੈਰ ਵਿੱਚ ਪੈਣ ਵਾਲੇ ਅੱਖਰ) ਕਿਹੜੇ ਹਨ?|ਹ, ਰ, ਵ (3 ਅੱਖਰ)|ਕ, ਖ, ਗ|ਯ, ਰ, ਲ|ਸ, ਹ, ਮ|ਤਿੰਨ ਦੁੱਤ ਅੱਖਰ: ਹ, ਰ, ਵ (ਜਿਵੇਂ ਪੜ੍ਹ, ਪ੍ਰੀਤ, ਸ੍ਵੈ)।',
-      'ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਨੁਸਾਰ "ਨਾਂਵ" ਦੀਆਂ ਕਿੰਨੀਆਂ ਕਿਸਮਾਂ ਹਨ?|5|6|8|3|ਆਮ, ਖ਼ਾਸ, ਵਸਤੂਵਾਚਕ, ਇਕੱਠਵਾਚਕ, ਭਾਵਵਾਚਕ।',
-      '"ਪੜਨਾਂਵ" ਦੀਆਂ ਕਿੰਨੀਆਂ ਕਿਸਮਾਂ ਹੁੰਦੀਆਂ ਹਨ?|6|5|8|4|ਪੁਰਖਵਾਚਕ, ਨਿੱਜਵਾਚਕ, ਨਿਸ਼ਚੇਵਾਚਕ, ਅਨਿਸ਼ਚੇਵਾਚਕ, ਸੰਬੰਧਵਾਚਕ, ਪ੍ਰਸ਼ਨਵਾਚਕ।',
-      '"ਵਿਸ਼ੇਸ਼ਣ" ਦੀਆਂ ਕਿੰਨੀਆਂ ਕਿਸਮਾਂ ਹਨ?|5|6|8|3|ਗੁਣਵਾਚਕ, ਸੰਖਿਆਵਾਚਕ, ਪਰਿਮਾਣਵਾਚਕ, ਨਿਸ਼ਚੇਵਾਚਕ, ਪੜਨਾਂਵੀ ਵਿਸ਼ੇਸ਼ਣ।',
-      'ਪੰਜਾਬੀ ਵਿੱਚ "ਕਾਰਕ" ਦੀਆਂ ਕਿੰਨੀਆਂ ਕਿਸਮਾਂ ਹਨ?|8|6|5|7|ਕਰਤਾ, ਕਰਮ, ਕਰਨ, ਸੰਪਰਦਾਨ, ਅਪਾਦਾਨ, ਸੰਬੰਧ, ਅਧਿਕਰਨ, ਸੰਬੋਧਨ।',
-      '"ਕਿਰਿਆ ਵਿਸ਼ੇਸ਼ਣ" ਦੀਆਂ ਕਿੰਨੀਆਂ ਕਿਸਮਾਂ ਹਨ?|8|5|6|4|ਕਾਲਵਾਚਕ, ਸਥਾਨਵਾਚਕ, ਪ੍ਰਕਾਰਵਾਚਕ, ਕਾਰਨਵਾਚਕ, ਪਰਿਮਾਣਵਾਚਕ, ਸੰਖਿਆਵਾਚਕ, ਨਿਰਣਾਵਾਚਕ, ਨਿਸ਼ੇਧਵਾਚਕ।',
-      'ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ "ਭਾਵਵਾਚਕ ਨਾਂਵ" ਕਿਹੜਾ ਹੈ?|ਸੱਚਾਈ (ਇਮਾਨਦਾਰੀ)|ਸੋਨਾ|ਫ਼ੌਜ|ਅੰਮ੍ਰਿਤਸਰ|ਭਾਵ/ਗੁਣ ਨੂੰ ਮਹਿਸੂਸ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ, ਛੂਹਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।',
-      'ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ "ਇਕੱਠਵਾਚਕ ਨਾਂਵ" (Collective Noun) ਚੁਣੋ:|ਜਮਾਤ / ਟੀਮ|ਪਾਣੀ|ਮਿਠਾਸ|ਚੰਡੀਗੜ੍ਹ|ਸਮੂਹ ਜਾਂ ਇਕੱਠ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਸ਼ਬਦ।',
-      '"ਞ, ਙ, ਣ, ਨ, ਮ" ਕਿਸ ਤਰ੍ਹਾਂ ਦੇ ਵਿਅੰਜਨ ਹਨ?|ਨਾਸਿਕੀ ਵਿਅੰਜਨ|ਦੰਤੀ ਵਿਅੰਜਨ|ਹੋਠੀ ਵਿਅੰਜਨ|ਤਾਲਵੀ ਵਿਅੰਜਨ|ਇਨ੍ਹਾਂ ਦਾ ਉਚਾਰਨ ਨੱਕ ਰਾਹੀਂ ਹੁੰਦਾ ਹੈ।',
-      '"ਕਵੀ" ਸ਼ਬਦ ਦਾ ਸਹੀ ਇਸਤਰੀ ਲਿੰਗ ਕੀ ਹੋਵੇਗਾ?|ਕਵਿੱਤਰੀ|ਕਵੀਨੀ|ਕਵਿਆਣੀ|ਕਵਿਤਾ|ਪ੍ਰੀਖਿਆਵਾਂ ਵਿੱਚ ਅਕਸਰ ਪੁੱਛਿਆ ਜਾਂਦਾ ਸ਼ੁੱਧ ਇਸਤਰੀ ਲਿੰਗ: ਕਵਿੱਤਰੀ।',
-      '"ਲੜਕਾ" ਅਤੇ "ਕਿਤਾਬ" ਦੇ ਸਹੀ ਬਹੁਵਚਨ (Plural) ਕ੍ਰਮਵਾਰ ਕੀ ਹਨ?|ਲੜਕੇ, ਕਿਤਾਬਾਂ|ਲੜਕਿਆਂ, ਕਿਤਾਬੇ|ਲੜਕੇ, ਕਿਤਾਬੇ|ਲੜਕੀਆਂ, ਕਿਤਾਬਾਂ|ਲੜਕਾ→ਲੜਕੇ, ਕਿਤਾਬ→ਕਿਤਾਬਾਂ।'
-    ],
-    pb_vocab: [
-      'ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ ਸ਼ੁੱਧ ਪੰਜਾਬੀ ਸ਼ਬਦ ਚੁਣੋ:|ਵਿਦਿਆਰਥੀ|ਵਿੱਦਿਆਰਥੀ|ਵਿਦਆਰਥੀ|ਵੀਦਿਆਰਥੀ|ਸ਼ੁੱਧ ਸ਼ਬਦ-ਜੋੜ: ਵਿਦਿਆਰਥੀ।',
-      'ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ ਸ਼ੁੱਧ ਸ਼ਬਦ ਚੁਣੋ:|ਆਸ਼ੀਰਵਾਦ|ਅਸ਼ੀਰਵਾਦ|ਆਸ਼ਿਰਵਾਦ|ਆਸ਼ੀਰਬਾਦ|ਸ਼ੁੱਧ ਸ਼ਬਦ-ਜੋੜ: ਆਸ਼ੀਰਵਾਦ।',
-      'ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ ਸ਼ੁੱਧ ਸ਼ਬਦ ਚੁਣੋ:|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ|ਗੁਰਦਵਾਰਾ|ਗੂਰਦੁਆਰਾ|ਸ਼ੁੱਧ ਸ਼ਬਦ-ਜੋੜ: ਗੁਰਦੁਆਰਾ।',
-      '"ਉੱਨਤੀ" ਸ਼ਬਦ ਦਾ ਸਹੀ ਵਿਰੋਧੀ ਸ਼ਬਦ (Antonym) ਚੁਣੋ:|ਅਵਨਤੀ|ਪ੍ਰਗਤੀ|ਵਿਕਾਸ|ਉਚਾਈ|ਉੱਨਤੀ (ਤਰੱਕੀ) ↔ ਅਵਨਤੀ (ਗਿਰਾਵਟ)।',
-      '"ਉਸਤਤ" (ਪ੍ਰਸ਼ੰਸਾ) ਦਾ ਸਹੀ ਵਿਰੋਧੀ ਸ਼ਬਦ ਕੀ ਹੈ?|ਨਿੰਦਿਆ|ਵਡਿਆਈ|ਸਤਿਕਾਰ|ਆਦਰ|ਉਸਤਤ (ਤਾਰੀਫ਼) ↔ ਨਿੰਦਿਆ (ਬੁਰਾਈ)।',
-      '"ਆਦਿ" ਦਾ ਵਿਰੋਧੀ ਸ਼ਬਦ ਕੀ ਹੁੰਦਾ ਹੈ?|ਅੰਤ|ਸ਼ੁਰੂ|ਮੁੱਢ|ਪਹਿਲਾ|ਆਦਿ (ਸ਼ੁਰੂਆਤ) ↔ ਅੰਤ।',
-      '"ਸੂਰਜ" ਦਾ ਸਮਾਨਾਰਥਕ ਸ਼ਬਦ (Synonym) ਕਿਹੜਾ ਹੈ?|ਦਿਨਕਰ (ਰਵੀ)|ਸ਼ਸ਼ੀ|ਮੇਘ|ਅਨਿਲ|ਸ਼ਸ਼ੀ=ਚੰਨ, ਮੇਘ=ਬੱਦਲ, ਅਨਿਲ=ਹਵਾ।',
-      '"ਅੱਖਾਂ ਵਿੱਚ ਘੱਟਾ ਪਾਉਣਾ" ਮੁਹਾਵਰੇ ਦਾ ਸਹੀ ਅਰਥ ਕੀ ਹੈ?|ਧੋਖਾ ਦੇਣਾ|ਬਹੁਤ ਪਿਆਰ ਕਰਨਾ|ਗੁੱਸੇ ਹੋਣਾ|ਨੀਂਦ ਆਉਣਾ|ਲੋਕਾਂ ਦੀਆਂ ਅੱਖਾਂ ਤੋਂ ਬਚਾ ਕੇ ਠੱਗਣਾ ਜਾਂ ਧੋਖਾ ਦੇਣਾ।',
-      '"ਨੌਂ ਦੋ ਗਿਆਰਾਂ ਹੋਣਾ" ਮੁਹਾਵਰੇ ਦਾ ਅਰਥ ਹੈ?|ਭੱਜ ਜਾਣਾ|ਗਿਣਤੀ ਕਰਨੀ|ਇਕੱਠੇ ਹੋਣਾ|ਜਿੱਤ ਜਾਣਾ|ਮੌਕੇ ਤੋਂ ਖਿਸਕ ਜਾਣਾ / ਭੱਜ ਜਾਣਾ।',
-      '"ਈਦ ਦਾ ਚੰਨ ਹੋਣਾ" ਮੁਹਾਵਰੇ ਦਾ ਸਹੀ ਅਰਥ?|ਬਹੁਤ ਦਿਨਾਂ ਬਾਅਦ ਨਜ਼ਰ ਆਉਣਾ|ਰਾਤ ਨੂੰ ਜਾਗਣਾ|ਬਹੁਤ ਸੁੰਦਰ ਹੋਣਾ|ਖ਼ੁਸ਼ੀਆਂ ਮਨਾਉਣੀਆਂ|ਬਹੁਤ ਚਿਰ ਪਿੱਛੋਂ ਮਿਲਣਾ।',
-      '"ਊਠ ਦੇ ਮੂੰਹ ਵਿੱਚ ਜ਼ੀਰਾ" ਅਖਾਣ ਦਾ ਅਰਥ ਕੀ ਹੈ?|ਬਹੁਤ ਲੋੜ ਵੇਲੇ ਬਹੁਤ ਥੋੜ੍ਹੀ ਚੀਜ਼ ਮਿਲਣੀ|ਮਿਹਨਤ ਬੇਕਾਰ ਜਾਣੀ|ਲਾਲਚ ਬੁਰੀ ਬਲਾ|ਬਿਨਾਂ ਮੰਗੇ ਸਭ ਮਿਲਣਾ|ਵੱਡੀ ਲੋੜ ਦੇ ਮੁਕਾਬਲੇ ਨਿਗੂਣੀ ਚੀਜ਼।',
-      '"ਨਾਚ ਨਾ ਜਾਣੇ ਆਂਗਣ ਟੇਢਾ" ਅਖਾਣ ਦਾ ਭਾਵ?|ਆਪਣੀ ਕਮੀ ਲੁਕਾਉਣ ਲਈ ਬਹਾਨੇ ਲਾਉਣੇ|ਕੰਮ ਵਿੱਚ ਮਾਹਿਰ ਹੋਣਾ|ਦੂਜਿਆਂ ਦੀ ਮਦਦ ਕਰਨੀ|ਸਮੇਂ ਦੀ ਕਦਰ ਕਰਨੀ|ਆਪਣੇ ਨੁਕਸ ਦੀ ਥਾਂ ਹਾਲਾਤਾਂ ਨੂੰ ਦੋਸ਼ ਦੇਣਾ।',
-      '"ਜਿੱਥੇ ਸਿੱਕੇ ਘੜੇ ਜਾਂਦੇ ਹਨ" — ਬਹੁਤੇ ਸ਼ਬਦਾਂ ਦੀ ਥਾਂ ਇੱਕ ਸ਼ਬਦ:|ਟਕਸਾਲ|ਅਜਾਇਬਘਰ|ਖ਼ਜ਼ਾਨਾ|ਦਰਬਾਰ|ਸਿੱਕੇ ਘੜਨ ਦੀ ਥਾਂ ਨੂੰ ਟਕਸਾਲ ਕਹਿੰਦੇ ਹਨ।',
-      '"ਜੋ ਕਦੇ ਨਾ ਮਰੇ" — ਬਹੁਤੇ ਸ਼ਬਦਾਂ ਦੀ ਥਾਂ ਇੱਕ ਸ਼ਬਦ:|ਅਮਰ|ਅਜਰ|ਅਟੱਲ|ਆਸਤਿਕ|ਜੋ ਕਦੇ ਨਾ ਮਰੇ = ਅਮਰ; ਜੋ ਬੁੱਢਾ ਨਾ ਹੋਵੇ = ਅਜਰ।'
-    ],
-    pb_gk: [
-      'Who standardized and popularized the Gurmukhi script?|Guru Angad Dev Ji|Guru Nanak Dev Ji|Guru Amar Das Ji|Guru Arjan Dev Ji|2nd Sikh Guru (Bhai Lehna Ji).',
-      'Who compiled the Adi Granth in 1604 and got Harimandir Sahib constructed?|Guru Arjan Dev Ji|Guru Ram Das Ji|Guru Hargobind Ji|Guru Tegh Bahadur Ji|5th Sikh Guru; first Granthi was Baba Buddha Ji.',
-      'Who founded the Khalsa Panth on Baisakhi (1699) at Anandpur Sahib?|Guru Gobind Singh Ji|Guru Tegh Bahadur Ji|Guru Hargobind Ji|Banda Singh Bahadur|10th Sikh Guru.',
-      'Which Sikh Guru founded the city of Amritsar (originally Ramdaspur)?|Guru Ram Das Ji|Guru Arjan Dev Ji|Guru Amar Das Ji|Guru Angad Dev Ji|4th Sikh Guru.',
-      'Which region of Punjab lies between the Beas and Ravi rivers?|Majha (Bari Doab)|Doaba|Malwa|Puadh|Amritsar, Gurdaspur, Tarn Taran, Pathankot.',
-      'Which region of Punjab lies between the Beas and Sutlej rivers?|Doaba (Bist Doab)|Majha|Malwa|Potohar|Jalandhar, Hoshiarpur, Kapurthala, SBS Nagar.',
-      'How many districts does Punjab currently have (after Malerkotla was formed in 2021)?|23|22|24|20|Malerkotla was carved out of Sangrur as the 23rd district.',
-      'Maharaja Ranjit Singh belonged to which Sikh Misl?|Sukerchakia Misl|Ahluwalia Misl|Bhangi Misl|Ramgarhia Misl|Crowned Maharaja of Punjab in 1801.',
-      'The Treaty of Amritsar (1809) between Maharaja Ranjit Singh and the British fixed which river as boundary?|Sutlej|Beas|Ravi|Chenab|Signed with Charles Metcalfe.',
-      'On which date was modern Punjab reorganized on a linguistic basis (Punjabi Suba)?|1 November 1966|15 August 1947|26 January 1950|1 November 1956|Haryana and Himachal areas were separated.',
-      'What is the State Animal of Punjab?|Blackbuck (ਕਾਲਾ ਹਿਰਨ)|Snow Leopard|Nilgai|Indian Tiger|State Bird = Baaz (Northern Goshawk); State Tree = Sheesham (Tahli).',
-      'Ranjit Sagar Dam (Thein Dam) is built across which river?|Ravi|Sutlej|Beas|Ghaggar|Located near Pathankot.',
-      'Harike Wetland (Punjab’s famous Ramsar site) lies at the confluence of?|Sutlej and Beas|Ravi and Beas|Sutlej and Ghaggar|Chenab and Ravi|Located in Tarn Taran district.',
-      'Who wrote the famous Punjabi tragic romance qissa "Heer Ranjha"?|Waris Shah|Hashim Shah|Bulleh Shah|Damodar|Hashim Shah wrote Sassi Punnu.',
-      'Who was the first woman to win the Sahitya Akademi Award (1956, Sunehade) & Jnanpith (1981)?|Amrita Pritam|Dalip Kaur Tiwana|Ajit Cour|Prabhjot Kaur|Jnanpith for "Kagaz Te Canvas".',
-      'Where is the famous Maghi Mela held every January in Punjab?|Sri Muktsar Sahib|Anandpur Sahib|Talwandi Sabo|Ludhiana|Honours the 40 Muktas (Chali Mukte).'
-    ]
-  };
-
   const CHAPTERS = [
-    { id: 'q_numsys', cat: 'Quant', name: 'Number System (Divisibility, Unit Digit, Remainders, Factors)',
-      guide: ['Unit Digit: 0,1,5,6 same; 4,9 alt every 2; 2,3,7,8 every 4.', 'Factors of N=a^p×b^q: (p+1)(q+1). Zeros in n!: ⌊n/5⌋+⌊n/25⌋+...', 'Divisibility by 9: digit sum divisible by 9.'] },
-    { id: 'q_bases', cat: 'Quant', name: 'Number Base Systems (Binary, Octal, Decimal, Hex)',
-      guide: ['Decimal→Base B: divide repeatedly by B, read remainders bottom-up.', '3 bits = Octal (4-2-1); 4 bits = Hex (8-4-2-1, A=10..F=15).'] },
-    { id: 'q_hcflcm', cat: 'Quant', name: 'HCF and LCM',
-      guide: ['Product of 2 numbers = HCF × LCM.', 'Smallest number leaving remainder r when divided by a,b,c = LCM(a,b,c) + r.'] },
-    { id: 'q_simp', cat: 'Quant', name: 'Simplification & Approximation (BODMAS & 2-Digit Drill)',
-      guide: ['VBODMAS order strictly.', 'Shortcut: (a² − b²)/(a − b) = a + b.'] },
-    { id: 'q_surds', cat: 'Quant', name: 'Surds and Indices',
-      guide: ['a^m × a^n = a^(m+n); (a^m)^n = a^(mn).', 'Infinite root √(k(k+1) + √...) = k+1; with minus = k.'] },
-    { id: 'q_perc', cat: 'Quant', name: 'Percentages',
-      guide: ['Successive % = x + y + xy/100.', 'Pass/Fail: (High% − Low%) of Max Marks = Fail shortfall + Extra pass marks.'] },
-    { id: 'q_ratio', cat: 'Quant', name: 'Ratio and Proportion',
-      guide: ['Mean Prop = √(ab); Third Prop = b²/a; Fourth Prop = bc/a.', 'Income–Exp cross product: |ad−bc| units = (d−c)×Savings.'] },
-    { id: 'q_avg', cat: 'Quant', name: 'Averages',
-      guide: ['First n natural numbers avg = (n+1)/2.', 'Replacement: New weight = Old ± (Count × Change in Avg).'] },
-    { id: 'q_ages', cat: 'Quant', name: 'Problems on Ages',
-      guide: ['Age difference always remains constant.', 'Past-to-future gap = t₁ + t₂ years.'] },
-    { id: 'q_part', cat: 'Quant', name: 'Partnership',
-      guide: ['Profit Ratio = (C₁×T₁) : (C₂×T₂). Working partner salary deducted first.'] },
-    { id: 'q_pld', cat: 'Quant', name: 'Profit, Loss, and Discount',
-      guide: ['CP : MP = (100 − D%) : (100 + P%).', 'Dishonest weight w g per kg: Profit% = [(1000 − w)/w]×100.'] },
-    { id: 'q_si', cat: 'Quant', name: 'Simple Interest',
-      guide: ['SI = PRT/100. Times rule: (n₁ − 1)/T₁ = (n₂ − 1)/T₂.'] },
-    { id: 'q_ci', cat: 'Quant', name: 'Compound Interest',
-      guide: ['2-yr CI − SI = P(R/100)².', 'Half-yearly: rate R/2, periods 2T. n times in T yrs → n^k times in kT yrs.'] },
-    { id: 'q_mix', cat: 'Quant', name: 'Mixtures and Alligations',
-      guide: ['Alligation: Cheaper/Dearer = (Dearer − Mean)/(Mean − Cheaper).', 'Repeated replacement: V(1 − R/V)^n.'] },
-    { id: 'q_tw', cat: 'Quant', name: 'Time and Work',
-      guide: ['Total Work = LCM of days. Alternate days: compute 2-day cycle work.'] },
-    { id: 'q_pipes', cat: 'Quant', name: 'Pipes and Cisterns',
-      guide: ['Inlet (+), Outlet/Leak (−). Net rate = sum of signed efficiencies.'] },
-    { id: 'q_tsd', cat: 'Quant', name: 'Time, Speed, and Distance',
-      guide: ['Avg speed = 2xy/(x+y). Late/Early: D = [S₁S₂/|S₁−S₂|] × [(t₁+t₂)/60].'] },
-    { id: 'q_trains', cat: 'Quant', name: 'Problems on Trains',
-      guide: ['km/h × 5/18 = m/s. Opposite direction Rel Speed = S₁ + S₂.'] },
-    { id: 'q_boats', cat: 'Quant', name: 'Boats and Streams',
-      guide: ['D = B + S, U = B − S. Round-trip time = d/(B+S) + d/(B−S).'] },
-    { id: 'q_linear', cat: 'Quant', name: 'Linear Equations',
-      guide: ['No solution: a₁/a₂ = b₁/b₂ ≠ c₁/c₂.'] },
-    { id: 'q_quad', cat: 'Quant', name: 'Quadratic Equations',
-      guide: ['Roots via factoring. If x + 1/x = k, then x² + 1/x² = k² − 2.'] },
-    { id: 'q_ineq', cat: 'Quant', name: 'Inequalities',
-      guide: ['Negative division flips inequality. (x−a)(x−b) < 0 → a < x < b.'] },
-    { id: 'q_mens2d', cat: 'Quant', name: 'Mensuration 2D (Area and Perimeter)',
-      guide: ['Rectangle perimeter = 2(l+b). Circle area = πr².', 'Outer path of width w: Area = (l+2w)(b+2w) − lb.'] },
-    { id: 'q_mens3d', cat: 'Quant', name: 'Mensuration 3D (Surface Area and Volume)',
-      guide: ['Cube TSA = 6a². Cylinder Vol = πr²h. Recasting spheres: R³/r³.'] },
-    { id: 'q_geom', cat: 'Quant', name: 'Geometry (Lines, Angles, Triangles, Circles)',
-      guide: ['Polygon interior sum = (n−2)×180°; Diagonals = n(n−3)/2.', 'Cyclic quad opposite angles = 180°.'] },
-    { id: 'q_trig', cat: 'Quant', name: 'Trigonometry and Heights & Distances',
-      guide: ['sin²θ+cos²θ=1. If tanθ+cotθ=2, θ=45° so tan^nθ+cot^nθ=2.'] },
-    { id: 'q_pnc', cat: 'Quant', name: 'Permutation and Combination',
-      guide: ['Shelf = n!, Committee = nCr, Word with repeats = n!/(p!q!...).'] },
-    { id: 'q_prob', cat: 'Quant', name: 'Probability',
-      guide: ['P(E) = Favorable/Total. 2 coins = 4, 2 dice = 36 outcomes.'] },
-    { id: 'q_log', cat: 'Quant', name: 'Logarithms',
-      guide: ['log_b(b^p) = p; log(A)+log(B) = log(AB).'] },
-    { id: 'q_di', cat: 'Quant', name: 'Data Interpretation (Tables, Bar, Line, Pie Charts)',
-      guide: ['% Increase = [(New − Old)/Old] × 100.'] },
-
-    { id: 'r_numser', cat: 'Reasoning', name: 'Number Series', guide: ['Check constant diff → second diff → squares/cubes (k²+k).'] },
-    { id: 'r_alpha', cat: 'Reasoning', name: 'Alphabet and Alphanumeric Series', guide: ['EJOTY (5,10,15,20,25) & incremental letter jumps.'] },
-    { id: 'r_coding', cat: 'Reasoning', name: 'Coding-Decoding', guide: ['Forward shift, word reversal, or opposite pair (sum = 27).'] },
-    { id: 'r_analogy', cat: 'Reasoning', name: 'Analogy (Word, Number, Letter)', guide: ['Check n², n²+n, and n³−n patterns.'] },
-    { id: 'r_class', cat: 'Reasoning', name: 'Classification (Odd One Out)', guide: ['Isolate the 4th option breaking square/cube or letter-gap rule.'] },
-    { id: 'r_blood', cat: 'Reasoning', name: 'Blood Relations', guide: ['Draw generation tree; decode coded symbols left-to-right.'] },
-    { id: 'r_dir', cat: 'Reasoning', name: 'Direction Sense Test', guide: ['Cancel N−S and E−W, then apply Pythagoras √(x²+y²).'] },
-    { id: 'r_rank', cat: 'Reasoning', name: 'Order and Ranking', guide: ['Total = L+R−1. Interchange: Total = New(A) + Old(B) − 1.'] },
-    { id: 'r_seat', cat: 'Reasoning', name: 'Seating Arrangement (Linear, Circular, Square)', guide: ['Facing center: Left = CW, Right = ACW. Place extremes first.'] },
-    { id: 'r_puzzle', cat: 'Reasoning', name: 'Puzzles (Floor, Box, Day/Month-based)', guide: ['Build fixed floor/day table and fill definite clues first.'] },
-    { id: 'r_syll', cat: 'Reasoning', name: 'Syllogism', guide: ['Either-Or: Same elements + both false + Some & No pair.'] },
-    { id: 'r_cineq', cat: 'Reasoning', name: 'Coded Inequalities', guide: ['> beats ≥ beats =. Opposing signs (> and <) break relation.'] },
-    { id: 'r_inout', cat: 'Reasoning', name: 'Input-Output', guide: ['Decode sorting rule from final step (numbers/words).'] },
-    { id: 'r_ds', cat: 'Reasoning', name: 'Data Sufficiency', guide: ['Beware x²=25 giving ±5 (not unique!).'] },
-    { id: 'r_venn', cat: 'Reasoning', name: 'Venn Diagrams', guide: ['Inside required shape AND outside excluded shape.'] },
-    { id: 'r_clock', cat: 'Reasoning', name: 'Clocks', guide: ['Angle = |30H − 5.5M|. Mirror time = 11:60 − H:M.'] },
-    { id: 'r_cal', cat: 'Reasoning', name: 'Calendars', guide: ['Century odd days: 100→5, 200→3, 300→1, 400→0. Leap Feb 29 adds +2.'] },
-    { id: 'r_mathop', cat: 'Reasoning', name: 'Mathematical Operations', guide: ['Replace/swap signs first, then strictly apply BODMAS.'] },
-    { id: 'r_conc', cat: 'Reasoning', name: 'Statement and Conclusions', guide: ['Only accept conclusions 100% logically implied.'] },
-    { id: 'r_assump', cat: 'Reasoning', name: 'Statement and Assumptions', guide: ['Unstated premise behind the statement.'] },
-    { id: 'r_arg', cat: 'Reasoning', name: 'Statement and Arguments', guide: ['Strong arguments are practical and directly linked.'] },
-    { id: 'r_coa', cat: 'Reasoning', name: 'Course of Action', guide: ['Practical, balanced corrective step.'] },
-    { id: 'r_cause', cat: 'Reasoning', name: 'Cause and Effect', guide: ['Cause precedes Effect chronologically.'] },
-    { id: 'r_mirror', cat: 'Reasoning', name: 'Mirror and Water Images', guide: ['11 symmetric letters in vertical mirror: A,H,I,M,O,T,U,V,W,X,Y.'] },
-    { id: 'r_paper', cat: 'Reasoning', name: 'Paper Folding and Cutting', guide: ['Each fold doubles punched holes across the fold axis.'] },
-    { id: 'r_embed', cat: 'Reasoning', name: 'Embedded Figures', guide: ['Match exact angles and proportions inside the grid.'] },
-    { id: 'r_figser', cat: 'Reasoning', name: 'Figure Completion and Figure Series', guide: ['Track 90° clockwise/anti-clockwise rotations step by step.'] },
-    { id: 'r_dice', cat: 'Reasoning', name: 'Cubes and Dice', guide: ['Standard opp sum=7. Open net: alternate faces in a line are opposite.'] },
-    { id: 'r_count', cat: 'Reasoning', name: 'Counting of Figures', guide: ['Triangles with k horizontal levels = k × n(n+1)/2. n×n squares = Σi².'] },
-
-    { id: 'gk_history', cat: 'GK', name: 'Indian History (Ancient, Medieval & Modern)', guide: ['IVC, Buddhism, Maurya/Gupta, Sultanate/Mughals, 1857, INC & Gandhian Era.'] },
-    { id: 'gk_indgeo', cat: 'GK', name: 'Indian Geography (Rivers, Dams, Passes, Transport)', guide: ['Tropic of Cancer (8 states), West rivers (Narmada, Tapi), NH-44, Passes.'] },
-    { id: 'gk_worldgeo', cat: 'GK', name: 'World Geography (Straits, Canals, Peaks, Grasslands)', guide: ['Bering, Gibraltar, Suez, Pampas/Downs, 15°=1hr, IDL=180°.'] },
-    { id: 'g_capcur', cat: 'GK', name: 'Country, Capitals and Currencies', guide: ['Neighbors, tricky capitals (Canberra, Bern, Ankara), Bulgaria→Euro (Jan 2026).'] },
-    { id: 'gk_polity', cat: 'GK', name: 'Indian Polity and Constitution (Articles, Amendments, Bodies)', guide: ['Sources (USA/Ireland/USSR), Art 17/21A/32/110/123/148/280/324/352-360, 42nd/61st/101st/106th Amend.'] },
-    { id: 'gk_economy', cat: 'GK', name: 'Indian Economy & Banking Awareness', guide: ['RBI (1935/1949), Repo/CRR/SLR, NITI Aayog, SEBI, NABARD, SIDBI, GST.'] },
-    { id: 'gk_physics', cat: 'GK', name: 'General Science: Physics', guide: ['SI Units (N, Pa, A, Hz), TIR, Scattering, Myopia (Concave), Barometer/Hygrometer.'] },
-    { id: 'gk_chem', cat: 'GK', name: 'General Science: Chemistry', guide: ['NaHCO₃, Na₂CO₃, CaOCl₂, N₂O, Brass (Cu+Zn), Bronze (Cu+Sn), Bromine.'] },
-    { id: 'gk_bio', cat: 'GK', name: 'General Science: Biology', guide: ['Vitamins (B1/C/D/K), Mitochondria, Pituitary, Insulin, O−/AB+, Xylem/Phloem.'] },
-    { id: 'gk_env', cat: 'GK', name: 'Environment and Ecology', guide: ['Corbett (1st NP), Keibul Lamjao, Kaziranga, Gir, Nilgiri, Ramsar (1971), Project Tiger (1973).'] },
-    { id: 'gk_art', cat: 'GK', name: 'Indian Art and Culture', guide: ['Sattriya, Kuchipudi, Mohiniyattam, Madhubani, Warli, Sarnath (45th UNESCO 2026), 11 Classical Langs.'] },
-    { id: 'gk_sports', cat: 'GK', name: 'Sports and Games', guide: ['Player counts (Kabaddi 7, Basketball 5), Thomas/Santosh/Ranji/Azlan Shah trophies.'] },
-    { id: 'gk_orgs', cat: 'GK', name: 'Important Organisations & Institutions', guide: ['Geneva (WHO/WTO/ILO), Paris (UNESCO), DC (IMF/WB), Manila (ADB), Kathmandu (SAARC).'] },
-    { id: 'gk_defence', cat: 'GK', name: 'Indian Defence', guide: ['Commands, PVC/Ashoka Chakra, BrahMos, Yudh Abhyas, Shakti/Varuna, Malabar, ITBP/BSF.'] },
-    { id: 'gk_space', cat: 'GK', name: 'Space and Astronomy', guide: ['Venus (hottest), Jupiter (largest), Saturn (most moons), Aryabhata, Chandrayaan-3, Aditya-L1.'] },
-    { id: 'gk_awards', cat: 'GK', name: 'Awards and Honours', guide: ['Bharat Ratna (1954), Tagore (1913), Raman (1930), Jnanpith (1965), Phalke (1969).'] },
-    { id: 'gk_books', cat: 'GK', name: 'Books and Authors', guide: ['Arthashastra, Indica, Ashtadhyayi, Rajatarangini, Discovery of India, Wings of Fire.'] },
-    { id: 'gk_days', cat: 'GK', name: 'Important Days and Dates', guide: ['12 Jan, 25 Jan, 28 Feb, 22 Mar, 22 Apr, 5 Jun, 21 Jun, 29 Aug, 5 Sep, 16 Sep, 26 Nov, 10 Dec.'] },
-    { id: 'gk_misc', cat: 'GK', name: 'Miscellaneous Static GK & Census 2011', guide: ['Pingali Venkayya, Gangetic Dolphin, Census 2011 (Kerala Lit, Bihar Density), Radcliffe Line.'] },
-    { id: 'gk_comp', cat: 'GK', name: 'Computer Awareness', guide: ['Vacuum Tubes/Transistors, RAM vs ROM, 8 bits=Byte, Ctrl+C/Z, F5, HTTPS=443.'] },
-
-    { id: 'pb_punjabi', cat: 'Punjab', name: 'ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਤੇ ਗੁਰਮੁਖੀ ਲਿਪੀ (Punjabi Grammar)',
-      guide: ['ਗੁਰਮੁਖੀ: 35 ਮੂਲ ਅੱਖਰ (41 ਕੁੱਲ), 3 ਸਵਰ (ੳ, ਅ, ੲ), 10 ਲਗਾਂ, 3 ਲਗਾਖਰ (ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ), 3 ਦੁੱਤ ਅੱਖਰ (ਹ, ਰ, ਵ)।', 'ਵਿਆਕਰਨ ਕਿਸਮਾਂ: ਨਾਂਵ (5), ਪੜਨਾਂਵ (6), ਵਿਸ਼ੇਸ਼ਣ (5), ਕਿਰਿਆ ਵਿਸ਼ੇਸ਼ਣ (8), ਕਾਰਕ (8), ਕਾਲ (3)।'] },
-    { id: 'pb_vocab', cat: 'Punjab', name: 'ਪੰਜਾਬੀ ਮੁਹਾਵਰੇ, ਅਖਾਣ ਤੇ ਸ਼ਬਦਾਵਲੀ (Punjabi Vocab)',
-      guide: ['ਸ਼ੁੱਧ-ਅਸ਼ੁੱਧ (ਵਿਦਿਆਰਥੀ, ਆਸ਼ੀਰਵਾਦ, ਗੁਰਦੁਆਰਾ), ਵਿਰੋਧੀ ਸ਼ਬਦ (ਉੱਨਤੀ↔ਅਵਨਤੀ, ਉਸਤਤ↔ਨਿੰਦਿਆ)।', 'ਮੁਹਾਵਰੇ/ਅਖਾਣ ਅਤੇ ਬਹੁਤੇ ਸ਼ਬਦਾਂ ਦੀ ਥਾਂ ਇੱਕ ਸ਼ਬਦ (ਟਕਸਾਲ, ਅਮਰ, ਆਸਤਿਕ)।'] },
-    { id: 'pb_gk', cat: 'Punjab', name: 'Punjab GK (Sikh History, Rivers, 23 Districts & Culture)',
-      guide: ['Gurus: Guru Angad Dev Ji (Gurmukhi), Guru Ram Das Ji (Amritsar), Guru Arjan Dev Ji (Adi Granth 1604), Guru Gobind Singh Ji (Khalsa 1699).', 'Geography: Majha (Beas–Ravi), Doaba (Beas–Sutlej), Malwa (South of Sutlej); 23 Districts (23rd = Malerkotla 2021); Ranjit Sagar Dam (Ravi).', 'State Symbols & Culture: Blackbuck (Animal), Baaz (Bird), Sheesham (Tree); Reorganized 1 Nov 1966; Waris Shah, Amrita Pritam, Bhai Vir Singh.'] }
+    // QUANT (30)
+    ['q_numsys','Quant','Number System (Divisibility, Unit Digit, Remainders, Factors)'],
+    ['q_bases','Quant','Number Base Systems (Binary, Octal, Decimal, Hex)'],
+    ['q_hcflcm','Quant','HCF and LCM'],
+    ['q_simp','Quant','Simplification & Approximation (BODMAS)'],
+    ['q_surds','Quant','Surds and Indices'],
+    ['q_perc','Quant','Percentages'],
+    ['q_ratio','Quant','Ratio and Proportion'],
+    ['q_avg','Quant','Averages'],
+    ['q_ages','Quant','Problems on Ages'],
+    ['q_part','Quant','Partnership'],
+    ['q_pld','Quant','Profit, Loss, and Discount'],
+    ['q_si','Quant','Simple Interest'],
+    ['q_ci','Quant','Compound Interest'],
+    ['q_mix','Quant','Mixtures and Alligations'],
+    ['q_tw','Quant','Time and Work'],
+    ['q_pipes','Quant','Pipes and Cisterns'],
+    ['q_tsd','Quant','Time, Speed, and Distance'],
+    ['q_trains','Quant','Problems on Trains'],
+    ['q_boats','Quant','Boats and Streams'],
+    ['q_linear','Quant','Linear Equations'],
+    ['q_quad','Quant','Quadratic Equations'],
+    ['q_ineq','Quant','Inequalities'],
+    ['q_mens2d','Quant','Mensuration 2D (Area and Perimeter)'],
+    ['q_mens3d','Quant','Mensuration 3D (Surface Area and Volume)'],
+    ['q_geom','Quant','Geometry (Lines, Angles, Triangles, Circles)'],
+    ['q_trig','Quant','Trigonometry and Heights & Distances'],
+    ['q_pnc','Quant','Permutation and Combination'],
+    ['q_prob','Quant','Probability'],
+    ['q_log','Quant','Logarithms'],
+    ['q_di','Quant','Data Interpretation (Tables, Ratios, Percentages)'],
+    // REASONING (29)
+    ['r_numser','Reasoning','Number Series'],
+    ['r_alpha','Reasoning','Alphabet and Alphanumeric Series'],
+    ['r_coding','Reasoning','Coding-Decoding'],
+    ['r_analogy','Reasoning','Analogy (Word, Number, Letter)'],
+    ['r_class','Reasoning','Classification (Odd One Out)'],
+    ['r_blood','Reasoning','Blood Relations'],
+    ['r_dir','Reasoning','Direction Sense Test'],
+    ['r_rank','Reasoning','Order and Ranking'],
+    ['r_seat','Reasoning','Seating Arrangement (Linear, Circular, Square)'],
+    ['r_puzzle','Reasoning','Puzzles (Floor, Box, Day/Month-based)'],
+    ['r_syll','Reasoning','Syllogism'],
+    ['r_cineq','Reasoning','Coded Inequalities'],
+    ['r_inout','Reasoning','Input-Output'],
+    ['r_ds','Reasoning','Data Sufficiency'],
+    ['r_venn','Reasoning','Venn Diagrams'],
+    ['r_clock','Reasoning','Clocks'],
+    ['r_cal','Reasoning','Calendars'],
+    ['r_mathop','Reasoning','Mathematical Operations'],
+    ['r_conc','Reasoning','Statement and Conclusions'],
+    ['r_assump','Reasoning','Statement and Assumptions'],
+    ['r_arg','Reasoning','Statement and Arguments'],
+    ['r_coa','Reasoning','Course of Action'],
+    ['r_cause','Reasoning','Cause and Effect'],
+    ['r_mirror','Reasoning','Mirror and Water Images'],
+    ['r_paper','Reasoning','Paper Folding and Cutting'],
+    ['r_embed','Reasoning','Embedded Figures'],
+    ['r_figser','Reasoning','Figure Completion and Figure Series'],
+    ['r_dice','Reasoning','Cubes and Dice'],
+    ['r_count','Reasoning','Counting of Figures'],
+    // GK & POLITY (20)
+    ['gk_history','GK','Indian History (Ancient, Medieval & Modern)'],
+    ['gk_indgeo','GK','Indian Geography (Rivers, Dams, Passes, Transport)'],
+    ['gk_worldgeo','GK','World Geography (Straits, Canals, Peaks, Grasslands)'],
+    ['g_capcur','GK','Country, Capitals and Currencies'],
+    ['gk_polity','GK','Indian Polity & Constitution (Articles, Amendments, Bodies)'],
+    ['gk_economy','GK','Indian Economy & Banking Awareness'],
+    ['gk_physics','GK','General Science: Physics'],
+    ['gk_chem','GK','General Science: Chemistry'],
+    ['gk_bio','GK','General Science: Biology'],
+    ['gk_env','GK','Environment and Ecology'],
+    ['gk_art','GK','Indian Art and Culture'],
+    ['gk_sports','GK','Sports and Games'],
+    ['gk_orgs','GK','Important Organisations & Institutions'],
+    ['gk_defence','GK','Indian Defence'],
+    ['gk_space','GK','Space and Astronomy'],
+    ['gk_awards','GK','Awards and Honours'],
+    ['gk_books','GK','Books and Authors'],
+    ['gk_days','GK','Important Days and Dates'],
+    ['gk_misc','GK','Miscellaneous Static GK & Census 2011'],
+    ['gk_comp','GK','Computer Awareness'],
+    // PUNJAB EXAMS (3)
+    ['pb_punjabi','Punjab','ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਤੇ ਗੁਰਮੁਖੀ ਲਿਪੀ (Punjabi Grammar)'],
+    ['pb_vocab','Punjab','ਪੰਜਾਬੀ ਮੁਹਾਵਰੇ, ਅਖਾਣ ਤੇ ਸ਼ਬਦਾਵਲੀ (Punjabi Vocab)'],
+    ['pb_gk','Punjab','Punjab GK (Sikh History, Rivers, 23 Districts & Culture)']
   ];
 
-  const R_TEXT_BANKS = {
-    r_conc: {
-      easy: ['Statement: "Online banking reduced queues at bank branches."\nI. Customers are adopting digital channels.\nII. Physical branches will close next year.', 'Only I follows', ['Only II follows','Both follow','Neither follows'], 'I follows directly; II is an unsupported prediction.'],
-      medium: ['Statement: "Only graduates can apply for this clerk post."\nI. All clerks in the office are graduates.\nII. Non-graduates cannot apply for this post.', 'Only II follows', ['Only I follows','Both follow','Neither follows'], '"Only graduates can apply" strictly excludes non-graduates (II).'],
-      hard: ['Statement: "Regular exercise reduces heart disease risk by 30%."\nI. Sedentary people have higher heart risk than regular exercisers.\nII. Exercise completely prevents all heart diseases.', 'Only I follows', ['Only II follows','Both follow','Neither follows'], '30% reduction implies I, NOT 100% prevention (II is extreme).']
+  // Built-in Eduquity-pattern starter demo (no bracket hints!)
+  const STARTER_QUIZ = [
+    {
+      subtopic: "Multi-Statement Constitutional Bodies",
+      question: "Consider the following statements regarding Constitutional Bodies in India:\nStatement I: The Finance Commission is constituted by the President every five years under Article 280.\nStatement II: The Comptroller and Auditor General (CAG) submits audit reports of the Union directly to the Prime Minister.\n\nWhich of the statements given above is/are correct?",
+      hint: "Verify who receives CAG reports under Article 151.",
+      options: [
+        { text: "Only Statement I is correct", isCorrect: true, rationale: "Article 280 provides for the Finance Commission every 5 years; under Article 151, CAG submits Union reports to the President, not the Prime Minister." },
+        { text: "Only Statement II is correct", isCorrect: false, rationale: "CAG reports are laid before Parliament through the President, not submitted to the Prime Minister." },
+        { text: "Both Statement I and Statement II are correct", isCorrect: false, rationale: "Statement II fails because the President—not the PM—receives CAG audit reports." },
+        { text: "Neither Statement I nor Statement II is correct", isCorrect: false, rationale: "Statement I is factually accurate under Article 280." }
+      ]
     },
-    r_assump: {
-      easy: ['Statement: "Switch off mobile phones inside the exam hall."\nI. Students carry phones to the exam center.\nII. Ringing phones disturb concentration.', 'Both I and II are implicit', ['Only I is implicit','Only II is implicit','Neither is implicit'], 'Notice assumes students carry phones and phones cause disturbance.'],
-      medium: ['Statement: "Use our herbal toothpaste for cavity-free teeth."\nI. Consumers want healthy cavity-free teeth.\nII. Herbal toothpaste helps fight cavities.', 'Both I and II are implicit', ['Only I is implicit','Only II is implicit','Neither is implicit'], 'Advertising assumes customer desire and product effectiveness.'],
-      hard: ['Statement: "If it does not rain well this month, farmers will face crop loss."\nI. Timely rain is essential for good crop yield.\nII. Farmers have no irrigation facilities at all.', 'Only I is implicit', ['Only II is implicit','Both I and II are implicit','Neither is implicit'], 'I is the direct premise; II ("no facilities at all") is an extreme assumption.']
+    {
+      subtopic: "Semicircle Perimeter to Area",
+      question: "A wire is bent to form a semicircle whose total perimeter is 72 cm. What is the area of this semicircle? (Take π = 22/7)",
+      hint: "Remember that a closed semicircle's perimeter includes both the curved arc and the straight diameter.",
+      options: [
+        { text: "308 cm²", isCorrect: true, rationale: "Perimeter = πr + 2r = (36/7)r = 72 → r = 14 cm. Area = ½ × (22/7) × 14² = 308 cm²." },
+        { text: "616 cm²", isCorrect: false, rationale: "Computes the full circle area πr² instead of half for a semicircle." },
+        { text: "829.8 cm²", isCorrect: false, rationale: "Sets πr = 72, forgetting to include the diameter (+2r) in the semicircle perimeter." },
+        { text: "154 cm²", isCorrect: false, rationale: "Divides the circle area by 4 (quarter-circle) instead of by 2." }
+      ]
     },
-    r_arg: {
-      easy: ['Should metro public transport be subsidized?\nI. Yes, it reduces traffic congestion and air pollution.\nII. No, nobody likes riding buses.', 'Only Argument I is strong', ['Only Argument II is strong','Both are strong','Neither is strong'], 'I gives a solid factual benefit; II is false generalization.'],
-      medium: ['Should plastic carry-bags be banned?\nI. Yes, plastic causes severe environmental pollution.\nII. No, shopkeepers will have to pack everything in gold.', 'Only Argument I is strong', ['Only Argument II is strong','Both are strong','Neither is strong'], 'I is practical and environmental; II is absurd.'],
-      hard: ['Should higher education be free for all?\nI. Yes, talented poor students get equal opportunity.\nII. No, it puts heavy strain on the government budget.', 'Both I and II are strong', ['Only I is strong','Only II is strong','Neither is strong'], 'Both present genuine social vs fiscal trade-offs.']
+    {
+      subtopic: "Either-Or Syllogism",
+      question: "Read the given statements and conclusions carefully:\nStatements:\n1. Some sensors are chips.\n2. Some chips are batteries.\nConclusions:\nI. Some sensors are batteries.\nII. No sensor is a battery.",
+      hint: "Check whether both conclusions are individually uncertain and form a complementary pair.",
+      options: [
+        { text: "Either Conclusion I or II follows", isCorrect: true, rationale: "Both statements are 'Some', giving no definite link between sensors and batteries; since both conclusions share the same terms and form a Some + No pair, Either I or II follows." },
+        { text: "Both Conclusion I and II follow", isCorrect: false, rationale: "Two contradictory statements ('Some' and 'No') cannot both be simultaneously true." },
+        { text: "Only Conclusion I follows", isCorrect: false, rationale: "'Some A are B' and 'Some B are C' do not force A and C to overlap." },
+        { text: "Neither Conclusion I nor II follows", isCorrect: false, rationale: "Misses the mandatory complementary Either-Or rule for 'Some + No'." }
+      ]
     },
-    r_coa: {
-      easy: ['Heavy rains caused waterlogging in low-lying city sectors.\nI. Municipal teams should immediately clear storm drains.\nII. Ban citizens from leaving homes permanently.', 'Only I follows', ['Only II follows','Both follow','Neither follows'], 'Clearing drains is practical; permanent ban is extreme.'],
-      medium: ['Many local students are dropping out due to lack of transport.\nI. Start subsidized school bus services in rural routes.\nII. Close down the schools immediately.', 'Only I follows', ['Only II follows','Both follow','Neither follows'], 'Bus service solves the problem; closing schools worsens it.'],
-      hard: ['Two local trains collided due to a signalling failure.\nI. Suspend the signalling system nationwide permanently.\nII. Conduct an inquiry and upgrade automated safety signals.', 'Only II follows', ['Only I follows','Both follow','Neither follows'], 'Inquiry + upgrade (II) fixes root cause safely.']
-    },
-    r_cause: {
-      easy: ['I. Vegetable prices rose sharply this week.\nII. Heavy floods damaged crops in supply districts.', 'II is the cause and I is its effect', ['I is the cause and II is its effect','Both independent causes','Both effects of common cause'], 'Crop damage (II) caused supply drop and price rise (I).'],
-      medium: ['I. Traffic police increased fines for helmetless riding.\nII. Road accident head injuries decreased significantly.', 'I is the cause and II is its effect', ['II is the cause and I is its effect','Both independent causes','Both effects of common cause'], 'Stricter enforcement (I) led to fewer injuries (II).'],
-      hard: ['I. School holidays were extended by a week.\nII. Severe cold wave gripped the entire northern region.', 'II is the cause and I is its effect', ['I is the cause and II is its effect','Both independent causes','Both effects of common cause'], 'Cold wave (II) prompted authorities to extend holidays (I).']
+    {
+      subtopic: "ਗੁਰਮੁਖੀ ਵਿਅੰਜਨ ਤੇ ਲਗਾਖਰ",
+      question: "ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਨੁਸਾਰ ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ ਕਿਹੜਾ ਜੁੱਟ ਸਹੀ ਨਹੀਂ ਹੈ?",
+      hint: "ਗੁਰਮੁਖੀ ਵਿੱਚ ਲਗਾਖਰਾਂ ਅਤੇ ਦੁੱਤ ਅੱਖਰਾਂ ਦੀ ਵੱਖ-ਵੱਖ ਪਛਾਣ ਯਾਦ ਕਰੋ।",
+      options: [
+        { text: "ਲਗਾਖਰ — ੳ, ਅ, ੲ", isCorrect: true, rationale: "ੳ, ਅ, ੲ ਸਵਰ-ਵਾਹਕ ਅੱਖਰ ਹਨ; ਲਗਾਖਰ ਕੇਵਲ ਬਿੰਦੀ, ਟਿੱਪੀ ਅਤੇ ਅੱਧਕ ਹਨ। ਇਸ ਲਈ ਇਹ ਜੁੱਟ ਗਲਤ ਹੈ।" },
+        { text: "ਦੁੱਤ ਅੱਖਰ — ਹ, ਰ, ਵ", isCorrect: false, rationale: "ਇਹ ਬਿਲਕੁਲ ਸਹੀ ਜੁੱਟ ਹੈ ਕਿਉਂਕਿ ਹ, ਰ, ਵ ਦੂਜੇ ਅੱਖਰਾਂ ਦੇ ਪੈਰ ਵਿੱਚ ਪੈਂਦੇ ਹਨ।" },
+        { text: "ਨਾਸਿਕੀ ਵਿਅੰਜਨ — ਞ, ਙ, ਣ, ਨ, ਮ", isCorrect: false, rationale: "ਇਹ ਪੰਜੇ ਨਾਸਿਕੀ ਵਿਅੰਜਨ ਹਨ ਜੋ ਨੱਕ ਰਾਹੀਂ ਉਚਾਰੇ ਜਾਂਦੇ ਹਨ।" },
+        { text: "ਸਵਰ-ਵਾਹਕ — ੳ, ਅ, ੲ", isCorrect: false, rationale: "ਗੁਰਮੁਖੀ ਵਿੱਚ ਇਹ ਤਿੰਨੇ ਸਵਰ-ਵਾਹਕ ਅੱਖਰ ਬਿਲਕੁਲ ਸਹੀ ਹਨ।" }
+      ]
     }
+  ];
+
+  // PERSISTENT STORAGE
+  const KEY_CFG = 'eduquity_ai_cfg_v1';
+  const KEY_DATA = 'eduquity_ai_data_v1';
+  let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || 'null') || {
+    provider: 'gemini',
+    model: 'gemini-3.8-flash',
+    endpoint: '',
+    apiKey: ''
   };
-
-  function makeQuestion(chapId, diff) {
-    if (GK_BANKS[chapId]) return pickFromBank(chapId, GK_BANKS[chapId]);
-    if (R_TEXT_BANKS[chapId]) {
-      const [q, a, w, sol] = R_TEXT_BANKS[chapId][diff];
-      return { type: 'mcq', prompt: q, options: shuffle([a, ...w]), answer: a, sol };
-    }
-
-    switch (chapId) {
-      case 'q_numsys': {
-        if (diff === 'easy') {
-          if (rand(0, 1)) {
-            const base = pick([4, 9, 5, 6]), exp = rand(12, 45);
-            const ans = base === 5 || base === 6 ? base : (base === 4 ? (exp % 2 === 0 ? 6 : 4) : (exp % 2 === 0 ? 1 : 9));
-            return { type: 'num', prompt: `Find the unit digit of ${base}^${exp}.`, answer: String(ans), sol: `Cyclicity gives unit digit = ${ans}.` };
-          }
-          const d = rand(7, 15), q = rand(5, 11), r = rand(1, d - 1);
-          return { type: 'num', prompt: `What is the remainder when ${d*q + r} is divided by ${d}?`, answer: String(r), sol: `${d*q + r} = ${d}×${q} + ${r} → Remainder = ${r}.` };
-        }
-        if (diff === 'medium') {
-          const t = rand(1, 3);
-          if (t === 1) {
-            const base = pick([2, 3, 7, 8]), exp = rand(21, 99), rem = exp % 4 === 0 ? 4 : exp % 4, ans = Math.pow(base, rem) % 10;
-            return { type: 'num', prompt: `Find the unit digit of ${base}^${exp}.`, answer: String(ans), sol: `${exp} ÷ 4 gives effective power ${rem} → unit digit of ${base}^${rem} = ${ans}.` };
-          }
-          if (t === 2) {
-            const n = pick([24, 36, 48, 60, 72]), cnt = { 24: 8, 36: 9, 48: 10, 60: 12, 72: 12 }[n];
-            return { type: 'num', prompt: `How many total positive factors does ${n} have?`, answer: String(cnt), sol: `Prime factor powers + 1 multiplied = ${cnt}.` };
-          }
-          const n = pick([50, 75, 100, 125]), z = Math.floor(n/5) + Math.floor(n/25) + Math.floor(n/125);
-          return { type: 'num', prompt: `Find trailing zeros in ${n}!`, answer: String(z), sol: `⌊${n}/5⌋ + ⌊${n}/25⌋ + ⌊${n}/125⌋ = ${z}.` };
-        }
-        if (rand(0, 1)) {
-          let d1 = rand(2, 8), d2 = rand(1, 7), d4 = rand(2, 8), d5 = rand(1, 8), sum = d1+d2+d4+d5;
-          if (sum % 9 === 0) d5 = (d5 % 8) + 1;
-          sum = d1+d2+d4+d5; const x = 9 - (sum % 9);
-          return { type: 'num', prompt: `If ${d1}${d2}x${d4}${d5} is divisible by 9, find digit x.`, answer: String(x), sol: `Sum = ${sum} + x. Next multiple of 9 is ${sum + x} → x = ${x}.` };
-        }
-        const d = rand(12, 23), exp = pick([25, 31, 47, 53]);
-        return { type: 'num', prompt: `Remainder when ${d}^${exp} is divided by ${d + 1}?`, answer: String(d), sol: `${d} ≡ −1 (mod ${d+1}) → (−1)^${exp} = −1 ≡ ${d}.` };
-      }
-      case 'q_bases': {
-        if (diff === 'easy') {
-          const val = rand(5, 31);
-          if (rand(0, 1)) return { type: 'base', base: 2, prompt: `Convert Decimal (${val})₁₀ to Binary (Base 2):`, answer: val.toString(2), sol: `Repeated division by 2 → ${val.toString(2)}.` };
-          return { type: 'num', prompt: `Convert Binary (${val.toString(2)})₂ to Decimal:`, answer: String(val), sol: `Sum powers of 2 at '1' bits = ${val}.` };
-        }
-        if (diff === 'medium') {
-          const val = rand(20, 127);
-          if (rand(0, 1)) return { type: 'base', base: 8, prompt: `Convert Decimal (${val})₁₀ to Octal (Base 8):`, answer: val.toString(8), sol: `Repeated division by 8 → ${val.toString(8)}.` };
-          return { type: 'num', prompt: `Convert Octal (${val.toString(8)})₈ to Decimal:`, answer: String(val), sol: `Expand digits by powers of 8 = ${val}.` };
-        }
-        const val = rand(40, 250);
-        return { type: 'base', base: 16, prompt: `Convert Decimal (${val})₁₀ to Hexadecimal (Base 16):`, answer: val.toString(16).toUpperCase(), sol: `${val} ÷ 16 = ${Math.floor(val/16)} rem ${val%16} → ${val.toString(16).toUpperCase()}.` };
-      }
-      case 'q_hcflcm': {
-        if (diff === 'easy') {
-          const h = rand(3, 9), x = pick([2,3,5]), y = pick([4,7]), a = h*x, b = h*y;
-          if (rand(0, 1)) return { type: 'num', prompt: `Find the HCF of ${a} and ${b}.`, answer: String(h), sol: `Common factor = ${h}.` };
-          return { type: 'num', prompt: `Find the LCM of ${a} and ${b}.`, answer: String(lcm(a, b)), sol: `${h} × ${x} × ${y} = ${lcm(a, b)}.` };
-        }
-        if (diff === 'medium') {
-          const h = rand(6, 16), x = pick([2,3,5,7]), y = pick([4,9,11]), a = h*x, b = h*y, L = lcm(a, b);
-          return { type: 'num', prompt: `HCF and LCM of two numbers are ${h} and ${L}. If one is ${a}, find the other.`, answer: String(b), sol: `(HCF × LCM)/${a} = (${h}×${L})/${a} = ${b}.` };
-        }
-        const [a,b,c,L] = pick([[4,6,8,24],[6,8,12,24],[10,12,15,60],[12,15,20,60]]), r = rand(2, a-1);
-        return { type: 'num', prompt: `Smallest number leaving remainder ${r} when divided by ${a}, ${b}, and ${c}?`, answer: String(L + r), sol: `LCM(${a},${b},${c}) + ${r} = ${L} + ${r} = ${L + r}.` };
-      }
-      case 'q_simp': {
-        if (diff === 'easy') {
-          if (rand(0, 1)) { const a = rand(23, 89), b = rand(14, 78); return { type: 'num', prompt: `2-Digit Drill: ${a} + ${b} = ?`, answer: String(a + b), sol: `${a} + ${b} = ${a + b}.` }; }
-          const a = rand(14, 48), b = rand(3, 6); return { type: 'num', prompt: `2-Digit Drill: ${a} × ${b} = ?`, answer: String(a * b), sol: `${a} × ${b} = ${a * b}.` };
-        }
-        if (diff === 'medium') {
-          const b = rand(4, 9), q = rand(11, 24), c = rand(6, 12), d = rand(3, 7), e = rand(8, 20);
-          return { type: 'num', prompt: `BODMAS: (${b*q} ÷ ${b}) + ${c} × ${d} − ${e} = ?`, answer: String(q + c*d - e), sol: `${q} + ${c*d} − ${e} = ${q + c*d - e}.` };
-        }
-        const a = rand(45, 95), b = rand(15, 40);
-        return { type: 'num', prompt: `Simplify: (${a}² − ${b}²) ÷ (${a} − ${b}) = ?`, answer: String(a + b), sol: `(a²−b²)/(a−b) = a + b = ${a} + ${b} = ${a + b}.` };
-      }
-      case 'q_surds': {
-        if (diff === 'easy') { const b = pick([2,3,5]), x = rand(2,5); return { type: 'num', prompt: `If ${b}^x = ${Math.pow(b,x)}, find x.`, answer: String(x), sol: `${Math.pow(b,x)} = ${b}^${x} → x = ${x}.` }; }
-        if (diff === 'medium') { const b = pick([2,3,5]), x = rand(2,5), exp = 2*x - 1; return { type: 'num', prompt: `If ${b}^(2x − 1) = ${Math.pow(b,exp)}, find x.`, answer: String(x), sol: `2x − 1 = ${exp} → x = ${x}.` }; }
-        const k = rand(2, 9), N = k*(k+1), plus = rand(0, 1) === 1, ans = plus ? k+1 : k;
-        return { type: 'num', prompt: `Evaluate:\n√(${N} ${plus?'+':'−'} √(${N} ${plus?'+':'−'} √(${N} ${plus?'+':'−'} ...)))`, answer: String(ans), sol: `${N} = ${k}×${k+1}. Take ${plus ? 'larger' : 'smaller'} factor = ${ans}.` };
-      }
-      case 'q_perc': {
-        if (diff === 'easy') { const p = pick([10,20,25,40,50]), base = pick([160,240,320,480,600]); return { type: 'num', prompt: `Calculate ${p}% of ${base}.`, answer: String((p*base)/100), sol: `(${p}/100)×${base} = ${(p*base)/100}.` }; }
-        if (diff === 'medium') { const x = rand(10,30), y = rand(10,30), net = x+y+(x*y)/100; return { type: 'num', prompt: `A number increases by ${x}% and then by ${y}%. Net % increase?`, answer: String(net), sol: `${x} + ${y} + (${x}×${y})/100 = ${net}%.` }; }
-        const M = pick([200,300,400,500,600]), x = pick([25,30,35]), step = pick([10,15,20,25]), gap = (step*M)/100, failBy = rand(10, gap-10), extra = gap - failBy;
-        return { type: 'num', prompt: `Scoring ${x}% fails by ${failBy} marks, while ${x+step}% gets ${extra} above pass marks. Max marks?`, answer: String(M), sol: `${step}% = ${failBy} + ${extra} = ${gap} → 100% = ${M}.` };
-      }
-      case 'q_ratio': {
-        if (diff === 'easy') {
-          const m = pickMode('q_ratio_e', 3);
-          if (m === 1) { const [a,b] = pick([[2,3],[3,4],[3,5],[4,5]]), u = rand(4,15)*20, tot = (a+b)*u; return { type: 'num', prompt: `Divide ₹${tot} in ratio ${a}:${b}. Smaller share (₹)?`, answer: String(a*u), sol: `1 part = ${tot}/${a+b} = ${u} → ${a*u}.` }; }
-          if (m === 2) { const [p,q] = pick([[1,4],[1,9],[4,9],[4,25],[9,16]]), k = rand(1,5), ans = Math.round(Math.sqrt(k*p*k*q)); return { type: 'num', prompt: `Mean Proportion between ${k*p} and ${k*q}?`, answer: String(ans), sol: `√(${k*p}×${k*q}) = ${ans}.` }; }
-          const [a,b] = pick([[2,3],[3,4],[3,5],[4,5],[5,7]]); return { type: 'ratio', prompt: `Duplicate ratio of ${a}:${b}:`, answer: `${a*a}:${b*b}`, sol: `${a}²:${b}² = ${a*a}:${b*b}.` };
-        }
-        if (diff === 'medium') {
-          const m = pickMode('q_ratio_m', 5);
-          if (m === 1) {
-            const pool = [[1,3],[3,8],[2,5],[3,7],[4,9],[1,2],[5,9],[4,7],[3,5],[5,8],[2,3],[7,10],[5,7],[3,4],[7,9],[4,5],[5,6],[7,8]];
-            const chosen = shuffle(pool).slice(0,4), asc = rand(0,1)===1, labels = chosen.map(r => `${r[0]}:${r[1]}`);
-            const sorted = [...chosen].sort((a,b) => asc ? (a[0]/a[1])-(b[0]/b[1]) : (b[0]/b[1])-(a[0]/a[1])).map(r => `${r[0]}:${r[1]}`);
-            return { type: 'order', prompt: `Arrange in ${asc?'ASCENDING':'DESCENDING'} order:`, items: labels, answer: sorted.join(','), sol: `Order: ${sorted.join(' , ')}.` };
-          }
-          if (m === 2) {
-            const cp = [[1,2],[2,3],[3,4],[2,5],[3,5],[4,5],[3,7],[4,7],[5,6],[5,7],[5,8],[7,8]], [a,b1]=pick(cp), [b2,c]=pick(cp), L=lcm(b1,b2);
-            const fa=a*(L/b1), fb=L, fc=c*(L/b2), g=gcd(gcd(fa,fb),fc);
-            return { type: 'ratio', prompt: `If A:B = ${a}:${b1} and B:C = ${b2}:${c}, find A:B:C:`, answer: `${fa/g}:${fb/g}:${fc/g}`, sol: `Equalize B to LCM(${b1},${b2})=${L} → ${fa/g}:${fb/g}:${fc/g}.` };
-          }
-          if (m === 3) { const k=rand(1,4), p=rand(2,5); let q=rand(2,7); if(q===p)q++; return { type: 'num', prompt: `Third Proportion to ${k*p*p} and ${k*p*q}?`, answer: String(k*q*q), sol: `b²/a = (${k*p*q})²/${k*p*p} = ${k*q*q}.` }; }
-          if (m === 4) { let a=rand(1,5),b=rand(1,5),c=rand(1,5),g=gcd(gcd(a,b),c); a/=g;b/=g;c/=g; const k=rand(3,12), tot=(a+2*b+5*c)*k; return { type: 'num', prompt: `Bag has ₹1, ₹2, ₹5 coins in ratio ${a}:${b}:${c}, total ₹${tot}. Number of ₹5 coins?`, answer: String(c*k), sol: `Value units = ${a+2*b+5*c} → 1 unit=${k} → ₹5 coins=${c*k}.` }; }
-          const [a,b] = pick([[2,3],[3,4],[3,5],[4,5],[5,6]]), m1=rand(1,4), n1=rand(1,4), p1=rand(1,4); let q1=rand(1,4); if(m1*a+n1*b===p1*a+q1*b)q1++;
-          const num=m1*a+n1*b, den=p1*a+q1*b, g=gcd(num,den);
-          return { type: 'ratio', prompt: `If x:y = ${a}:${b}, find (${m1}x + ${n1}y) : (${p1}x + ${q1}y):`, answer: `${num/g}:${den/g}`, sol: `Put x=${a}, y=${b} → ${num}:${den} = ${num/g}:${den/g}.` };
-        }
-        const m = pickMode('q_ratio_h', 4);
-        if (m === 1) { const [p,q,r]=shuffle([2,3,4,5,6,7,8]).slice(0,3), L=lcm(lcm(p,q),r), A=L/p, B=L/q, C=L/r, g=gcd(gcd(A,B),C); return { type: 'ratio', prompt: `If ${p}A = ${q}B = ${r}C, find A:B:C:`, answer: `${A/g}:${B/g}:${C/g}`, sol: `Divide LCM ${L} by ${p},${q},${r} → ${A/g}:${B/g}:${C/g}.` }; }
-        if (m === 2) { const [r1,r2]=pick([[2,3],[3,4],[3,5],[4,5],[5,7]]), u=rand(4,14), k=rand(1,5), g=gcd(r1+k,r2+k), c=(r1+k)/g, d=(r2+k)/g, add=k*u; return { type: 'num', prompt: `Ratio ${r1}:${r2}. Adding ${add} to each gives ${c}:${d}. Smaller number?`, answer: String(r1*u), sol: `1 unit = ${u} → Smaller = ${r1*u}.` }; }
-        if (m === 3) { const [p,q,r]=shuffle([2,3,4,5,6]).slice(0,3), L=lcm(lcm(p,q),r), A=L/p, B=L/q, C=L/r, g=gcd(gcd(A,B),C); return { type: 'ratio', prompt: `Simplify (1/${p}) : (1/${q}) : (1/${r}):`, answer: `${A/g}:${B/g}:${C/g}`, sol: `Multiply by LCM ${L} → ${A/g}:${B/g}:${C/g}.` }; }
-        const a=rand(3,5), b=a+1, c=a, d=a+2, expU=rand(2,6)*500, incU=2*expU, sav=a*incU-c*expU;
-        return { type: 'num', prompt: `Incomes in ${a}:${b}, expenditures in ${c}:${d}. Each saves ₹${sav}. A's income (₹)?`, answer: String(a*incU), sol: `Cross-product = |${a*d}-${b*c}| units = ${(d-c)*sav} → 1 unit=${incU} → ${a*incU}.` };
-      }
-      case 'q_avg': {
-        if (diff === 'easy') { const n = pick([15,21,25,31,45]); return { type: 'num', prompt: `Average of first ${n} natural numbers?`, answer: String((n+1)/2), sol: `(n+1)/2 = (${n}+1)/2 = ${(n+1)/2}.` }; }
-        if (diff === 'medium') { const n=rand(4,7), avg=rand(18,35); return { type: 'num', prompt: `Avg of ${n} numbers is ${avg}. Adding ${avg+n+1} gives new avg?`, answer: String(avg+1), sol: `New sum = ${n*avg + avg + n + 1}; divide by ${n+1} = ${avg+1}.` }; }
-        const n=rand(8,15), w=rand(45,65), inc=rand(1,3); return { type: 'num', prompt: `Avg weight of ${n} people rises by ${inc} kg when a ${w} kg person is replaced. New person's weight (kg)?`, answer: String(w + n*inc), sol: `${w} + (${n}×${inc}) = ${w + n*inc} kg.` };
-      }
-      case 'q_ages': {
-        if (diff === 'easy') { const d=rand(10,22), r1=rand(2,3), r2=r1+2; return { type: 'num', prompt: `Present ratio ${r1}:${r2}, B is ${d} yrs older than A. A's age?`, answer: String(r1*(d/2)), sol: `2 units = ${d} → A = ${r1*(d/2)}.` }; }
-        if (diff === 'medium') { const r1=rand(2,4), r2=r1+1, k=rand(1,3), u=rand(4,9), yrs=k*u, g=gcd(r1+k,r2+k); return { type: 'num', prompt: `Present ratio ${r1}:${r2}. After ${yrs} yrs it becomes ${(r1+k)/g}:${(r2+k)/g}. A's age?`, answer: String(r1*u), sol: `1 unit = ${u} → A = ${r1*u}.` }; }
-        const r1=rand(2,3), r2=r1+2, k=2, u=rand(4,8), t1=rand(3,6), t2=k*u-t1, g=gcd(r1+k,r2+k);
-        return { type: 'num', prompt: `${t1} yrs ago ratio was ${r1}:${r2}. ${t2} yrs hence it will be ${(r1+k)/g}:${(r2+k)/g}. A's present age?`, answer: String(r1*u+t1), sol: `Gap=${t1+t2} yrs → 1 unit=${u} → ${r1*u} + ${t1} = ${r1*u+t1}.` };
-      }
-      case 'q_part': {
-        if (diff === 'easy') { const c1=rand(2,5)*1000, c2=rand(3,7)*1000, tot=(c1/1000+c2/1000)*rand(4,9)*100; return { type: 'num', prompt: `A invests ₹${c1}, B invests ₹${c2} for 1 yr. Profit ₹${tot}. A's share (₹)?`, answer: String((tot*c1)/(c1+c2)), sol: `Split in ${c1/1000}:${c2/1000} → ₹${(tot*c1)/(c1+c2)}.` }; }
-        if (diff === 'medium') { const c1=rand(3,6)*1000, c2=rand(4,8)*1000, m2=pick([6,8,9]), u=rand(2,6)*100, p1=(c1/1000)*12, p2=(c2/1000)*m2, g=gcd(p1,p2), r1=p1/g, r2=p2/g, tot=(r1+r2)*u; return { type: 'num', prompt: `A puts ₹${c1}; after ${12-m2}m B puts ₹${c2}. Annual profit ₹${tot}. B's share (₹)?`, answer: String(r2*u), sol: `Ratio ${r1}:${r2} → B = ₹${r2*u}.` }; }
-        const salP=pick([10,20]), tot=1000*rand(5,12), sal=(tot*salP)/100, rem=tot-sal, ans=sal+(rem*3)/5;
-        return { type: 'num', prompt: `Capitals 3:2. Working partner A gets ${salP}% of ₹${tot} profit first; rest split 3:2. A's total share (₹)?`, answer: String(ans), sol: `Salary ${sal} + (3/5)×${rem} = ₹${ans}.` };
-      }
-      case 'q_pld': {
-        if (diff === 'easy') { const cp=pick([200,400,500,800,1200]), p=pick([10,15,20,25]); return { type: 'num', prompt: `CP = ₹${cp}, Profit = ${p}%. Find SP (₹).`, answer: String(cp+(cp*p)/100), sol: `${cp} × ${(100+p)/100} = ₹${cp+(cp*p)/100}.` }; }
-        if (diff === 'medium') { const cp=pick([400,500,800,1000]), p=pick([10,20,25]), sp=cp+(cp*p)/100; return { type: 'num', prompt: `Sold for ₹${sp} at ${p}% profit. Find CP (₹).`, answer: String(cp), sol: `(${sp}×100)/${100+p} = ₹${cp}.` }; }
-        if (rand(0, 1)) { const [w,ans]=pick([[800,25],[500,100],[625,60]]); return { type: 'num', prompt: `Dealer sells at CP using ${w}g weight instead of 1000g. Profit %?`, answer: String(ans), sol: `[(1000−${w})/${w}]×100 = ${ans}%.` }; }
-        const d=pick([10,20]), p=pick([20,25,35]), u=rand(5,15)*20, cp=(100-d)*u, mp=(100+p)*u;
-        return { type: 'num', prompt: `${d}% discount on MP still gives ${p}% profit. If CP = ₹${cp}, find MP (₹).`, answer: String(mp), sol: `CP:MP = ${100-d}:${100+p} → MP = ₹${mp}.` };
-      }
-      case 'q_si': {
-        if (diff === 'easy') { const p=pick([1000,2000,2500,5000]), r=pick([4,5,6,8,10]), t=rand(2,4); return { type: 'num', prompt: `SI on ₹${p} at ${r}% p.a. for ${t} yrs?`, answer: String((p*r*t)/100), sol: `(${p}×${r}×${t})/100 = ₹${(p*r*t)/100}.` }; }
-        if (diff === 'medium') { const p=pick([2000,4000,5000]), r=pick([5,6,8,10]), t=rand(3,5), amt=p+(p*r*t)/100; return { type: 'num', prompt: `₹${p} amounts to ₹${amt} in ${t} yrs at SI. Rate %?`, answer: String(r), sol: `SI=${amt-p}; R=(100×${amt-p})/(${p}×${t}) = ${r}%.` }; }
-        const n1=pick([2,3]), t1=rand(4,10), k=rand(2,3), n2=1+k*(n1-1); return { type: 'num', prompt: `Sum becomes ${n1}× in ${t1} yrs at SI. Years to become ${n2}×?`, answer: String(k*t1), sol: `(${n1}-1)/${t1} = (${n2}-1)/T₂ → T₂ = ${k*t1} yrs.` };
-      }
-      case 'q_ci': {
-        if (diff === 'easy') { const p=pick([1000,2000,4000,10000]), r=pick([10,20]), ci=Math.round(p*Math.pow(1+r/100,2)-p); return { type: 'num', prompt: `CI on ₹${p} at ${r}% p.a. for 2 yrs (annual)?`, answer: String(ci), sol: `Effective rate = ${2*r+(r*r)/100}% → ₹${ci}.` }; }
-        if (diff === 'medium') { const p=pick([2500,5000,10000,20000]), r=pick([4,6,8,10]); return { type: 'num', prompt: `2-year (CI − SI) on ₹${p} at ${r}% p.a.?`, answer: String((p*r*r)/10000), sol: `P(R/100)² = ₹${(p*r*r)/10000}.` }; }
-        const p=pick([2000,5000,10000]), r=pick([10,20]), hr=r/2, ci=Math.round(p*Math.pow(1+hr/100,2)-p);
-        return { type: 'num', prompt: `CI on ₹${p} at ${r}% p.a. for 1 yr compounded half-yearly?`, answer: String(ci), sol: `Rate=${hr}%, 2 periods → ₹${ci}.` };
-      }
-      case 'q_mix': {
-        if (diff === 'easy') { const p1=rand(20,34), p2=p1+2*rand(5,14); return { type: 'ratio', prompt: `Ratio to mix ₹${p1}/kg and ₹${p2}/kg rice to get ₹${(p1+p2)/2}/kg?`, answer: '1:1', sol: `Mean is exact midpoint → 1:1.` }; }
-        if (diff === 'medium') { const c=rand(20,35), d=c+20, m=c+pick([4,5,8,10]), l=d-m, r=m-c, g=gcd(l,r); return { type: 'ratio', prompt: `Ratio to mix ₹${c}/kg & ₹${d}/kg tea to get ₹${m}/kg?`, answer: `${l/g}:${r/g}`, sol: `(${d}−${m}):(${m}−${c}) = ${l/g}:${r/g}.` }; }
-        const [V,R]=pick([[40,8],[50,10],[80,16],[100,20],[40,10],[80,20]]), rem=V*Math.pow(1-R/V,2);
-        return { type: 'num', prompt: `From ${V}L milk, ${R}L replaced with water, done 2 times total. Pure milk left (L)?`, answer: String(rem), sol: `${V}(1 − ${R}/${V})² = ${rem} L.` };
-      }
-      case 'q_tw': {
-        if (diff === 'easy') { const [a,b,ans]=pick([[10,15,6],[12,24,8],[20,30,12],[15,30,10]]); return { type: 'num', prompt: `A in ${a} days, B in ${b} days. Together (days)?`, answer: String(ans), sol: `LCM(${a},${b})=${lcm(a,b)} → ${ans} days.` }; }
-        if (diff === 'medium') { const [a,b,comb]=pick([[10,15,6],[12,24,8],[20,30,12],[15,30,10]]); return { type: 'num', prompt: `A+B finish in ${comb} days; A alone in ${a} days. B alone (days)?`, answer: String(b), sol: `Eff(B) = Eff(A+B) − Eff(A) → ${b} days.` }; }
-        const [a,b,w,ans]=pick([[10,15,30,12],[12,24,24,16],[20,30,60,24],[15,30,30,20],[12,36,36,18]]);
-        return { type: 'num', prompt: `A (${a}d) & B (${b}d) work on alternate days starting with A. Total days?`, answer: String(ans), sol: `Work=${w}, 2-day cycle=${w/a+w/b} → ${ans} days.` };
-      }
-      case 'q_pipes': {
-        if (diff === 'easy') { const [a,b,ans]=pick([[10,15,6],[12,24,8],[20,30,12]]); return { type: 'num', prompt: `Inlets A (${a}h) and B (${b}h) open together. Hours to fill?`, answer: String(ans), sol: `LCM(${a},${b}) → ${ans} hrs.` }; }
-        if (diff === 'medium') { const [a,b,ans]=pick([[12,24,24],[10,15,30],[15,30,30]]); return { type: 'num', prompt: `Inlet (${a}h) & leak (${b}h) open together. Hours to fill?`, answer: String(ans), sol: `Net rate = 1/${a} − 1/${b} → ${ans} hrs.` }; }
-        const [a,b,c,w,ans]=pick([[12,15,20,60,10],[10,15,30,30,7.5],[10,20,40,40,8]]);
-        return { type: 'num', prompt: `Inlets ${a}h, ${b}h & outlet ${c}h all open. Hours to fill?`, answer: String(ans), sol: `Cap=${w}, Net=${w/a+w/b-w/c}/hr → ${ans} hrs.` };
-      }
-      case 'q_tsd': {
-        if (diff === 'easy') { const k=pick([36,54,72,90,108]); return { type: 'num', prompt: `Convert ${k} km/h into m/s.`, answer: String((k*5)/18), sol: `${k} × 5/18 = ${(k*5)/18} m/s.` }; }
-        if (diff === 'medium') { const [x,y,avg]=pick([[20,30,24],[30,60,40],[40,60,48],[15,30,20]]); return { type: 'num', prompt: `Go at ${x} km/h, return at ${y} km/h. Average speed (km/h)?`, answer: String(avg), sol: `2(${x})(${y})/(${x}+${y}) = ${avg} km/h.` }; }
-        const [s1,s2,d,dm]=pick([[30,40,60,30],[20,30,60,60],[40,50,100,30],[24,30,60,30]]), late=rand(10,dm-10), early=dm-late;
-        return { type: 'num', prompt: `At ${s1} km/h: ${late}m late; at ${s2} km/h: ${early}m early. Distance (km)?`, answer: String(d), sol: `[${s1}×${s2}/${s2-s1}] × (${dm}/60) = ${d} km.` };
-      }
-      case 'q_trains': {
-        if (diff === 'easy') { const l=pick([120,150,180,240]), s=pick([15,20,30]); return { type: 'num', prompt: `${l}m train at ${s} m/s crosses a pole in how many seconds?`, answer: String(l/s), sol: `${l}/${s} = ${l/s} s.` }; }
-        if (diff === 'medium') { const l1=pick([150,180,200]), kmh=pick([54,72,90]), ms=(kmh*5)/18, l2=ms*20-l1; return { type: 'num', prompt: `${l1}m train at ${kmh} km/h crosses a ${l2}m platform in (sec)?`, answer: '20', sol: `Speed=${ms} m/s; D=${l1+l2}m → 20 s.` }; }
-        const s1=pick([54,72]), s2=pick([36,54]), rel=((s1+s2)*5)/18, t=rand(8,15), l1=150, l2=rel*t-l1;
-        return { type: 'num', prompt: `${l1}m & ${l2}m trains run opposite at ${s1} & ${s2} km/h. Crossing time (sec)?`, answer: String(t), sol: `Rel=${rel} m/s; D=${l1+l2}m → ${t} s.` };
-      }
-      case 'q_boats': {
-        if (diff === 'easy') { const b=rand(10,18), s=rand(2,5); return { type: 'num', prompt: `Boat=${b} km/h, Stream=${s} km/h. Downstream speed?`, answer: String(b+s), sol: `${b}+${s} = ${b+s} km/h.` }; }
-        if (diff === 'medium') { const d=rand(16,26), u=d-2*rand(2,5); return { type: 'num', prompt: `Downstream=${d} km/h, Upstream=${u} km/h. Boat speed?`, answer: String((d+u)/2), sol: `(${d}+${u})/2 = ${(d+u)/2} km/h.` }; }
-        const [b,s,dist,ans]=pick([[9,3,24,6],[10,2,24,5],[12,4,32,6],[15,5,40,6]]);
-        return { type: 'num', prompt: `Boat=${b}, Stream=${s} km/h. Total time (hrs) for ${dist} km downstream + ${dist} km upstream?`, answer: String(ans), sol: `${dist}/${b+s} + ${dist}/${b-s} = ${ans} hrs.` };
-      }
-      case 'q_linear': {
-        if (diff === 'easy') { const x=rand(4,12), y=rand(2,x-1); return { type: 'num', prompt: `x+y=${x+y}, x−y=${x-y}. Find x.`, answer: String(x), sol: `2x=${2*x} → x=${x}.` }; }
-        if (diff === 'medium') { const x=rand(2,6), y=rand(2,6), a=rand(2,4), b=rand(1,3); return { type: 'num', prompt: `${a}x+${b}y=${a*x+b*y} and x+y=${x+y}. Find x.`, answer: String(x), sol: `Eliminate y → x = ${x}.` }; }
-        const a1=rand(2,5), b1=rand(3,7), m=rand(2,4); return { type: 'num', prompt: `Value of k for NO solution: ${a1}x+${b1}y=7 and ${a1*m}x+ky=20?`, answer: String(b1*m), sol: `${a1}/${a1*m} = ${b1}/k → k = ${b1*m}.` };
-      }
-      case 'q_quad': {
-        if (diff === 'easy') { const r1=rand(2,6), r2=rand(3,8); return { type: 'num', prompt: `Larger root of x² − ${r1+r2}x + ${r1*r2} = 0?`, answer: String(Math.max(r1,r2)), sol: `Roots ${r1}, ${r2} → ${Math.max(r1,r2)}.` }; }
-        if (diff === 'medium') { const k=rand(3,9); return { type: 'num', prompt: `If x + 1/x = ${k}, find x² + 1/x².`, answer: String(k*k-2), sol: `k² − 2 = ${k*k-2}.` }; }
-        const s = pick([
-          ['I. x² − 5x + 6 = 0\nII. y² − 9y + 20 = 0\nCompare x & y:', 'x < y', 'x=2,3; y=4,5 → x < y.'],
-          ['I. x² − 7x + 12 = 0\nII. y² − 5y + 6 = 0\nCompare x & y:', 'x ≥ y', 'x=3,4; y=2,3 → x ≥ y.'],
-          ['I. x² = 16\nII. y² − 2y − 15 = 0\nCompare x & y:', 'No relation', 'x=±4; y=−3,5 → No relation.']
-        ]);
-        return { type: 'mcq', prompt: s[0], options: ['x > y','x < y','x ≥ y','No relation'], answer: s[1], sol: s[2] };
-      }
-      case 'q_ineq': {
-        if (diff === 'easy') { const a=rand(3,8); return { type: 'mcq', prompt: `If −3x > ${-3*a}, then:`, options: [`x < ${a}`,`x > ${a}`,`x = ${a}`,`x ≥ ${a}`], answer: `x < ${a}`, sol: `Dividing by −3 flips '>' to '<'.` }; }
-        if (diff === 'medium') { const x=rand(4,12); return { type: 'num', prompt: `Largest integer x for 2x + 5 < ${2*x + 7}?`, answer: String(x), sol: `x < ${x+1} → ${x}.` }; }
-        const a=rand(1,4), b=rand(a+2,8); return { type: 'mcq', prompt: `Solve (x − ${a})(x − ${b}) < 0:`, options: [`${a} < x < ${b}`,`x < ${a} or x > ${b}`,`x > ${b}`,`${a} ≤ x ≤ ${b}`], answer: `${a} < x < ${b}`, sol: `Negative strictly between roots ${a} and ${b}.` };
-      }
-      case 'q_mens2d': {
-        if (diff === 'easy') { const l=rand(12,22), b=rand(6,11); return { type: 'num', prompt: `Perimeter (cm) of ${l}cm × ${b}cm rectangle?`, answer: String(2*(l+b)), sol: `2(${l}+${b}) = ${2*(l+b)} cm.` }; }
-        if (diff === 'medium') { const r=pick([7,14,21]); return { type: 'num', prompt: `Area (cm²) of circle with radius ${r} cm (π=22/7)?`, answer: String((22*r*r)/7), sol: `(22/7)×${r}² = ${(22*r*r)/7} cm².` }; }
-        const l=rand(12,20), b=rand(8,12), w=rand(2,3), area=(l+2*w)*(b+2*w)-l*b;
-        return { type: 'num', prompt: `${w}m wide path outside a ${l}m×${b}m garden. Path area (m²)?`, answer: String(area), sol: `(${l+2*w}×${b+2*w}) − ${l*b} = ${area} m².` };
-      }
-      case 'q_mens3d': {
-        if (diff === 'easy') { const a=rand(3,8); return { type: 'num', prompt: `TSA (cm²) of cube with side ${a} cm?`, answer: String(6*a*a), sol: `6×${a}² = ${6*a*a}.` }; }
-        if (diff === 'medium') { const r=pick([7,14]), h=rand(5,12); return { type: 'num', prompt: `Volume (cm³) of cylinder r=${r}cm, h=${h}cm (π=22/7)?`, answer: String((22*r*r*h)/7), sol: `(22/7)×${r}²×${h} = ${(22*r*r*h)/7}.` }; }
-        const R=pick([6,8,10]); return { type: 'num', prompt: `Sphere of r=${R}cm melted into spheres of r=${R/2}cm. Count?`, answer: '8', sol: `(${R}/${R/2})³ = 2³ = 8.` };
-      }
-      case 'q_geom': {
-        if (diff === 'easy') { const n=pick([5,6,8,9,10]); return { type: 'num', prompt: `Interior angle sum (deg) of ${n}-sided polygon?`, answer: String((n-2)*180), sol: `(${n}-2)×180° = ${(n-2)*180}°.` }; }
-        if (diff === 'medium') { const n=pick([5,6,8,9,10,12]); return { type: 'num', prompt: `Number of diagonals in a ${n}-sided polygon?`, answer: String((n*(n-3))/2), sol: `${n}(${n}-3)/2 = ${(n*(n-3))/2}.` }; }
-        const a=rand(35,75); return { type: 'num', prompt: `In cyclic quad ABCD, ∠A=${a}°. Find ∠C.`, answer: String(180-a), sol: `180° − ${a}° = ${180-a}°.` };
-      }
-      case 'q_trig': {
-        if (diff === 'easy') return { type: 'num', prompt: `Evaluate: 2 sin 30° + cos 60°`, answer: '1.5', sol: `2(0.5) + 0.5 = 1.5.` };
-        if (diff === 'medium') { const [p,q,h]=pick([[3,4,5],[5,12,13],[8,15,17]]); return { type: 'mcq', prompt: `If tan θ = ${p}/${q}, find sin θ.`, options: shuffle([`${p}/${h}`,`${q}/${h}`,`${q}/${p}`,`${h}/${p}`]), answer: `${p}/${h}`, sol: `Hyp=${h} → sinθ = ${p}/${h}.` }; }
-        const n=rand(5,19); return { type: 'num', prompt: `If tan θ + cot θ = 2, find tan^${n} θ + cot^${n} θ.`, answer: '2', sol: `θ=45° → 1^${n}+1^${n}=2.` };
-      }
-      case 'q_pnc': {
-        if (diff === 'easy') { const n=rand(4,6), f=n===4?24:n===5?120:720; return { type: 'num', prompt: `Ways to arrange ${n} different books?`, answer: String(f), sol: `${n}! = ${f}.` }; }
-        if (diff === 'medium') { const [n,r,ans]=pick([[6,2,15],[7,2,21],[7,3,35],[8,2,28]]); return { type: 'num', prompt: `Select ${r} from ${n} people (${n}C${r})?`, answer: String(ans), sol: `${n}C${r} = ${ans}.` }; }
-        const [w,ans,note]=pick([['APPLE',60,'5!/2!'],['BALL',12,'4!/2!'],['NOON',6,'4!/(2!2!)'],['BANANA',60,'6!/(3!2!)']]);
-        return { type: 'num', prompt: `Distinct arrangements of "${w}"?`, answer: String(ans), sol: `${note} = ${ans}.` };
-      }
-      case 'q_prob': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Fair die rolled once. P(even number)?`, options: ['1/2','1/3','1/6','2/3'], answer: '1/2', sol: `3/6 = 1/2.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `2 coins tossed. P(at least 1 Head)?`, options: ['3/4','1/2','1/4','2/3'], answer: '3/4', sol: `{HH,HT,TH} out of 4 = 3/4.` };
-        return { type: 'mcq', prompt: `2 dice thrown. P(sum = 9)?`, options: ['1/9','1/6','1/12','5/36'], answer: '1/9', sol: `(3,6),(4,5),(5,4),(6,3) = 4/36 = 1/9.` };
-      }
-      case 'q_log': {
-        if (diff === 'easy') { const b=pick([2,3,5,10]), p=rand(2,4); return { type: 'num', prompt: `log_${b}(${Math.pow(b,p)}) = ?`, answer: String(p), sol: `${b}^${p} → ${p}.` }; }
-        if (diff === 'medium') { const p=rand(1,3), v=Math.pow(10,p); return { type: 'num', prompt: `log₁₀(${v/2}) + log₁₀(2) = ?`, answer: String(p), sol: `log₁₀(${v}) = ${p}.` }; }
-        const b=pick([2,3]), p=rand(3,4), rhs=Math.pow(b,p), x=rand(2,8), c=rhs-2*x;
-        return { type: 'num', prompt: `If log_${b}(2x ${c>=0?'+ '+c:'− '+Math.abs(c)}) = ${p}, find x.`, answer: String(x), sol: `2x ${c>=0?'+ '+c:'− '+Math.abs(c)} = ${rhs} → x=${x}.` };
-      }
-      case 'q_di': {
-        const a=rand(20,45)*10, b=rand(25,50)*10, c=rand(15,40)*10;
-        if (diff === 'easy') return { type: 'num', prompt: `Total units sold:`, visual: `<table class="di-tbl"><tr><th>North</th><th>South</th><th>West</th></tr><tr><td>${a}</td><td>${b}</td><td>${c}</td></tr></table>`, answer: String(a+b+c), sol: `${a}+${b}+${c}=${a+b+c}.` };
-        if (diff === 'medium') { const x=rand(20,40)*3, y=rand(25,45)*3, z=rand(15,35)*3; return { type: 'num', prompt: `Average units per branch:`, visual: `<table class="di-tbl"><tr><th>East</th><th>West</th><th>Central</th></tr><tr><td>${x}</td><td>${y}</td><td>${z}</td></tr></table>`, answer: String((x+y+z)/3), sol: `${x+y+z}/3 = ${(x+y+z)/3}.` }; }
-        const base=pick([200,400,500,800]), pct=pick([15,20,25,30]), yr2=base+(base*pct)/100;
-        return { type: 'num', prompt: `% Increase from 2024 to 2025:`, visual: `<table class="di-tbl"><tr><th>2024</th><th>2025</th></tr><tr><td>${base}</td><td>${yr2}</td></tr></table>`, answer: String(pct), sol: `[(${yr2}-${base})/${base}]×100 = ${pct}%.` };
-      }
-
-      case 'r_numser': {
-        if (diff === 'easy') { const st=rand(5,20), d=rand(4,11), seq=[0,1,2,3,4].map(i=>st+i*d); return { type: 'num', prompt: `Next number:\n${seq.slice(0,4).join(', ')}, ?`, answer: String(seq[4]), sol: `Add +${d} each step → ${seq[4]}.` }; }
-        if (diff === 'medium') { const st=rand(4,15), d=rand(3,8), s2=rand(2,4); let cur=st, seq=[cur], cd=d; for(let i=0;i<4;i++){cur+=cd;seq.push(cur);cd+=s2;} return { type: 'num', prompt: `Next number:\n${seq.slice(0,4).join(', ')}, ?`, answer: String(seq[4]), sol: `Diffs increase by +${s2} → ${seq[4]}.` }; }
-        const n=rand(2,5), seq=[0,1,2,3,4].map(i=>Math.pow(n+i,2)+(n+i)); return { type: 'num', prompt: `Next number:\n${seq.slice(0,4).join(', ')}, ?`, answer: String(seq[4]), sol: `k²+k pattern → (${n+4})²+${n+4} = ${seq[4]}.` };
-      }
-      case 'r_alpha': {
-        const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        if (diff === 'easy') { const st=rand(0,12), g=rand(2,3), s=[0,1,2,3].map(i=>A[st+i*g]); return { type: 'mcq', prompt: `Next: ${s.slice(0,3).join(', ')}, ?`, options: shuffle([s[3],A[st+3*g+1],A[st+3*g-1],A[st+3*g+2]]), answer: s[3], sol: `+${g} shift → ${s[3]}.` }; }
-        if (diff === 'medium') { const st=rand(0,10), s=[0,1,2,3].map(i=>A[st+(i*(i+1))/2]); return { type: 'mcq', prompt: `Next: ${s.slice(0,3).join(', ')}, ?`, options: shuffle([s[3],A[st+7],A[st+5],A[st+8]]), answer: s[3], sol: `+1, +2, +3 → ${s[3]}.` }; }
-        const st=rand(0,8), it=[0,1,2,3].map(i=>`${A[st+i*3]}${(i+1)*(i+1)}${A[st+i*3+2]}`);
-        return { type: 'mcq', prompt: `Next: ${it.slice(0,3).join(', ')}, ?`, options: shuffle([it[3],`${A[st+9]}12${A[st+11]}`,`${A[st+10]}16${A[st+12]}`,`${A[st+9]}15${A[st+11]}`]), answer: it[3], sol: `+3 letters & squares 1,4,9,16 → ${it[3]}.` };
-      }
-      case 'r_coding': {
-        if (diff === 'easy') { const w=pick(['CAT','DOG','PEN','SUN']), sh=rand(1,3), enc=w.split('').map(c=>String.fromCharCode(c.charCodeAt(0)+sh)).join(''), ans='MAN'.split('').map(c=>String.fromCharCode(c.charCodeAt(0)+sh)).join(''); return { type: 'mcq', prompt: `${w}=${enc}. MAN=?`, options: shuffle([ans,'NBO','OCP','LZM']), answer: ans, sol: `+${sh} shift → ${ans}.` }; }
-        if (diff === 'medium') { const w=pick(['TIGER','PLANT','STONE']), rev=w.split('').reverse().join(''); return { type: 'mcq', prompt: `TRAIN=NIART. ${w}=?`, options: shuffle([rev,w,rev.slice(1)+rev[0],w.slice(1)+w[0]]), answer: rev, sol: `Reversed → ${rev}.` }; }
-        const opp=c=>String.fromCharCode(155-c.charCodeAt(0)), w=pick(['LOVE','KING','BOOK']), ans=w.split('').map(opp).join('');
-        return { type: 'mcq', prompt: `Opposite pair code: CAT=XZG. ${w}=?`, options: shuffle([ans,w.split('').reverse().join(''),'ABCD','ZYXW']), answer: ans, sol: `Opposite pairs (sum 27) → ${ans}.` };
-      }
-      case 'r_analogy': {
-        if (diff === 'easy') { const n=rand(4,12); return { type: 'num', prompt: `${n} : ${n*n} :: ${n+1} : ?`, answer: String((n+1)*(n+1)), sol: `n² → ${(n+1)*(n+1)}.` }; }
-        if (diff === 'medium') { const n=rand(4,9); return { type: 'num', prompt: `${n} : ${n*n+n} :: ${n+1} : ?`, answer: String((n+1)*(n+1)+n+1), sol: `n²+n → ${(n+1)*(n+1)+n+1}.` }; }
-        const n=rand(3,6); return { type: 'num', prompt: `${n} : ${n*n*n-n} :: ${n+1} : ?`, answer: String(Math.pow(n+1,3)-(n+1)), sol: `n³−n → ${Math.pow(n+1,3)-(n+1)}.` };
-      }
-      case 'r_class': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Odd One Out:`, options: shuffle(['27','64','125','144']), answer: '144', sol: `144 is a square; others are cubes.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `Odd Number Pair:`, options: shuffle(['4–16','5–25','6–36','7–48']), answer: '7–48', sol: `7² = 49, not 48.` };
-        return { type: 'mcq', prompt: `Odd Letter Cluster:`, options: shuffle(['BDF','HJL','NPR','TVY']), answer: 'TVY', sol: `Others have +2,+2 gaps; TVY has +2,+3.` };
-      }
-      case 'r_blood': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `"His mother is the only daughter of my mother." Woman's relation to man?`, options: shuffle(['Mother','Sister','Aunt','Grandmother']), answer: 'Mother', sol: `Only daughter of her mother = herself.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `A is brother of B. E is daughter of B. D is sister of E. Who is D's uncle?`, options: shuffle(['A','B','E','C']), answer: 'A', sol: `A is B's brother.` };
-        return { type: 'mcq', prompt: `'+'=father, '−'=mother, '×'=brother. In "A + B × C − D", how is A related to D?`, options: shuffle(['Maternal Grandfather','Paternal Grandfather','Uncle','Father']), answer: 'Maternal Grandfather', sol: `A is father of C, who is D's mother.` };
-      }
-      case 'r_dir': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Facing North, Priya turns Right, then Right again. Facing now?`, options: shuffle(['South','North','East','West']), answer: 'South', sol: `N → E → S.` };
-        if (diff === 'medium') { const [n,e,ans]=pick([[6,8,10],[8,15,17],[12,5,13]]); return { type: 'num', prompt: `Walks ${n} km N then ${e} km E. Shortest distance (km)?`, answer: String(ans), sol: `√(${n}²+${e}²) = ${ans}.` }; }
-        return { type: 'num', prompt: `Walks 10 km N, 8 km E, then 4 km S. Distance from start (km)?`, answer: '10', sol: `Net 6 km N, 8 km E → √(6²+8²) = 10 km.` };
-      }
-      case 'r_rank': {
-        if (diff === 'easy') { const l=rand(8,20), r=rand(10,25); return { type: 'num', prompt: `Amit is ${l}th from left, ${r}th from right. Total?`, answer: String(l+r-1), sol: `${l}+${r}−1 = ${l+r-1}.` }; }
-        if (diff === 'medium') { const t=rand(30,50), l=rand(8,20); return { type: 'num', prompt: `Total ${t}, Neha is ${l}th from top. Rank from bottom?`, answer: String(t-l+1), sol: `${t}−${l}+1 = ${t-l+1}.` }; }
-        const bOld=rand(12,20), aNew=rand(15,25); return { type: 'num', prompt: `A 10th left, B ${bOld}th right. After swap, A is ${aNew}th left. Total?`, answer: String(aNew+bOld-1), sol: `${aNew}+${bOld}−1 = ${aNew+bOld-1}.` };
-      }
-      case 'r_seat': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `P,Q,R,S,T North: Q right of P, T at right end, R between Q & S. Middle?`, options: shuffle(['R','Q','S','P']), answer: 'R', sol: `P-Q-R-S-T → R.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `Circle (6, facing center): A opposite D, B immediate right of A, E immediate left of D. Opposite B?`, options: shuffle(['E','C','F','A']), answer: 'E', sol: `A,B,C,D,E,F → opposite B is E.` };
-        return { type: 'mcq', prompt: `Row (6, North): C & D at center; B at left end; A at right end; E immediately left of A. Immediate right of B?`, options: shuffle(['F','E','C','D']), answer: 'F', sol: `B-F-C-D-E-A → F.` };
-      }
-      case 'r_puzzle': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Boxes 1(bot)–4(top): C at 1, A above C, D at 4. Box at 3?`, options: shuffle(['B','A','C','D']), answer: 'B', sol: `1:C, 2:A, 3:B, 4:D.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `Floors 1–5: P on 2, 2 floors between P & Q, R below Q, S odd floor above P. Floor 1?`, options: shuffle(['T','R','S','Q']), answer: 'T', sol: `Q=5, R=4, S=3, P=2, T=1.` };
-        return { type: 'mcq', prompt: `Mon–Thu: Math=Mon, Science immediately before English, History not Thu. Subject on Thu?`, options: shuffle(['English','Science','History','Math']), answer: 'English', sol: `Mon:Math, Tue:History, Wed:Sci, Thu:Eng.` };
-      }
-      case 'r_syll': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `All pens are books. All books are tables.\nI. All pens are tables.\nII. Some tables are pens.`, options: ['Both I and II follow','Only I follows','Only II follows','Neither follows'], answer: 'Both I and II follow', sol: `Pens⊂Books⊂Tables.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `Some cats are dogs. No dog is lion.\nI. Some cats are not lions.\nII. All lions are cats.`, options: ['Only I follows','Only II follows','Both follow','Neither follows'], answer: 'Only I follows', sol: `Cats that are dogs cannot be lions.` };
-        return { type: 'mcq', prompt: `Some A are B. Some B are C.\nI. Some A are C.\nII. No A is C.`, options: ['Either I or II follows','Both follow','Only I follows','Neither follows'], answer: 'Either I or II follows', sol: `Complementary Some + No pair.` };
-      }
-      case 'r_cineq': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `P > Q ≥ R = S < T\nI. P > S  II. Q < T`, options: ['Only I is true','Only II is true','Both true','Neither true'], answer: 'Only I is true', sol: `P > S holds; Q vs T breaks.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `A > B = C; D ≤ C; E > D\nI. A > D  II. E > B`, options: ['Only I is true','Only II is true','Both true','Neither true'], answer: 'Only I is true', sol: `A > C ≥ D → A > D.` };
-        return { type: 'mcq', prompt: `'@'=≥, '#'=>, '$'= =.\nM # N @ P $ Q\nI. M # Q  II. N @ Q`, options: ['Both I and II are true','Only I true','Only II true','Neither true'], answer: 'Both I and II are true', sol: `M > N ≥ P = Q.` };
-      }
-      case 'r_inout': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Step II: 12 rat 45 cat bat 89. 2nd from left?`, options: shuffle(['rat','45','cat','12']), answer: 'rat', sol: `1st=12, 2nd=rat.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `Rule: smallest num left, then reverse-alpha word left. Input: 30 dog 10 ant 50. Step II?`, options: ['10 dog 30 ant 50','10 30 dog ant 50','50 dog 30 ant 10','10 ant 30 dog 50'], answer: '10 dog 30 ant 50', sol: `10 first, then 'dog'.` };
-        return { type: 'mcq', prompt: `Rule: smallest num left & first-alpha word right simultaneously. Input: 40 cat 15 ant 25. Step I?`, options: ['15 40 cat 25 ant','15 ant 40 cat 25','ant 40 cat 25 15','15 25 40 cat ant'], answer: '15 40 cat 25 ant', sol: `15 moves left, 'ant' moves right.` };
-      }
-      case 'r_ds': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Rohan's age?\nI. 5 yrs younger than Priya.\nII. Priya born 2002 (now 2026).`, options: ['Both I and II together','Only I','Only II','Neither'], answer: 'Both I and II together', sol: `24 − 5 = 19.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `CP of item?\nI. Profit 20%.\nII. SP = ₹600.`, options: ['Both I and II together','Only I','Only II','Neither'], answer: 'Both I and II together', sol: `600×100/120 = 500.` };
-        return { type: 'mcq', prompt: `Value of integer x?\nI. x² = 25\nII. x < 10`, options: ['Neither (even together)','Both I and II together','Only I','Only II'], answer: 'Neither (even together)', sol: `x = +5 or −5; both < 10.` };
-      }
-      case 'r_venn': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Venn for: "Doctors, Surgeons, Plumbers"?`, options: ['All Surgeons are Doctors; Plumbers separate','All separate','All overlap','All Doctors are Surgeons'], answer: 'All Surgeons are Doctors; Plumbers separate', sol: `Surgeons ⊂ Doctors.` };
-        if (diff === 'medium') return { type: 'mcq', prompt: `Venn for: "Asia, India, Tokyo"?`, options: ['India & Tokyo separate circles inside Asia','All nested','All separate','India inside Tokyo'], answer: 'India & Tokyo separate circles inside Asia', sol: `Tokyo is in Japan (Asia).` };
-        return { type: 'num', prompt: `Circle = Players, Triangle = Students.\nPlayers who are NOT Students?`,
-          visual: `<svg width="210" height="110" viewBox="0 0 210 110"><circle cx="75" cy="55" r="42" fill="#e0f2fe" fill-opacity="0.7" stroke="#0284c7" stroke-width="2"/><polygon points="145,15 95,95 195,95" fill="#ede9fe" fill-opacity="0.6" stroke="#7c3aed" stroke-width="2"/><text x="52" y="60" font-weight="bold" font-size="14">14</text><text x="104" y="65" font-weight="bold" font-size="14">6</text><text x="150" y="75" font-weight="bold" font-size="14">9</text></svg>`,
-          answer: '14', sol: `Inside Circle only = 14.` };
-      }
-      case 'r_clock': {
-        if (diff === 'easy') { const h=pick([2,3,4,8,9,10]); return { type: 'num', prompt: `Smaller angle (deg) at ${h}:00?`, answer: String(Math.min(h*30,360-h*30)), sol: `${h}×30°.` }; }
-        if (diff === 'medium') { const [h,m,ans]=pick([[3,20,20],[4,40,100],[7,30,45],[6,20,70]]); return { type: 'num', prompt: `Angle (deg) at ${h}:${m}?`, answer: String(ans), sol: `|30(${h}) − 5.5(${m})| = ${ans}°.` }; }
-        const [h,m,ans]=pick([[4,25,'7:35'],[3,15,'8:45'],[9,20,'2:40'],[10,40,'1:20']]);
-        return { type: 'mcq', prompt: `Clock shows ${h}:${m}. Vertical mirror time?`, options: shuffle([ans,`${12-h}:${m}`,`${h}:${60-m}`,'6:30']), answer: ans, sol: `11:60 − ${h}:${m} = ${ans}.` };
-      }
-      case 'r_cal': {
-        const d=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        if (diff === 'easy') { const i=rand(0,6), add=rand(10,45), ans=d[(i+add)%7]; return { type: 'mcq', prompt: `Today is ${d[i]}. Day after ${add} days?`, options: shuffle([ans,d[(i+add+1)%7],d[(i+add+2)%7],d[(i+add+6)%7]]), answer: ans, sol: `${add}%7=${add%7} odd days → ${ans}.` }; }
-        if (diff === 'medium') { const [y,o]=pick([[100,5],[200,3],[300,1],[400,0]]); return { type: 'num', prompt: `Odd days in ${y} years (starting yr 1)?`, answer: String(o), sol: `Standard century odd days = ${o}.` }; }
-        const i=rand(0,6), ans=d[(i+2)%7]; return { type: 'mcq', prompt: `15 Aug 2023 was ${d[i]}. Day on 15 Aug 2024?`, options: shuffle([ans,d[(i+1)%7],d[(i+3)%7],d[i]]), answer: ans, sol: `Feb 29, 2024 adds +2 odd days → ${ans}.` };
-      }
-      case 'r_mathop': {
-        if (diff === 'easy') return { type: 'num', prompt: `'+'=×, '−'=+: 6 + 4 − 5 = ?`, answer: '29', sol: `6×4 + 5 = 29.` };
-        if (diff === 'medium') return { type: 'num', prompt: `'+'=×, '−'=÷, '×'=−, '÷'=+: 18 − 3 + 4 ÷ 6 × 2 = ?`, answer: '28', sol: `18÷3×4+6−2 = 28.` };
-        return { type: 'mcq', prompt: `Swap two signs to make true:\n12 + 4 × 2 − 6 ÷ 3 = 6`, options: shuffle(['+ and −','÷ and ×','× and +','÷ and −']), answer: '+ and −', sol: `12 − 4×2 + 6÷3 = 12 − 8 + 2 = 6.` };
-      }
-      case 'r_mirror': {
-        if (diff === 'easy') { const w=pick(['AMBULANCE','EXAM','LOGIC','MATH']), r=w.split('').reverse().join(''); return { type: 'mcq', prompt: `Vertical mirror right of "${w}"?`, options: shuffle([r,w,w.slice(1)+w[0],r.slice(1)+r[0]]), answer: r, sol: `Reverses left-to-right → ${r}.` }; }
-        if (diff === 'medium') return { type: 'num', prompt: `How many uppercase English letters (A–Z) look IDENTICAL in a vertical mirror?`, answer: '11', sol: `A, H, I, M, O, T, U, V, W, X, Y (11 letters).` };
-        return { type: 'mcq', prompt: `Water image of word "CODE" (top-bottom flip) keeps which letters symmetric?`, options: ['C, O, D, E (all 4)', 'Only O', 'Only C & O', 'None'], answer: 'C, O, D, E (all 4)', sol: `All four have horizontal symmetry!` };
-      }
-      case 'r_paper': {
-        const f = diff === 'easy' ? 2 : 3, holes = diff === 'hard' ? 2 : 1, ans = Math.pow(2, f) * holes;
-        return { type: 'num', prompt: `Square sheet folded in half ${f} times, then ${holes} hole(s) punched. Total holes unfolded?`, answer: String(ans), sol: `2^${f} × ${holes} = ${ans} holes.` };
-      }
-      case 'r_embed': {
-        return { type: 'mcq', prompt: `Shape embedded inside the frame below?`,
-          visual: `<svg width="120" height="90" viewBox="0 0 120 90"><rect x="10" y="10" width="100" height="70" fill="none" stroke="#0f172a" stroke-width="2"/><polygon points="60,20 35,70 85,70" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg>`,
-          options: shuffle(['Isosceles Triangle','Regular Pentagon','Hexagon','Circle']), answer: 'Isosceles Triangle', sol: `Blue triangle at center.` };
-      }
-      case 'r_figser': {
-        if (diff === 'easy') return { type: 'mcq', prompt: `Dots in frames: 1, 3, 6, 10, ?`, options: shuffle(['15','12','14','16']), answer: '15', sol: `Add +2,+3,+4,+5 → 15.` };
-        return { type: 'mcq', prompt: `An arrow points North (1), East (2), South (3). Where does it point in Frame 4?`, options: shuffle(['West','North','East','South-East']), answer: 'West', sol: `90° clockwise rotation: N → E → S → W.` };
-      }
-      case 'r_dice': {
-        if (diff === 'easy') { const t=rand(1,6); return { type: 'num', prompt: `STANDARD dice (opp sum=7): top=${t}, bottom=?`, answer: String(7-t), sol: `7 − ${t} = ${7-t}.` }; }
-        if (diff === 'medium') return { type: 'num', prompt: `Two dice views: (1, 2, 3) and (1, 5, 6) rotating clockwise from 1. Opposite of 2?`, answer: '5', sol: `CW from 1: 1→2→3 and 1→5→6 → 2 is opposite 5.` };
-        return { type: 'num', prompt: `In a straight vertical strip of 4 faces [1, 2, 3, 4] of an open cube net, which face is opposite 1?`, answer: '3', sol: `Alternate faces in a straight net strip are opposite → 1 ↔ 3.` };
-      }
-      case 'r_count': {
-        if (diff === 'easy') {
-          const p=rand(3,6), tot=(p*(p+1))/2; let l=''; for(let i=1;i<p;i++) l+=`<line x1="100" y1="15" x2="${20+(160*i)/p}" y2="95" stroke="#2563eb" stroke-width="2"/>`;
-          return { type: 'num', prompt: `Count total triangles (${p} base parts):`, visual: `<svg width="200" height="110" viewBox="0 0 200 110"><polygon points="100,15 20,95 180,95" fill="none" stroke="#0f172a" stroke-width="2.5"/>${l}</svg>`, answer: String(tot), sol: `${p}(${p}+1)/2 = ${tot}.` };
-        }
-        if (diff === 'medium') {
-          const n=pick([3,4]), tot=n===3?14:30;
-          return { type: 'num', prompt: `Count total squares in a ${n}×${n} grid:`, answer: String(tot), sol: `1² + 2² + ... + ${n}² = ${tot}.` };
-        }
-        const p=rand(3,5), k=2, tot=k*(p*(p+1))/2; let l=''; for(let i=1;i<p;i++) l+=`<line x1="100" y1="15" x2="${20+(160*i)/p}" y2="95" stroke="#2563eb" stroke-width="2"/>`;
-        return { type: 'num', prompt: `Count total triangles (${p} base parts & 1 horizontal midline):`, visual: `<svg width="200" height="110" viewBox="0 0 200 110"><polygon points="100,15 20,95 180,95" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="60" y1="55" x2="140" y2="55" stroke="#0f172a" stroke-width="2"/>${l}</svg>`, answer: String(tot), sol: `2 levels × ${p}(${p}+1)/2 = ${tot}.` };
-      }
-
-      case 'g_capcur': {
-        const mode = pickMode('g_capcur', 5);
-        if (mode === 1) { const item=pick(CAP_CUR), wrong=shuffle([...new Set(CAP_CUR.filter(c=>c[1]!==item[1]).map(c=>c[1]))]).slice(0,3); return { type: 'mcq', prompt: `Capital of ${item[0]}?`, options: shuffle([item[1],...wrong]), answer: item[1], sol: `${item[0]} → Capital: ${item[1]}, Currency: ${item[2]}.` }; }
-        if (mode === 2) { const item=pick(CAP_CUR), wrong=shuffle([...new Set(CAP_CUR.filter(c=>c[2]!==item[2]).map(c=>c[2]))]).slice(0,3); return { type: 'mcq', prompt: `Currency of ${item[0]}?`, options: shuffle([item[2],...wrong]), answer: item[2], sol: `${item[0]} → Currency: ${item[2]}.` }; }
-        if (mode === 3) { const item=pick(CAP_CUR), wrong=shuffle(CAP_CUR.filter(c=>c[0]!==item[0]).map(c=>c[0])).slice(0,3); return { type: 'mcq', prompt: `"${item[1]}" is capital of?`, options: shuffle([item[0],...wrong]), answer: item[0], sol: `${item[1]} is the capital of ${item[0]}.` }; }
-        if (mode === 4) { const cnt={}; CAP_CUR.forEach(c=>{cnt[c[2]]=(cnt[c[2]]||0)+1;}); const item=pick(CAP_CUR.filter(c=>cnt[c[2]]===1)), wrong=shuffle(CAP_CUR.filter(c=>c[0]!==item[0]).map(c=>c[0])).slice(0,3); return { type: 'mcq', prompt: `"${item[2]}" is currency of?`, options: shuffle([item[0],...wrong]), answer: item[0], sol: `${item[2]} is used by ${item[0]}.` }; }
-        const askCap=rand(0,1)===1, item=pick(CAP_CUR), others=shuffle(CAP_CUR.filter(c=>c[0]!==item[0])).slice(0,3), ok=askCap?`${item[0]} – ${item[1]}`:`${item[0]} – ${item[2]}`;
-        const bad=others.map(o=>{const m=pick(CAP_CUR.filter(x=>x[1]!==o[1]&&x[2]!==o[2])); return askCap?`${o[0]} – ${m[1]}`:`${o[0]} – ${m[2]}`;});
-        return { type: 'mcq', prompt: `Which Country – ${askCap?'Capital':'Currency'} pair is CORRECT?`, options: shuffle([ok,...bad]), answer: ok, sol: `Correct pair: ${ok}.` };
-      }
-    }
-  }
-
-  function nextUniqueQuestion(chapId, diff) {
-    let q = null;
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const candidate = makeQuestion(chapId, diff);
-      q = candidate;
-      if (!recentPrompts.includes(candidate.prompt)) break;
-    }
-    recentPrompts.push(q.prompt);
-    if (recentPrompts.length > 35) recentPrompts.shift();
-    return q;
-  }
-
-  const STORE_KEY = 'govt_exam_studio_v3';
-  let store = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
-    selected: CHAPTERS.map(c => c.id),
-    chapStats: {},
-    sessions: [],
-    diff: 'mixed'
+  let store = JSON.parse(localStorage.getItem(KEY_DATA) || 'null') || {
+    vault: {},          // { chapId: [questions...] }
+    seenSubtopics: {},  // { chapId: [subtopics...] }
+    stats: { solved: 0, correct: 0, totalSec: 0 }
   };
-  if (!store.diff) store.diff = 'mixed';
-  const saveStore = () => localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  const saveCfg = () => localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
+  const saveStore = () => localStorage.setItem(KEY_DATA, JSON.stringify(store));
 
-  if (!store.seenV5) {
-    store.seenV5 = true;
-    if (store.selected.length >= 59) {
-      CHAPTERS.forEach(c => { if (!store.selected.includes(c.id)) store.selected.push(c.id); });
-    }
-    saveStore();
-  }
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
 
-  let session = { solved: 0, correct: 0, totalSec: 0, streak: 0, elapsedSec: 0, log: [] };
-  let curQ = null, qSec = 0, firstTry = true, userAns = '', orderChosen = [], activeView = 'practice';
+  // QUIZ STATE
+  let quizData = [...STARTER_QUIZ];
+  let current = 0, score = 0, answered = false, qSec = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+  const app = document.getElementById('app');
 
   setInterval(() => {
-    if (activeView === 'practice' && curQ) {
-      qSec++;
-      session.elapsedSec++;
-      document.getElementById('qTimerBadge').textContent = fmtSec(qSec);
-      document.getElementById('hdrTimer').textContent = 'Session: ' + fmtSec(session.elapsedSec);
-    }
+    if (!answered && current < quizData.length) qSec++;
   }, 1000);
 
-  function catBadgeClass(cat) {
-    if (cat === 'Quant') return 'b-quant';
-    if (cat === 'Reasoning') return 'b-reas';
-    if (cat === 'Punjab') return 'b-pb';
-    return 'b-gk';
-  }
-
-  function syncDiffUI() {
-    document.querySelectorAll('.diff-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.diff === store.diff);
-    });
-  }
-
-  function renderKeypad(mode, base) {
-    const grid = document.getElementById('keypadGrid');
-    const keys = mode === 'base' && base === 16
-      ? ['7','8','9','⌫','4','5','6','Clear','1','2','3','0','A','B','C','D','E','F','Check']
-      : ['7','8','9','⌫','4','5','6','Clear','1','2','3', mode === 'ratio' ? ':' : '.','0','-','Check'];
-    grid.innerHTML = keys.map(k => {
-      let dis = false;
-      if (mode === 'base') {
-        if (base === 2 && !['0','1','⌫','Clear','Check'].includes(k)) dis = true;
-        if (base === 8 && !['0','1','2','3','4','5','6','7','⌫','Clear','Check'].includes(k)) dis = true;
-        if (base === 10 && /[A-F]/.test(k)) dis = true;
-      }
-      const cls = k === 'Check' ? 'key submit' : (k === '⌫' || k === 'Clear' ? 'key action' : 'key') + (dis ? ' disabled' : '');
-      return `<button class="${cls}" data-key="${k}">${k}</button>`;
+  // POPULATE CHAPTER DROPDOWN
+  function populateChapters() {
+    const cat = document.getElementById('catSelect').value;
+    const sel = document.getElementById('chapSelect');
+    const prev = sel.value;
+    const list = CHAPTERS.filter(c => cat === 'ALL' || c[1] === cat);
+    sel.innerHTML = list.map(c => {
+      const cnt = (store.vault[c[0]] || []).length;
+      return `<option value="${c[0]}">[${c[1]}] ${c[2]}${cnt ? ` (${cnt} saved)` : ''}</option>`;
     }).join('');
+    if (list.some(c => c[0] === prev)) sel.value = prev;
+    updateVaultBadge();
   }
 
-  function loadNextQuestion() {
-    const pool = store.selected.length ? store.selected : CHAPTERS.map(c => c.id);
-    const cid = pick(pool);
-    const chap = CHAPTERS.find(c => c.id === cid) || CHAPTERS[0];
-    const qDiff = store.diff === 'mixed' ? pick(['easy', 'medium', 'hard']) : store.diff;
-    curQ = { ...nextUniqueQuestion(chap.id, qDiff), chap, diff: qDiff };
-    qSec = 0; firstTry = true; userAns = ''; orderChosen = [];
-
-    const badge = document.getElementById('qCatBadge');
-    badge.textContent = chap.cat;
-    badge.className = 'badge ' + catBadgeClass(chap.cat);
-
-    const dBadge = document.getElementById('qDiffBadge');
-    if (chap.cat === 'Quant' || chap.cat === 'Reasoning') {
-      dBadge.style.display = 'inline-block';
-      dBadge.textContent = qDiff.charAt(0).toUpperCase() + qDiff.slice(1);
-      dBadge.className = 'badge b-' + qDiff;
+  function updateVaultBadge() {
+    const cid = document.getElementById('chapSelect').value;
+    document.getElementById('vaultCount').textContent = (store.vault[cid] || []).length;
+    const pill = document.getElementById('keyStatusPill');
+    if (cfg.apiKey && cfg.apiKey.trim().length > 8) {
+      pill.textContent = `${cfg.provider.toUpperCase()} Ready`;
+      pill.className = 'pill ai-on';
     } else {
-      dBadge.style.display = 'none';
-    }
-
-    document.getElementById('qChapTitle').textContent = chap.name;
-    document.getElementById('qTimerBadge').textContent = '0s';
-    document.getElementById('qPrompt').textContent = curQ.prompt;
-    document.getElementById('qVisual').innerHTML = curQ.visual || '';
-    document.getElementById('qFeedback').textContent = '';
-
-    const gEl = document.getElementById('inAppGuide');
-    const sEl = document.getElementById('inAppSolution');
-    gEl.classList.remove('open');
-    sEl.classList.remove('open');
-    gEl.innerHTML = `<strong>Key Exam Notes — ${chap.name}:</strong><ul>${chap.guide.map(g => `<li>${g}</li>`).join('')}</ul>`;
-    sEl.textContent = `Step-by-Step Solution:\n${curQ.sol || ('Answer: ' + curQ.answer)}`;
-
-    document.getElementById('inputAreaKeypad').style.display = 'none';
-    document.getElementById('inputAreaMcq').style.display = 'none';
-    document.getElementById('inputAreaOrder').style.display = 'none';
-
-    if (curQ.type === 'mcq') {
-      document.getElementById('inputAreaMcq').style.display = 'block';
-      document.getElementById('mcqGrid').innerHTML = curQ.options.map(opt => `<button class="mcq-btn" data-opt="${opt.replace(/"/g, '&quot;')}">${opt}</button>`).join('');
-    } else if (curQ.type === 'order') {
-      document.getElementById('inputAreaOrder').style.display = 'block';
-      renderOrderUI();
-    } else {
-      document.getElementById('inputAreaKeypad').style.display = 'block';
-      const box = document.getElementById('ansDisplay');
-      box.className = 'ans-box';
-      document.getElementById('ansText').textContent = '';
-      document.getElementById('ansHint').textContent = curQ.base ? `Base ${curQ.base}` : (curQ.type === 'ratio' ? 'Format a:b' : '');
-      renderKeypad(curQ.type, curQ.base);
+      pill.textContent = 'No API Key';
+      pill.className = 'pill';
     }
   }
 
-  function renderOrderUI() {
-    const avail = curQ.items.filter(x => !orderChosen.includes(x));
-    document.getElementById('orderSlots').innerHTML = orderChosen.map((x, i) => `<span class="chip" data-remove="${i}">${i + 1}. ${x} ×</span>`).join('');
-    document.getElementById('orderPool').innerHTML = avail.map(x => `<span class="chip" data-add="${x}">${x}</span>`).join('');
-  }
-
-  function recordResult(isCorrect) {
-    const cid = curQ.chap.id;
-    if (!store.chapStats[cid]) store.chapStats[cid] = { solved: 0, correct: 0, sec: 0 };
-    if (isCorrect) {
-      const timeTaken = Math.max(1, qSec);
-      session.solved++;
-      session.totalSec += timeTaken;
-      store.chapStats[cid].solved++;
-      store.chapStats[cid].sec += timeTaken;
-      if (firstTry) {
-        session.correct++;
-        session.streak++;
-        store.chapStats[cid].correct++;
-      } else {
-        session.streak = 0;
-      }
-      session.log.push({ name: curQ.chap.name, ok: firstTry, sec: timeTaken });
-      saveStore();
-      updateTopStats();
-      setTimeout(loadNextQuestion, 450);
-    } else {
-      firstTry = false;
-      session.streak = 0;
-      updateTopStats();
+  // RENDER QUIZ (Exact Interactive Quiz UI Architecture)
+  function renderQuestion() {
+    if (!quizData || !quizData.length) {
+      app.innerHTML = `<div class="summary"><p>No questions loaded yet. Tap <strong>✨ Generate Fresh AI Quiz</strong> or <strong>⚡ Starter Demo</strong>.</p></div>`;
+      return;
     }
-  }
+    answered = false;
+    qSec = 0;
+    const q = quizData[current];
+    const pct = (current / quizData.length) * 100;
 
-  function checkAnswer(val) {
-    const clean = String(val).trim().toUpperCase();
-    if (!clean) return;
-    const target = String(curQ.answer).trim().toUpperCase();
-    const fb = document.getElementById('qFeedback');
-    const box = document.getElementById('ansDisplay');
-
-    if (clean === target) {
-      fb.style.color = 'var(--ok)';
-      fb.textContent = `✓ Correct! (${fmtSec(Math.max(1, qSec))})`;
-      if (box) box.className = 'ans-box ok';
-      recordResult(true);
-    } else {
-      fb.style.color = 'var(--err)';
-      fb.textContent = '✗ Not quite — try again or tap 💡 Solution';
-      if (box) box.className = 'ans-box err';
-      recordResult(false);
-    }
-  }
-
-  function updateTopStats() {
-    document.getElementById('stSolved').textContent = session.solved;
-    document.getElementById('stAcc').textContent = session.solved ? Math.round((session.correct / session.solved) * 100) + '%' : '0%';
-    document.getElementById('stAvg').textContent = session.solved ? fmtSec(session.totalSec / session.solved) : '0s';
-    document.getElementById('stStreak').textContent = session.streak;
-    document.getElementById('selCount').textContent = store.selected.length;
-  }
-
-  function renderChapters(filterText = '') {
-    const q = filterText.toLowerCase();
-    const list = CHAPTERS.filter(c => c.name.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q));
-    document.getElementById('chapGrid').innerHTML = list.map(c => {
-      const chk = store.selected.includes(c.id);
-      const st = store.chapStats[c.id];
-      const weak = st && st.solved >= 3 && (st.correct / st.solved < 0.75 || st.sec / st.solved > 25);
-      return `<label class="chap-item ${chk ? 'checked' : ''}">
-        <input type="checkbox" data-cid="${c.id}" ${chk ? 'checked' : ''}>
-        <div>
-          <span class="badge ${catBadgeClass(c.cat)}">${c.cat}</span>
-          ${weak ? '<span class="badge b-weak">Weak</span>' : ''}
-          <div style="font-weight:600;font-size:0.9rem;margin-top:4px;">${c.name}</div>
-        </div>
-      </label>`;
-    }).join('');
-  }
-
-  let guideCatFilter = 'ALL';
-  function renderGuides(filterText = '') {
-    const q = filterText.toLowerCase();
-    const list = CHAPTERS.filter(c => (guideCatFilter === 'ALL' || c.cat === guideCatFilter) &&
-      (c.name.toLowerCase().includes(q) || c.guide.some(g => g.toLowerCase().includes(q))));
-    document.getElementById('guidesList').innerHTML = list.map(c => `
-      <div class="guide-card">
-        <div class="row">
-          <span class="badge ${catBadgeClass(c.cat)}">${c.cat}</span>
-          <button class="btn btn-sm btn-primary" data-practice-chap="${c.id}">Practice Chapter ➔</button>
-        </div>
-        <h3>${c.name}</h3>
-        <ul>${c.guide.map(g => `<li>${g}</li>`).join('')}</ul>
+    app.innerHTML = `
+      <div class="header">
+        <span>Question ${current + 1} of ${quizData.length}</span>
+        <span>Score: ${score}</span>
       </div>
-    `).join('');
-  }
-
-  function renderHistory() {
-    let totS = 0, totC = 0, totT = 0;
-    Object.values(store.chapStats).forEach(s => { totS += s.solved; totC += s.correct; totT += s.sec; });
-    document.getElementById('lifeStatsBar').innerHTML = `
-      <div class="stat-pill"><div class="stat-val">${totS}</div><div class="stat-lbl">Total Solved</div></div>
-      <div class="stat-pill"><div class="stat-val">${totS ? Math.round((totC / totS) * 100) : 0}%</div><div class="stat-lbl">Lifetime Accuracy</div></div>
-      <div class="stat-pill"><div class="stat-val">${totS ? fmtSec(totT / totS) : '0s'}</div><div class="stat-lbl">Avg Speed</div></div>
-      <div class="stat-pill"><div class="stat-val">${store.sessions.length}</div><div class="stat-lbl">Sessions Saved</div></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      ${q.subtopic ? `<div class="subtopic-tag">${esc(q.subtopic)}</div>` : ''}
+      <div class="question-text">${esc(q.question)}</div>
+      ${q.hint ? `<button class="hint-toggle" id="hintBtn">Show Hint</button>
+      <div class="hint-box" id="hintBox">${esc(q.hint)}</div>` : ''}
+      <div class="options" id="optionsList">
+        ${q.options.map((opt, idx) => `
+          <button class="option-btn" data-idx="${idx}">
+            <div class="option-header">
+              <span class="badge">${letters[idx]}</span>
+              <span>${esc(opt.text)}</span>
+            </div>
+            <div class="rationale">${esc(opt.rationale)}</div>
+          </button>
+        `).join('')}
+      </div>
+      <div class="footer">
+        <button class="next-btn" id="nextBtn">${current === quizData.length - 1 ? 'See Results' : 'Next Question'}</button>
+      </div>
     `;
-    const rows = CHAPTERS.filter(c => store.chapStats[c.id] && store.chapStats[c.id].solved > 0).map(c => {
-      const s = store.chapStats[c.id];
-      const acc = Math.round((s.correct / s.solved) * 100);
-      const avg = Math.round(s.sec / s.solved);
-      const weak = acc < 75 || avg > 25;
-      return `<tr><td>${c.name}</td><td>${c.cat}</td><td>${s.solved}</td><td>${acc}%</td><td>${fmtSec(avg)}</td><td>${weak ? '<span class="badge b-weak">Needs Practice</span>' : '<span class="badge" style="background:var(--ok-bg);color:var(--ok);">Strong</span>'}</td></tr>`;
-    }).join('');
-    document.querySelector('#histChapTable tbody').innerHTML = rows || '<tr><td colspan="6" style="color:var(--muted);">No solved questions yet. Start practicing!</td></tr>';
-
-    document.querySelector('#histSessTable tbody').innerHTML = store.sessions.slice().reverse().map(s =>
-      `<tr><td>${s.date}</td><td>${s.solved}</td><td>${s.acc}%</td><td>${fmtSec(s.avg)}</td><td>${fmtSec(s.total)}</td></tr>`
-    ).join('') || '<tr><td colspan="5" style="color:var(--muted);">No finished sessions logged yet.</td></tr>';
   }
+
+  function renderSummary() {
+    const acc = Math.round((score / quizData.length) * 100);
+    app.innerHTML = `
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="summary">
+        <div>Quiz Complete</div>
+        <div class="score-big">${score} / ${quizData.length}</div>
+        <p style="color:var(--muted)">Accuracy: ${acc}%</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn btn-primary" id="btnGenNextFromSummary">✨ Generate Next Fresh Batch</button>
+          <button class="btn" id="btnRestartQuiz">Retry This Batch</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // BUILD EDUQUITY 2026 SYSTEM PROMPT
+  function buildPrompt(chap, mode, count) {
+    const [cid, cat, cname] = chap;
+    const seen = (store.seenSubtopics[cid] || []).slice(-35);
+    const isPunjabiLang = cid === 'pb_punjabi' || cid === 'pb_vocab';
+
+    return `You are an expert Indian competitive-exam question setter creating questions strictly for the NEW Eduquity Career Technologies pattern (SSC CGL/CHSL/MTS 2025-2026), Banking (IBPS/SBI), Railway (RRB), and Punjab Govt Exams (PSSSB/PPSC).
+
+Generate a JSON object with a "questions" array of exactly ${count} fresh, non-repetitive multiple-choice questions for:
+- Category: ${cat}
+- Chapter: "${cname}"
+- Difficulty / Pattern: ${mode}
+
+CRITICAL QUALITY & EDUQUITY PATTERN RULES:
+1. NO BRACKET HINTS: Never put hints, clues, or formulas inside parentheses inside the question text (only specify "Take π = 22/7" if needed for circles/cylinders).
+2. SUB-TOPIC VARIETY: Internally choose ${count} completely distinct sub-topics/archetypes within "${cname}". Do NOT repeat the same formula, scenario, or question structure twice.
+${seen.length ? `3. AVOID THESE ALREADY-SEEN SUBTOPICS (pick different angles/subtopics): ${JSON.stringify(seen)}` : '3. Cover diverse subtopics across the chapter.'}
+4. EDUQUITY EXAM STYLE:
+   - If Category is GK/Polity/History/Geography/Science/Punjab GK: Prioritize conceptual depth, Statement I & Statement II, "Which of the following pairs is/are correctly matched?", or chronological/cause-effect questions instead of shallow 1-line rote trivia.
+   - If Category is Quant or Reasoning: Mix forward solving, reverse solving (finding a dimension from area/total), and multi-step word problems with clean exam-friendly numbers that cancel neatly without a calculator.
+   ${isPunjabiLang ? '- MANDATORY LANGUAGE: Write the entire question, hint, all 4 option texts, and all 4 rationales in pure, accurate Punjabi (Gurmukhi script — ਪੰਜਾਬੀ) suitable for PSSSB Paper-A.' : ''}
+5. HINTS & MISCONCEPTION RATIONALES:
+   - "hint": 1 short sentence (max 15 words) giving a strategic nudge WITHOUT revealing numbers or the answer.
+   - "options": Exactly 4 options (bare value/phrase in "text", exactly 1 with "isCorrect": true).
+   - "rationale" (required on ALL 4 options):
+     * For the correct option: Crisp 1-2 sentence proof/shortcut.
+     * For EACH wrong option: Name the exact student mistake or trap that leads to that distractor.
+
+Return ONLY valid JSON matching:
+{
+  "questions": [
+    {
+      "subtopic": "Distinct subtopic name",
+      "question": "Question text",
+      "hint": "One-sentence hint",
+      "options": [
+        { "text": "Option 1", "isCorrect": false, "rationale": "Exact trap..." },
+        { "text": "Option 2", "isCorrect": true, "rationale": "Exact proof..." },
+        { "text": "Option 3", "isCorrect": false, "rationale": "Exact trap..." },
+        { "text": "Option 4", "isCorrect": false, "rationale": "Exact trap..." }
+      ]
+    }
+  ]
+}`;
+  }
+
+  function sanitizeBatch(raw) {
+    let txt = String(raw || '').trim();
+    txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+    const parsed = JSON.parse(txt);
+    const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+    return arr.filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4 && q.options.some(o => o.isCorrect))
+      .map(q => ({
+        subtopic: String(q.subtopic || 'Concept Drill'),
+        question: String(q.question),
+        hint: String(q.hint || ''),
+        options: shuffle(q.options.map(o => ({
+          text: String(o.text ?? ''),
+          isCorrect: !!o.isCorrect,
+          rationale: String(o.rationale || (o.isCorrect ? 'Correct answer.' : 'Incorrect choice.'))
+        })))
+      }));
+  }
+
+  async function callAI(prompt) {
+    const key = (cfg.apiKey || '').trim();
+    if (!key) throw new Error('No API key set. Tap ⚙️ AI Key to add a free Gemini or Groq key.');
+
+    if (cfg.provider === 'gemini') {
+      const model = (cfg.model || 'gemini-3.8-flash').trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.8,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                questions: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      subtopic: { type: 'STRING' },
+                      question: { type: 'STRING' },
+                      hint: { type: 'STRING' },
+                      options: {
+                        type: 'ARRAY',
+                        items: {
+                          type: 'OBJECT',
+                          properties: {
+                            text: { type: 'STRING' },
+                            isCorrect: { type: 'BOOLEAN' },
+                            rationale: { type: 'STRING' }
+                          },
+                          required: ['text', 'isCorrect', 'rationale']
+                        }
+                      }
+                    },
+                    required: ['subtopic', 'question', 'hint', 'options']
+                  }
+                }
+              },
+              required: ['questions']
+            }
+          }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Empty response from Gemini.');
+      return sanitizeBatch(text);
+    }
+
+    // Groq / OpenAI / Custom OpenAI-compatible
+    let endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+    if (cfg.provider === 'openai') endpoint = 'https://api.openai.com/v1/chat/completions';
+    if (cfg.provider === 'custom' && cfg.endpoint) endpoint = cfg.endpoint.trim();
+
+    const model = (cfg.model || (cfg.provider === 'groq' ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini')).trim();
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${key}`
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.8,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: 'Return ONLY valid raw JSON matching the schema.' },
+          { role: 'user', content: prompt }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || `API HTTP ${res.status}`);
+    const text = data.choices?.[0]?.message?.content;
+    if (!text) throw new Error('Empty response from AI provider.');
+    return sanitizeBatch(text);
+  }
+
+  async function generateQuiz() {
+    const cid = document.getElementById('chapSelect').value;
+    const chap = CHAPTERS.find(c => c[0] === cid) || CHAPTERS[0];
+    const mode = document.getElementById('modeSelect').value;
+    const count = Number(document.getElementById('countSelect').value);
+    const btn = document.getElementById('btnGenAI');
+    const st = document.getElementById('genStatus');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating...';
+    st.className = 'status-msg';
+    st.textContent = `Generating ${count} Eduquity-pattern questions for ${chap[2]}...`;
+
+    try {
+      const qs = await callAI(buildPrompt(chap, mode, count));
+      if (!qs.length) throw new Error('AI returned 0 valid questions. Try again.');
+
+      // Save to offline vault & seenSubtopics
+      if (!store.vault[cid]) store.vault[cid] = [];
+      store.vault[cid] = [...qs, ...store.vault[cid]].slice(0, 80);
+      if (!store.seenSubtopics[cid]) store.seenSubtopics[cid] = [];
+      qs.forEach(q => {
+        if (q.subtopic && !store.seenSubtopics[cid].includes(q.subtopic)) {
+          store.seenSubtopics[cid].push(q.subtopic);
+        }
+      });
+      if (store.seenSubtopics[cid].length > 50) store.seenSubtopics[cid] = store.seenSubtopics[cid].slice(-50);
+      saveStore();
+      populateChapters();
+
+      quizData = qs;
+      current = 0; score = 0;
+      renderQuestion();
+      st.textContent = `✓ Loaded ${qs.length} fresh AI questions & cached them for offline practice.`;
+    } catch (err) {
+      st.className = 'status-msg err';
+      st.textContent = `Error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Generate Fresh AI Quiz';
+    }
+  }
+
+  // EVENT HANDLERS
+  document.getElementById('catSelect').addEventListener('change', populateChapters);
+  document.getElementById('chapSelect').addEventListener('change', updateVaultBadge);
+  document.getElementById('btnGenAI').addEventListener('click', generateQuiz);
+
+  document.getElementById('btnPlaySaved').addEventListener('click', () => {
+    const cid = document.getElementById('chapSelect').value;
+    const saved = store.vault[cid] || [];
+    const st = document.getElementById('genStatus');
+    if (!saved.length) {
+      st.className = 'status-msg err';
+      st.textContent = 'No saved questions in this chapter yet. Generate an AI batch or import JSON first.';
+      return;
+    }
+    const count = Number(document.getElementById('countSelect').value);
+    quizData = shuffle(saved).slice(0, count);
+    current = 0; score = 0;
+    renderQuestion();
+    st.className = 'status-msg';
+    st.textContent = `Playing ${quizData.length} questions from offline vault.`;
+  });
+
+  document.getElementById('btnPlayStarter').addEventListener('click', () => {
+    quizData = [...STARTER_QUIZ];
+    current = 0; score = 0;
+    renderQuestion();
+    document.getElementById('genStatus').textContent = 'Loaded built-in Eduquity + Punjabi starter questions.';
+  });
+
+  // Quiz clicks (delegated on #app)
+  app.addEventListener('click', e => {
+    const t = e.target;
+    if (t.id === 'hintBtn') {
+      const box = document.getElementById('hintBox');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+    const optBtn = t.closest('.option-btn');
+    if (optBtn && !answered) {
+      answered = true;
+      const chosenIdx = Number(optBtn.dataset.idx);
+      const q = quizData[current];
+      const buttons = app.querySelectorAll('.option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.options[idx].isCorrect) btn.classList.add('correct');
+        else if (idx === chosenIdx) btn.classList.add('wrong');
+      });
+      const ok = q.options[chosenIdx].isCorrect;
+      if (ok) score++;
+      store.stats.solved++;
+      if (ok) store.stats.correct++;
+      store.stats.totalSec += Math.max(1, qSec);
+      saveStore();
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+    if (t.id === 'nextBtn') {
+      current++;
+      if (current < quizData.length) renderQuestion();
+      else renderSummary();
+    }
+    if (t.id === 'btnRestartQuiz') { current = 0; score = 0; renderQuestion(); }
+    if (t.id === 'btnGenNextFromSummary') generateQuiz();
+  });
+
+  // Settings Modal
+  document.getElementById('btnOpenSettings').addEventListener('click', () => {
+    document.getElementById('cfgProvider').value = cfg.provider;
+    document.getElementById('cfgModel').value = cfg.model;
+    document.getElementById('cfgEndpoint').value = cfg.endpoint || '';
+    document.getElementById('cfgKey').value = cfg.apiKey || '';
+    document.getElementById('customUrlWrap').style.display = cfg.provider === 'custom' ? 'block' : 'none';
+    document.getElementById('settingsModal').classList.add('open');
+  });
+  document.getElementById('cfgProvider').addEventListener('change', e => {
+    const p = e.target.value;
+    document.getElementById('customUrlWrap').style.display = p === 'custom' ? 'block' : 'none';
+    if (p === 'gemini') document.getElementById('cfgModel').value = 'gemini-3.8-flash';
+    if (p === 'groq') document.getElementById('cfgModel').value = 'llama-3.3-70b-versatile';
+    if (p === 'openai') document.getElementById('cfgModel').value = 'gpt-4o-mini';
+  });
+  document.getElementById('btnSaveKey').addEventListener('click', () => {
+    cfg.provider = document.getElementById('cfgProvider').value;
+    cfg.model = document.getElementById('cfgModel').value.trim();
+    cfg.endpoint = document.getElementById('cfgEndpoint').value.trim();
+    cfg.apiKey = document.getElementById('cfgKey').value.trim();
+    saveCfg();
+    updateVaultBadge();
+    document.getElementById('settingsModal').classList.remove('open');
+  });
+  document.getElementById('btnClearKey').addEventListener('click', () => {
+    cfg.apiKey = ''; saveCfg(); updateVaultBadge();
+    document.getElementById('cfgKey').value = '';
+    document.getElementById('settingsModal').classList.remove('open');
+  });
+
+  // Vault / Import Modal
+  document.getElementById('btnOpenVault').addEventListener('click', () => {
+    document.getElementById('importStatus').textContent = '';
+    document.getElementById('vaultModal').classList.add('open');
+  });
+  document.getElementById('btnImportJson').addEventListener('click', () => {
+    const cid = document.getElementById('chapSelect').value;
+    const st = document.getElementById('importStatus');
+    try {
+      const qs = sanitizeBatch(document.getElementById('importJsonBox').value);
+      if (!qs.length) throw new Error('No valid 4-option questions found.');
+      if (!store.vault[cid]) store.vault[cid] = [];
+      store.vault[cid] = [...qs, ...store.vault[cid]].slice(0, 100);
+      saveStore(); populateChapters();
+      quizData = qs; current = 0; score = 0; renderQuestion();
+      st.className = 'status-msg';
+      st.textContent = `✓ Imported ${qs.length} questions and loaded them into quiz!`;
+      document.getElementById('importJsonBox').value = '';
+    } catch (e) {
+      st.className = 'status-msg err';
+      st.textContent = `Import error: ${e.message}`;
+    }
+  });
+  document.getElementById('btnExportVault').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(store.vault, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'quant-studio-vault.json';
+    a.click();
+  });
+  document.getElementById('btnClearChapVault').addEventListener('click', () => {
+    const cid = document.getElementById('chapSelect').value;
+    delete store.vault[cid]; saveStore(); populateChapters();
+    document.getElementById('importStatus').textContent = 'Cleared saved questions for this chapter.';
+  });
+
+  // Stats Modal
+  document.getElementById('btnOpenStats').addEventListener('click', () => {
+    const s = store.stats;
+    const acc = s.solved ? Math.round((s.correct / s.solved) * 100) + '%' : '0%';
+    const avg = s.solved ? Math.round(s.totalSec / s.solved) + 's' : '0s';
+    document.getElementById('lifeStatsRow').innerHTML = `
+      <div class="stat-box"><strong>${s.solved}</strong><span>Solved</span></div>
+      <div class="stat-box"><strong>${acc}</strong><span>Accuracy</span></div>
+      <div class="stat-box"><strong>${avg}</strong><span>Avg Speed</span></div>
+    `;
+    const cid = document.getElementById('chapSelect').value;
+    document.getElementById('seenCountTxt').textContent = (store.seenSubtopics[cid] || []).length;
+    document.getElementById('statsModal').classList.add('open');
+  });
+  document.getElementById('btnResetSubtopics').addEventListener('click', () => {
+    const cid = document.getElementById('chapSelect').value;
+    delete store.seenSubtopics[cid]; saveStore();
+    document.getElementById('seenCountTxt').textContent = '0';
+  });
+  document.getElementById('btnResetAllStats').addEventListener('click', () => {
+    store.stats = { solved: 0, correct: 0, totalSec: 0 }; saveStore();
+    document.getElementById('btnOpenStats').click();
+  });
 
   document.addEventListener('click', e => {
-    const t = e.target;
-    if (t.matches('.tab-btn')) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      t.classList.add('active');
-      activeView = t.dataset.view;
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + activeView).classList.add('active');
-      if (activeView === 'chapters') renderChapters(document.getElementById('chapSearch').value);
-      if (activeView === 'guides') renderGuides(document.getElementById('guideSearch').value);
-      if (activeView === 'history') renderHistory();
-    }
-    if (t.matches('.diff-btn')) {
-      store.diff = t.dataset.diff;
-      saveStore();
-      syncDiffUI();
-      loadNextQuestion();
-    }
-    if (t.matches('.key') && !t.classList.contains('disabled')) {
-      const k = t.dataset.key;
-      if (k === 'Clear') userAns = '';
-      else if (k === '⌫') userAns = userAns.slice(0, -1);
-      else if (k === 'Check') { checkAnswer(userAns); return; }
-      else if (userAns.length < 14) userAns += k;
-      document.getElementById('ansDisplay').className = 'ans-box';
-      document.getElementById('ansText').textContent = userAns;
-    }
-    if (t.matches('.mcq-btn')) {
-      document.querySelectorAll('.mcq-btn').forEach(b => b.classList.remove('ok', 'err'));
-      const val = t.dataset.opt;
-      if (val.toUpperCase() === curQ.answer.toUpperCase()) { t.classList.add('ok'); checkAnswer(val); }
-      else { t.classList.add('err'); checkAnswer(val); }
-    }
-    if (t.dataset.add) { orderChosen.push(t.dataset.add); renderOrderUI(); }
-    if (t.dataset.remove !== undefined) { orderChosen.splice(Number(t.dataset.remove), 1); renderOrderUI(); }
-    if (t.id === 'btnCheckOrder') checkAnswer(orderChosen.join(','));
-    if (t.id === 'btnToggleGuide') document.getElementById('inAppGuide').classList.toggle('open');
-    if (t.id === 'btnToggleSol') document.getElementById('inAppSolution').classList.toggle('open');
-    if (t.id === 'btnSkip') loadNextQuestion();
-    if (t.id === 'btnFinish') {
-      if (session.solved > 0) {
-        const acc = Math.round((session.correct / session.solved) * 100);
-        const avg = Math.round(session.totalSec / session.solved);
-        store.sessions.push({ date: new Date().toLocaleDateString(), solved: session.solved, acc, avg, total: session.elapsedSec });
-        saveStore();
-        document.getElementById('summaryBody').innerHTML = `
-          <p><strong>Questions Solved:</strong> ${session.solved} | <strong>First-Try Accuracy:</strong> ${acc}%</p>
-          <p><strong>Average Speed:</strong> ${fmtSec(avg)} per question | <strong>Active Session Time:</strong> ${fmtSec(session.elapsedSec)}</p>
-          <table class="hist-tbl"><thead><tr><th>Chapter</th><th>Result</th><th>Time</th></tr></thead><tbody>
-          ${session.log.map(l => `<tr><td>${l.name}</td><td>${l.ok ? '✓ First Try' : 'Retry'}</td><td>${fmtSec(l.sec)}</td></tr>`).join('')}
-          </tbody></table>`;
-        session = { solved: 0, correct: 0, totalSec: 0, streak: 0, elapsedSec: 0, log: [] };
-        updateTopStats();
-      } else {
-        document.getElementById('summaryBody').innerHTML = '<p>Solve at least one question to generate a session summary.</p>';
-      }
-      document.getElementById('summaryModal').classList.add('open');
-    }
-    if (t.id === 'btnCloseSummary') document.getElementById('summaryModal').classList.remove('open');
-    if (t.dataset.filter) {
-      const f = t.dataset.filter;
-      if (f === 'all') store.selected = CHAPTERS.map(c => c.id);
-      if (f === 'quant') store.selected = CHAPTERS.filter(c => c.cat === 'Quant').map(c => c.id);
-      if (f === 'reas') store.selected = CHAPTERS.filter(c => c.cat === 'Reasoning').map(c => c.id);
-      if (f === 'gk') store.selected = CHAPTERS.filter(c => c.cat === 'GK').map(c => c.id);
-      if (f === 'pb') store.selected = CHAPTERS.filter(c => c.cat === 'Punjab').map(c => c.id);
-      if (f === 'none') store.selected = [];
-      if (f === 'weak') {
-        const weakIds = CHAPTERS.filter(c => {
-          const s = store.chapStats[c.id];
-          return s && s.solved >= 2 && (s.correct / s.solved < 0.75 || s.sec / s.solved > 25);
-        }).map(c => c.id);
-        store.selected = weakIds.length ? weakIds : CHAPTERS.map(c => c.id);
-      }
-      saveStore(); updateTopStats(); renderChapters(document.getElementById('chapSearch').value);
-    }
-    if (t.id === 'btnStartSelected') {
-      document.querySelector('[data-view="practice"]').click();
-      loadNextQuestion();
-    }
-    if (t.dataset.gcat) {
-      guideCatFilter = t.dataset.gcat;
-      document.querySelectorAll('[data-gcat]').forEach(b => b.classList.remove('active'));
-      t.classList.add('active');
-      renderGuides(document.getElementById('guideSearch').value);
-    }
-    if (t.dataset.practiceChap) {
-      store.selected = [t.dataset.practiceChap];
-      saveStore(); updateTopStats();
-      document.querySelector('[data-view="practice"]').click();
-      loadNextQuestion();
-    }
-    if (t.id === 'btnResetHist') {
-      store.chapStats = {}; store.sessions = []; saveStore(); renderHistory();
-    }
+    if (e.target.dataset.close) document.getElementById(e.target.dataset.close).classList.remove('open');
   });
 
-  document.addEventListener('change', e => {
-    if (e.target.dataset.cid) {
-      const id = e.target.dataset.cid;
-      if (e.target.checked && !store.selected.includes(id)) store.selected.push(id);
-      if (!e.target.checked) store.selected = store.selected.filter(x => x !== id);
-      saveStore(); updateTopStats();
-      e.target.closest('.chap-item').classList.toggle('checked', e.target.checked);
-    }
-  });
-
-  document.getElementById('chapSearch').addEventListener('input', e => renderChapters(e.target.value));
-  document.getElementById('guideSearch').addEventListener('input', e => renderGuides(e.target.value));
-
-  syncDiffUI();
-  updateTopStats();
-  loadNextQuestion();
+  populateChapters();
+  renderQuestion();
 })();
 </script>
 
@@ -1546,14 +834,9 @@
   if ('serviceWorker' in navigator) {
     let reloaded = false;
     const hadController = !!navigator.serviceWorker.controller;
-
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (hadController && !reloaded) {
-        reloaded = true;
-        window.location.reload();
-      }
+      if (hadController && !reloaded) { reloaded = true; window.location.reload(); }
     });
-
     function showSwVersion(worker) {
       if (!worker) return;
       const mc = new MessageChannel();
@@ -1563,20 +846,13 @@
       };
       worker.postMessage('GET_VERSION', [mc.port2]);
     }
-
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').then(reg => {
         reg.update();
-        if (navigator.serviceWorker.controller) {
-          showSwVersion(navigator.serviceWorker.controller);
-        } else if (reg.active) {
-          showSwVersion(reg.active);
-        }
+        if (navigator.serviceWorker.controller) showSwVersion(navigator.serviceWorker.controller);
+        else if (reg.active) showSwVersion(reg.active);
       }).catch(() => {});
-
-      navigator.serviceWorker.ready.then(reg => {
-        showSwVersion(navigator.serviceWorker.controller || reg.active);
-      });
+      navigator.serviceWorker.ready.then(reg => showSwVersion(navigator.serviceWorker.controller || reg.active));
     });
   }
 </script>
