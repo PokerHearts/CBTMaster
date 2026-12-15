@@ -84,11 +84,13 @@
     .pill.err { border-color: var(--error); background: var(--error-light); color: var(--error); }
 
     .err-banner { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--error-light); border: 1px solid var(--error); color: var(--error); font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; }
+    .rules-slab { margin: 14px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); }
 
     .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
     .form-control { width: 100%; padding: 9px 12px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: inherit; font-size: 0.92rem; outline: none; }
     .form-control:focus { border-color: var(--accent); }
+    .form-control:disabled { opacity: 0.45; }
     textarea.form-control { resize: vertical; min-height: 90px; }
 
     .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -173,7 +175,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v11</span> <span class="pill" id="hdr-calls" title="API calls made this session">Calls: 0</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v15</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -226,25 +228,24 @@
             </div>
           </div>
           <div class="form-group" id="count-wrap">
-            <label for="ai-count">Questions (5–100): <strong id="ai-count-val">10</strong></label>
+            <label for="ai-count">Questions (5–100, loads 10 per batch): <strong id="ai-count-val">10</strong></label>
             <input type="range" id="ai-count" class="form-control" min="5" max="100" value="10">
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;font-size:0.86rem;">
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
               <input type="checkbox" id="ai-tricks-cb" checked> Include shortcut / trick in explanations
             </label>
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-              <input type="checkbox" id="ai-unlimited-cb"> Unlimited Continuous Mode (loads 15 at a time)
+              <input type="checkbox" id="ai-unlimited-cb"> Unlimited Continuous Mode (10 per batch)
             </label>
           </div>
 
-          <details class="clean-det" style="margin-bottom:14px;">
-            <summary>⚙️ Exam Timer, Marking &amp; Rules</summary>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+          <div class="rules-slab">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div class="form-group" style="margin:0;">
-                <label for="exam-mins">Duration (min)</label>
+                <label for="exam-mins">Duration (minutes)</label>
                 <input type="number" id="exam-mins" class="form-control" value="30" min="1" max="180">
-                <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;"><input type="checkbox" id="exam-untimed"> Untimed</label>
+                <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;cursor:pointer;"><input type="checkbox" id="exam-untimed"> Untimed Mode</label>
               </div>
               <div class="form-group" style="margin:0;">
                 <label for="exam-scheme">Marking Scheme</label>
@@ -259,17 +260,17 @@
               </div>
             </div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;margin-top:10px;color:var(--text-secondary);">
-              <label style="cursor:pointer;"><input type="checkbox" id="rule-revisit" checked> Revisit Qs</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="rule-change" checked> Change locked</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="rule-review" checked> Mark for Review</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-revisit" checked> Allow revisiting</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-change" checked> Allow changing after lock</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="rule-review" checked> Allow Mark for Review</label>
               <label style="cursor:pointer;"><input type="checkbox" id="rule-calc"> Allow Calculator</label>
             </div>
-          </details>
+          </div>
 
           <button type="submit" id="ai-gen-btn" class="btn btn-primary" style="width:100%;">🚀 Generate &amp; Start Test</button>
         </form>
         <div id="gen-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
-          <span class="spinner"></span><span id="gen-progress">Generating...</span>
+          <span class="spinner"></span><span id="gen-progress">Generating first 10 questions...</span>
         </div>
         <div id="gen-err-box" class="err-banner hidden"></div>
       </div>
@@ -308,7 +309,7 @@
     <!-- TAB 2: FULL MOCK EXAM -->
     <div id="tab-mock" class="glass-panel hidden">
       <h2 style="font-size:1.15rem;margin-bottom:6px;">📝 Full Syllabus Mock Exam Generator</h2>
-      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Generates section-by-section with official marking schemes and starts the mock immediately.</p>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Generates section-by-section with official marking schemes and starts immediately.</p>
       <div id="mock-presets-grid" class="grid-2col" style="grid-template-columns:1fr 1fr;gap:10px;"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
         <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
@@ -397,9 +398,9 @@
           <div class="progress-outer"><div class="progress-inner" id="exam-prog-bar"></div></div>
           <div id="exam-prog-txt" style="font-size:0.8rem;color:var(--text-secondary);text-align:center;">Answered 0 of 0</div>
           <div class="nav-grid" id="exam-nav"></div>
-          <div id="cont-panel" class="hidden" style="margin-bottom:10px;font-size:0.8rem;">
-            <span id="cont-status">Continuous mode active</span>
-            <button id="cont-stop-btn" class="btn btn-danger btn-sm" style="width:100%;margin-top:6px;">Stop Background Loading</button>
+          <div id="batch-panel" class="hidden" style="margin-bottom:10px;font-size:0.8rem;color:var(--text-secondary);">
+            <span id="batch-status"></span>
+            <button id="batch-stop-btn" class="btn btn-danger btn-sm" style="width:100%;margin-top:6px;">Stop Background Loading</button>
           </div>
 
           <details class="clean-det">
@@ -409,11 +410,6 @@
               <button id="life-expert" class="btn btn-secondary btn-sm">🧠 Expert</button>
               <button id="life-flip" class="btn btn-secondary btn-sm">🔄 Flip</button>
             </div>
-          </details>
-
-          <details class="clean-det">
-            <summary>📝 Rough Sheet</summary>
-            <textarea id="rough-sheet" class="form-control" rows="4" style="margin-top:8px;font-family:monospace;font-size:0.82rem;" placeholder="Rough calculations..."></textarea>
           </details>
 
           <button id="submit-trigger" class="btn btn-danger" style="width:100%;margin-top:14px;">Submit Exam</button>
@@ -468,6 +464,7 @@
         <div id="res-time" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;"></div>
         <div id="res-sections" style="text-align:left;font-size:0.82rem;margin-bottom:14px;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="retry-wrong-btn" class="btn btn-warn hidden">🔁 Retry Wrong Only</button>
           <button id="retake-btn" class="btn btn-secondary">Retake</button>
           <button id="res-save-set-btn" class="btn btn-secondary">💾 Save Question Set</button>
           <button id="new-exam-btn" class="btn btn-primary">New Exam</button>
@@ -480,7 +477,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <select id="res-filter" class="form-control" style="width:auto;padding:5px 10px;">
               <option value="all">All</option>
-              <option value="incorrect">Wrong Only</option>
+              <option value="wrong">Wrong Only</option>
               <option value="correct">Correct Only</option>
               <option value="skipped">Skipped Only</option>
             </select>
@@ -514,8 +511,11 @@
 </dialog>
 
 <dialog id="api-dialog">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-    <h3>🔐 AI Key &amp; Settings</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <h3>🔐 AI Key &amp; Settings</h3>
+      <span class="pill" id="hdr-calls" title="API calls made this session">Calls: 0</span>
+    </div>
     <button class="btn btn-secondary btn-sm" data-close="api-dialog">✕</button>
   </div>
   <div class="form-group">
@@ -555,13 +555,6 @@
     <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" id="cfg-session-only" checked> Clear key on tab close</label>
     <label style="display:flex;align-items:center;gap:6px;margin:0;">Pass %: <input type="number" id="cfg-pass" class="form-control" value="50" style="width:70px;padding:4px 8px;"></label>
   </div>
-  <details style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">
-    <summary style="cursor:pointer;color:var(--accent);font-weight:600;">🔑 Free Key Tips (Gemini vs Groq)</summary>
-    <p style="margin-top:6px;">
-      <strong>Groq (Most reliable free tier):</strong> <em>console.groq.com/keys</em> → Create Key (<code>gsk_...</code>) → use <code>llama-3.3-70b-versatile</code>.<br>
-      <strong>Gemini:</strong> <em>aistudio.google.com/apikey</em> → use <code>gemini-3.5-flash-lite</code> or <code>gemini-3.8-flash</code> (Pro &amp; some 2.x models have <code>limit: 0</code> on free tier!).
-    </p>
-  </details>
   <div style="display:flex;justify-content:space-between;">
     <button id="cfg-clear-btn" class="btn btn-danger btn-sm">Clear Key</button>
     <button id="cfg-save-btn" class="btn btn-success">Save</button>
@@ -596,6 +589,7 @@
 </dialog>
 
 <script>
+const BATCH_SIZE = 10;
 const PRESETS = {
   gemini: { name:'Google Gemini', ep:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', mep:'https://generativelanguage.googleapis.com/v1beta/models', models:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen','gemini-2.5-flash-lite'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
   groq: { name:'Groq', ep:'https://api.groq.com/openai/v1/chat/completions', mep:'https://api.groq.com/openai/v1/models', models:['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
@@ -630,6 +624,7 @@ const SCHEMES = {
 
 let prefs = Object.assign({ theme:'dark', preset:'gemini', model:'gemini-3.5-flash-lite', customModel:'', ep:PRESETS.gemini.ep, sessionOnly:true, pass:50 }, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
 let tracker = JSON.parse(localStorage.getItem('pm_tracker_v1')||'{}');
+let seenBank = JSON.parse(localStorage.getItem('pm_seen_v1')||'{}');
 let descHistory = JSON.parse(localStorage.getItem('pm_desc_hist_v1')||'[]');
 let liveModels = {};
 let apiCallsCount = 0;
@@ -637,7 +632,7 @@ let apiCallsCount = 0;
 let questions = [], userSel = {}, flagged = new Set(), locked = new Set(), qTime = {};
 let activeTopic = '', curIdx = 0, secsLeft = 1800, totalSecs = 1800, timerId = null, paused = false, startTime = 0, endTime = 0;
 let rules = { revisit:true, change:true, review:true, calc:false }, hiddenOpts = {}, lifelines = { f50:false, exp:false, flip:false };
-let contMode = false, contCfg = null, contBatch = 0, contBusy = false, contStop = false, contAbort = null;
+let batchCfg = null, batchNum = 0, batchPromise = null, batchStop = false, batchAbort = null;
 let selectedMockId = 'ssc_cgl', trackerCat = 'ALL', descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, exitIntent = false;
 let calcExpr = '0';
 
@@ -654,6 +649,28 @@ const setKey = (k, p=prefs.preset) => {
 const savePrefs = () => localStorage.setItem('pm_prefs_v2', JSON.stringify(prefs));
 const saveTracker = () => localStorage.setItem('pm_tracker_v1', JSON.stringify(tracker));
 
+const normKey = s => String(s||'').toLowerCase().replace(/[^a-z0-9\u0A00-\u0A7F]+/g, ' ').trim();
+const getSeenStems = topic => seenBank[normKey(topic)] || [];
+function rememberStems(topic, qs) {
+  const k = normKey(topic);
+  if (!seenBank[k]) seenBank[k] = [];
+  qs.forEach(q => {
+    const stem = String(q.questionText || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    if (stem && !seenBank[k].includes(stem)) seenBank[k].push(stem);
+  });
+  if (seenBank[k].length > 40) seenBank[k] = seenBank[k].slice(-40);
+  localStorage.setItem('pm_seen_v1', JSON.stringify(seenBank));
+}
+function dedupQs(incoming, existing, startNum) {
+  const seen = new Set(existing.map(q => normKey(q.questionText)));
+  return incoming.filter(q => {
+    const k = normKey(q.questionText);
+    if (!k || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).map((q, i) => ({ ...q, questionNumber: startNum + i }));
+}
+const getWrongQs = (qs, selMap) => qs.filter(q => selMap[q.questionNumber] && selMap[q.questionNumber] !== q.correctAnswer);
+
 // shortcut: Function eval on strict numeric/operator regex; swap for Shunting-Yard if scientific funcs grow
 function calcEval(raw) {
   const expr = String(raw || '').trim();
@@ -663,7 +680,9 @@ function calcEval(raw) {
     return typeof val === 'number' && Number.isFinite(val) ? Number(val.toFixed(8)) : null;
   } catch { return null; }
 }
-console.assert(calcEval('12+8*2') === 28 && calcEval('alert(1)') === null, 'calcEval self-check');
+const nextBatchSize = (loaded, target) => target === Infinity ? BATCH_SIZE : Math.min(BATCH_SIZE, Math.max(0, target - loaded));
+console.assert(calcEval('12+8*2') === 28 && calcEval('alert(1)') === null, 'calcEval check');
+console.assert(getWrongQs([{questionNumber:1,correctAnswer:'A'},{questionNumber:2,correctAnswer:'B'}], {1:'A',2:'C'}).length === 1, 'getWrongQs check');
 
 function toast(msg, type='info') {
   if ($('exam-view').classList.contains('active') && (type==='info'||type==='success')) return;
@@ -732,7 +751,7 @@ async function callAI(prompt, sys, signal=null, fallbackUsed=false, overrideMode
   const noTemp = /^(o1|o3|o4|gpt-5|gpt-6)|deepseek-reasoner|claude-.*-5/i.test(model);
   const body = isAnthropic
     ? { model, system:sys, messages:[{role:'user',content:prompt}], max_tokens:8192 }
-    : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.55}) };
+    : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.65}) };
 
   apiCallsCount++;
   $('hdr-calls').textContent = `Calls: ${apiCallsCount}`;
@@ -742,12 +761,12 @@ async function callAI(prompt, sys, signal=null, fallbackUsed=false, overrideMode
     const raw = await res.text().catch(()=>'');
     const { clean, limitZero } = parseApiError(raw, res.status);
     if (res.status === 429 && prefs.preset === 'gemini' && limitZero && !fallbackUsed && model !== 'gemini-3.5-flash-lite') {
-      toast(`Model "${model}" has limit:0 on free tier. Switching once to gemini-3.5-flash-lite...`, 'warning');
+      toast(`Model "${model}" has limit:0. Switching once to gemini-3.5-flash-lite...`, 'warning');
       prefs.model = 'gemini-3.5-flash-lite'; prefs.customModel = ''; savePrefs(); updateHeaderKeyPill();
       return callAI(prompt, sys, signal, true, 'gemini-3.5-flash-lite');
     }
     if (res.status === 429) {
-      const tip = prefs.preset === 'gemini' ? `\n\n💡 Fix: Open 🔐 Setup AI Key → pick "gemini-3.5-flash-lite" or "gemini-3.8-flash", OR switch to a free Groq key (console.groq.com).` : '';
+      const tip = prefs.preset === 'gemini' ? `\n\n💡 Fix: Open 🔐 Setup AI Key → pick "gemini-3.5-flash-lite", OR switch to a free Groq key (console.groq.com).` : '';
       throw new Error(`HTTP 429 (Model: ${model}): ${clean}${tip}`);
     }
     throw new Error(`HTTP ${res.status} (${model}): ${clean.slice(0, 260)}`);
@@ -790,8 +809,9 @@ function normalizeQs(arr, startNum=1, section='') {
 function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true) {
   const punjabi = /ਪੰਜਾਬੀ|punjabi/i.test(topic + ' ' + constraints);
   const di = style==='case-study' || /\b(di|data interpretation|table)\b/i.test(topic);
-  return `Generate ${count} unique ${diff} MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}. Style:${style}.
-${avoid.length ? `Avoid:${avoid.slice(-8).join(' | ')}\n` : ''}Rules: No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks?' Explanation: shortcut trick + 1-line proof.':''}
+  const avoidList = [...new Set(avoid)].slice(-35);
+  return `Generate ${count} completely NEW ${diff} MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}. Style:${style}.
+${avoidList.length ? `STRICTLY DO NOT repeat, paraphrase, or reuse the same core item/idiom/concept as ANY of these already-asked questions:\n- ${avoidList.join('\n- ')}\n` : ''}Rules: Cover ${count} different sub-concepts. No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks?' Explanation: shortcut trick + 1-line proof.':''}
 Return ONLY JSON array:[{"questionNumber":${startNum},"questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
 }
 
@@ -829,13 +849,10 @@ function recordTopicStat(qObj, isCorrect, sec) {
   const match = BASE_TOPICS.find(t => t[1] === name);
   const cat = match ? match[0] : (qObj.section || 'Custom');
   const key = `${cat}::${name}`;
-  if (!tracker[key]) tracker[key] = { name, cat, solved:0, correct:0, totalSec:0, seenStems:[] };
+  if (!tracker[key]) tracker[key] = { name, cat, solved:0, correct:0, totalSec:0 };
   tracker[key].solved++;
   if (isCorrect) tracker[key].correct++;
   tracker[key].totalSec += Math.max(1, sec);
-  const stem = qObj.questionText.slice(0, 75);
-  if (!tracker[key].seenStems.includes(stem)) tracker[key].seenStems.push(stem);
-  if (tracker[key].seenStems.length > 25) tracker[key].seenStems.shift();
   saveTracker();
 }
 
@@ -848,30 +865,25 @@ async function generateTopicQuiz(e) {
   const constraints = $('ai-constraints').value.trim();
   const unlim = $('ai-unlimited-cb').checked;
   const tricks = $('ai-tricks-cb').checked;
-  const total = unlim ? 15 : (parseInt($('ai-count').value,10)||10);
+  const targetTotal = unlim ? Infinity : (parseInt($('ai-count').value, 10) || 10);
+  const firstSz = nextBatchSize(0, targetTotal);
   const diff = unlim ? 'easy' : $('ai-diff').value;
   const style = $('ai-style').value;
 
-  contMode = unlim; contBatch = unlim ? 1 : 0; contStop = false;
-  contCfg = unlim ? { topic, constraints, style, tricks } : null;
+  batchCfg = targetTotal > firstSz ? { topic, constraints, diff, style, tricks, targetTotal, unlim } : null;
+  batchNum = 1; batchStop = false; batchPromise = null;
 
   $('ai-gen-btn').disabled = true; $('gen-loader').classList.remove('hidden');
+  $('gen-progress').textContent = `Generating first ${firstSz} questions...`;
   try {
-    const out = [], batches = total > 25 ? Math.ceil(total/20) : 1;
-    const tMatch = Object.values(tracker).find(v => v.name === topic);
-    const avoid = [...(tMatch?.seenStems || [])];
-    for (let b=0; b<batches; b++) {
-      const sz = batches===1 ? total : Math.min(20, total-out.length);
-      const start = out.length + 1;
-      $('gen-progress').textContent = `Generating ${start}–${start+sz-1} of ${total}...`;
-      const raw = await callAI(buildMCQPrompt(topic, constraints, diff, sz, style, start, [...avoid, ...out.map(x=>x.questionText.slice(0,75))], tricks), 'Exam setter. Output strictly valid JSON.');
-      out.push(...normalizeQs(parseJSON(raw), start));
-    }
-    questions = out;
+    const avoid = getSeenStems(topic);
+    const raw = await callAI(buildMCQPrompt(topic, constraints, diff, firstSz, style, 1, avoid, tricks), 'Exam setter. Output strictly valid JSON.');
+    questions = dedupQs(normalizeQs(parseJSON(raw), 1), [], 1);
+    rememberStems(topic, questions);
     autoCacheLatestSet(topic, questions);
     startExam();
   } catch (err) {
-    contMode = false;
+    batchCfg = null;
     showBannerErr('gen-err-box', err.message);
   } finally {
     $('ai-gen-btn').disabled = false; $('gen-loader').classList.add('hidden');
@@ -891,17 +903,23 @@ async function generateFullMock() {
   const half = $('mock-half-cb').checked;
   const factor = half ? 0.4 : 1;
   $('start-mock-gen-btn').disabled = true; $('mock-loader').classList.remove('hidden');
-  contMode = false;
+  batchCfg = null;
   try {
     const all = [];
     for (const [sec, cnt] of preset.secs) {
       const target = Math.max(5, Math.round(cnt * factor));
-      const chunks = target > 25 ? [Math.ceil(target/2), Math.floor(target/2)] : [target];
-      for (const ch of chunks) {
-        $('mock-progress').textContent = `Generating ${sec} (${ch} Qs)...`;
-        const prompt = buildMCQPrompt(`${preset.name} — ${sec}`, `Strict ${sec} syllabus`, 'mixed', ch, 'eduquity', all.length+1, [], true);
+      let done = 0;
+      while (done < target) {
+        const ch = Math.min(BATCH_SIZE, target - done);
+        $('mock-progress').textContent = `Generating ${sec} (${done+1}–${done+ch} of ${target})...`;
+        const secKey = `${preset.name} — ${sec}`;
+        const avoid = [...getSeenStems(secKey), ...all.map(x=>x.questionText.slice(0,90))];
+        const prompt = buildMCQPrompt(secKey, `Strict ${sec} syllabus`, 'mixed', ch, 'eduquity', all.length+1, avoid, true);
         const raw = await callAI(prompt, 'Exam setter. Output ONLY valid JSON.');
-        all.push(...normalizeQs(parseJSON(raw), all.length+1, sec));
+        const fresh = dedupQs(normalizeQs(parseJSON(raw), all.length+1, sec), all, all.length+1);
+        rememberStems(secKey, fresh);
+        all.push(...fresh);
+        done += ch;
       }
     }
     questions = all;
@@ -981,8 +999,22 @@ function renderSavedSets() {
       <div style="display:flex;gap:6px;"><button class="btn btn-primary btn-sm" onclick="loadSet(${i})">Start</button><button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button></div>
     </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
 }
-window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; contMode=false; startExam(); } };
+window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; batchCfg=null; startExam(); } };
 window.delSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); sets.splice(i,1); localStorage.setItem('ai_question_sets',JSON.stringify(sets)); renderSavedSets(); };
+
+function hasMoreBatches() {
+  return Boolean(batchCfg && !batchStop && nextBatchSize(questions.length, batchCfg.targetTotal) > 0);
+}
+
+function updateBatchUI() {
+  const more = hasMoreBatches();
+  $('batch-panel').classList.toggle('hidden', !more && !batchPromise);
+  if (!more && !batchPromise) return;
+  const tgt = batchCfg.targetTotal === Infinity ? '∞' : batchCfg.targetTotal;
+  $('batch-status').textContent = batchPromise
+    ? `Loading next ${nextBatchSize(questions.length, batchCfg.targetTotal)} Qs (${questions.length}/${tgt})...`
+    : `Loaded ${questions.length}/${tgt} Qs (10/batch)`;
+}
 
 function startExam() {
   if (!questions.length) return toast('No questions to start.', 'error');
@@ -992,7 +1024,7 @@ function startExam() {
     review: $('rule-revisit').checked && $('rule-review').checked,
     calc: $('rule-calc').checked
   };
-  totalSecs = ($('exam-untimed').checked || contMode) ? 0 : (parseInt($('exam-mins').value,10)||30)*60;
+  totalSecs = ($('exam-untimed').checked || batchCfg?.unlim) ? 0 : (parseInt($('exam-mins').value,10)||30)*60;
   secsLeft = totalSecs; paused = false; exitIntent = false;
   userSel = {}; flagged.clear(); locked.clear(); qTime = {}; hiddenOpts = {}; lifelines = { f50:false, exp:false, flip:false };
   $('life-5050').disabled = false; $('life-expert').disabled = false; $('life-flip').disabled = false;
@@ -1000,9 +1032,7 @@ function startExam() {
   if ($('calc-dialog').open) $('calc-dialog').close();
   calcExpr = '0'; $('calc-disp').textContent = '0';
   curIdx = 0; startTime = Date.now();
-  $('rough-sheet').value = '';
-  $('cont-panel').classList.toggle('hidden', !contMode);
-  renderExamQ(); renderNav(); updateProg(); runTimer();
+  renderExamQ(); renderNav(); updateProg(); updateBatchUI(); runTimer();
   switchView(getActiveView(), 'exam-view');
   examLocked = true;
 }
@@ -1033,6 +1063,7 @@ function renderExamQ() {
   $('q-time-badge').textContent = `⏱️ ${qTime[q.questionNumber]||0}s`;
   $('q-lock-badge').classList.toggle('hidden', !isLocked);
   $('flag-btn').classList.toggle('hidden', !rules.review);
+  $('review-next-btn').classList.toggle('hidden', !rules.review);
   $('flag-btn').textContent = flagged.has(q.questionNumber) ? '🚩 Flagged' : '🚩 Flag';
   $('q-text').innerHTML = formatQ(q.questionText);
   const hid = hiddenOpts[curIdx] || [];
@@ -1041,7 +1072,7 @@ function renderExamQ() {
       <div class="option-letter">${k}</div><div style="flex:1;font-size:0.95rem;">${esc(v)}</div>
     </div>`).join('');
   $('prev-q-btn').disabled = curIdx===0 || !rules.revisit;
-  $('next-q-btn').textContent = (curIdx===questions.length-1 && (!contMode||contStop)) ? 'Finish →' : 'Next →';
+  $('next-q-btn').textContent = (curIdx===questions.length-1 && !hasMoreBatches()) ? 'Finish →' : 'Next →';
 }
 
 function renderNav() {
@@ -1057,29 +1088,45 @@ function renderNav() {
 
 function updateProg() {
   const ans = Object.keys(userSel).filter(k=>userSel[k]).length;
-  $('exam-prog-bar').style.width = `${questions.length?(ans/questions.length)*100:0}%`;
-  $('exam-prog-txt').textContent = `Answered ${ans} of ${questions.length}${contMode&&!contStop?'+':''}`;
-  if (contMode && !contStop && !contBusy && (questions.length-1-curIdx)<=8) fetchNextContBatch();
+  const totalDisp = batchCfg && !batchStop ? (batchCfg.targetTotal === Infinity ? `${questions.length}+` : batchCfg.targetTotal) : questions.length;
+  const denom = (batchCfg && !batchStop && batchCfg.targetTotal !== Infinity) ? batchCfg.targetTotal : questions.length;
+  $('exam-prog-bar').style.width = `${denom ? (ans/denom)*100 : 0}%`;
+  $('exam-prog-txt').textContent = `Answered ${ans} of ${totalDisp}`;
+  if (hasMoreBatches() && !batchPromise && (questions.length - 1 - curIdx) <= 4) fetchNextBatch();
 }
 
-async function fetchNextContBatch() {
-  if (!contMode || contStop || contBusy || !contCfg) return;
-  contBusy = true; contAbort = new AbortController();
-  $('cont-status').textContent = 'Generating next 15 questions...';
-  try {
-    const nextB = contBatch + 1, start = questions.length + 1;
-    const diff = nextB<=2 ? 'medium' : 'hard';
-    const raw = await callAI(buildMCQPrompt(contCfg.topic, contCfg.constraints, diff, 15, contCfg.style, start, questions.slice(-10).map(x=>x.questionText.slice(0,75)), contCfg.tricks), 'Exam setter. Output ONLY valid JSON.', contAbort.signal);
-    questions.push(...normalizeQs(parseJSON(raw), start));
-    contBatch = nextB; renderNav(); updateProg();
-  } catch {}
-  finally { contBusy = false; $('cont-status').textContent = `${questions.length} Qs loaded.`; }
+function fetchNextBatch() {
+  if (batchPromise) return batchPromise;
+  if (!hasMoreBatches()) return Promise.resolve();
+  const sz = nextBatchSize(questions.length, batchCfg.targetTotal);
+  if (sz <= 0) return Promise.resolve();
+  batchAbort = new AbortController();
+  batchPromise = (async () => {
+    try {
+      const nextB = batchNum + 1, start = questions.length + 1;
+      const diff = batchCfg.unlim ? (nextB <= 2 ? 'medium' : 'hard') : batchCfg.diff;
+      const avoid = [...getSeenStems(batchCfg.topic), ...questions.map(x => x.questionText.slice(0, 90))];
+      const raw = await callAI(buildMCQPrompt(batchCfg.topic, batchCfg.constraints, diff, sz, batchCfg.style, start, avoid, batchCfg.tricks), 'Exam setter. Output ONLY valid JSON.', batchAbort.signal);
+      const fresh = dedupQs(normalizeQs(parseJSON(raw), start), questions, start);
+      rememberStems(batchCfg.topic, fresh);
+      questions.push(...fresh);
+      batchNum = nextB;
+      autoCacheLatestSet(batchCfg.topic, questions);
+      renderNav(); renderExamQ(); updateProg();
+    } catch (err) {
+      if (err.name !== 'AbortError') toast(`Batch load paused: ${err.message}`, 'error');
+    } finally {
+      batchPromise = null; updateBatchUI();
+    }
+  })();
+  updateBatchUI();
+  return batchPromise;
 }
 
 function submitExam() {
   if (timerId) clearInterval(timerId);
-  examLocked = false; exitIntent = true; contStop = true;
-  if (contAbort) contAbort.abort();
+  examLocked = false; exitIntent = true; batchStop = true;
+  if (batchAbort) batchAbort.abort();
   $('submit-dialog').close();
   if ($('calc-dialog').open) $('calc-dialog').close();
   endTime = Date.now();
@@ -1106,11 +1153,15 @@ function submitExam() {
   $('res-marks').textContent = `${fmt(netM)} / ${fmt(maxM)}`; $('res-marks-lbl').textContent = sch.lbl;
   $('res-banner').textContent = pct >= prefs.pass ? 'PASSED' : 'FAILED';
   $('res-banner').className = `pill ${pct>=prefs.pass?'ok':'err'}`;
+  const rw = $('retry-wrong-btn');
+  rw.classList.toggle('hidden', bad === 0);
+  rw.textContent = `🔁 Retry Wrong Only (${bad})`;
   const elapsed = Math.max(1, Math.round((endTime - startTime)/1000));
   $('res-time').textContent = `Time: ${Math.floor(elapsed/60)}m ${elapsed%60}s • Avg ${(elapsed/questions.length).toFixed(1)}s/Q`;
   $('res-sections').innerHTML = Object.keys(secMap).length
     ? `<strong>Section Breakdown:</strong><br>` + Object.entries(secMap).map(([s,d])=>`<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${esc(s)}</span><span>${d.ok}/${d.tot} (✓${d.ok} ✗${d.bad})</span></div>`).join('')
     : '';
+  $('res-filter').value = 'all';
   renderResultsReview();
   switchView('exam-view', 'results-view');
 }
@@ -1196,7 +1247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('ai-topic').value = r.dataset.tname;
     toast(`Selected: ${r.dataset.tname}`, 'info');
   });
-  $('reset-tracker-btn').addEventListener('click', () => { tracker={}; saveTracker(); renderTracker(); });
+  $('reset-tracker-btn').addEventListener('click', () => { tracker={}; seenBank={}; saveTracker(); localStorage.removeItem('pm_seen_v1'); renderTracker(); });
 
   $('mock-presets-grid').addEventListener('click', e => {
     const c = e.target.closest('.mock-card'); if (!c) return;
@@ -1206,6 +1257,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('ai-count').addEventListener('input', e => $('ai-count-val').textContent = e.target.value);
   $('ai-unlimited-cb').addEventListener('change', e => $('count-wrap').classList.toggle('hidden', e.target.checked));
+  $('exam-untimed').addEventListener('change', e => $('exam-mins').disabled = e.target.checked);
   $('topic-form').addEventListener('submit', generateTopicQuiz);
 
   $('desc-gen-btn').addEventListener('click', generateDescriptive);
@@ -1215,7 +1267,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
   $('import-json-input').addEventListener('change', e => {
     const f = e.target.files?.[0]; if(!f) return;
-    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); contMode=false; startExam(); } catch(err){ toast(err.message,'error'); } e.target.value=''; }; r.readAsText(f);
+    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); batchCfg=null; startExam(); } catch(err){ toast(err.message,'error'); } e.target.value=''; }; r.readAsText(f);
   });
 
   $('q-options').addEventListener('click', e => {
@@ -1227,13 +1279,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('exam-nav').addEventListener('click', e => {
     const b = e.target.closest('.nav-box'); if(!b || b.classList.contains('disabled')) return;
-    curIdx = Number(b.dataset.nidx); renderExamQ(); renderNav();
+    curIdx = Number(b.dataset.nidx); renderExamQ(); renderNav(); updateProg();
   });
   $('prev-q-btn').addEventListener('click', () => { if(curIdx>0 && rules.revisit){ curIdx--; renderExamQ(); renderNav(); } });
-  $('next-q-btn').addEventListener('click', () => {
-    if (curIdx < questions.length-1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
-    else if (contMode && !contStop) fetchNextContBatch();
-    else $('submit-trigger').click();
+  $('next-q-btn').addEventListener('click', async () => {
+    if (curIdx < questions.length - 1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
+    else if (hasMoreBatches() || batchPromise) {
+      await fetchNextBatch();
+      if (curIdx < questions.length - 1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
+    } else $('submit-trigger').click();
   });
   $('clear-ans-btn').addEventListener('click', () => { const q=questions[curIdx]; if(locked.has(q.questionNumber)&&!rules.change)return; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); renderExamQ(); renderNav(); updateProg(); });
   $('flag-btn').addEventListener('click', () => { const q=questions[curIdx]; flagged.has(q.questionNumber)?flagged.delete(q.questionNumber):flagged.add(q.questionNumber); renderExamQ(); renderNav(); });
@@ -1241,16 +1295,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('lock-next-btn').addEventListener('click', () => { const q=questions[curIdx]; if(!userSel[q.questionNumber]) return toast('Select an option first.','warning'); locked.add(q.questionNumber); flagged.delete(q.questionNumber); $('next-q-btn').click(); });
   $('pause-btn').addEventListener('click', () => { paused=true; $('pause-btn').classList.add('hidden'); $('resume-btn').classList.remove('hidden'); });
   $('resume-btn').addEventListener('click', () => { paused=false; $('resume-btn').classList.add('hidden'); $('pause-btn').classList.remove('hidden'); });
-  $('cont-stop-btn').addEventListener('click', () => { contStop=true; if(contAbort)contAbort.abort(); $('cont-panel').classList.add('hidden'); });
+  $('batch-stop-btn').addEventListener('click', () => { batchStop=true; if(batchAbort)batchAbort.abort(); updateBatchUI(); renderExamQ(); updateProg(); });
   $('submit-trigger').addEventListener('click', () => {
     const ans = Object.keys(userSel).filter(k=>userSel[k]).length;
-    $('sub-msg').textContent = `Answered ${ans} of ${questions.length} questions.`;
+    $('sub-msg').textContent = `Answered ${ans} of ${questions.length} loaded questions.`;
     $('sub-warn').textContent = (questions.length-ans)>0 ? `⚠️ ${questions.length-ans} unanswered.` : '';
     $('submit-dialog').showModal();
   });
   $('sub-confirm-btn').addEventListener('click', submitExam);
 
-  // Calculator
   $('calc-open-btn').addEventListener('click', () => { if (rules.calc) $('calc-dialog').showModal(); });
   $('calc-grid').addEventListener('click', e => {
     const k = e.target.dataset.ck; if (!k) return;
@@ -1283,17 +1336,26 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('life-flip').addEventListener('click', async () => {
     if (lifelines.flip) return toast('Flip already used.','warning');
-    const q = questions[curIdx];
+    const q = questions[curIdx], topic = q.topic||activeTopic||'General';
     try {
-      const raw = await callAI(buildMCQPrompt(q.topic||activeTopic||'General', '', 'medium', 1, 'eduquity', q.questionNumber, [q.questionText.slice(0,80)]), 'Output valid JSON array of 1 item.');
+      const avoid = [...getSeenStems(topic), ...questions.map(x=>x.questionText.slice(0,90))];
+      const raw = await callAI(buildMCQPrompt(topic, '', 'medium', 1, 'eduquity', q.questionNumber, avoid), 'Output valid JSON array of 1 item.');
       const nq = normalizeQs(parseJSON(raw), q.questionNumber, q.section)[0];
+      rememberStems(topic, [nq]);
       questions[curIdx] = nq; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); flagged.delete(q.questionNumber);
       lifelines.flip = true; $('life-flip').disabled = true; renderExamQ(); renderNav();
     } catch (e) { toast(e.message, 'error'); }
   });
 
   $('res-filter').addEventListener('change', renderResultsReview);
-  $('retake-btn').addEventListener('click', startExam);
+  $('retry-wrong-btn').addEventListener('click', () => {
+    const wrongQs = getWrongQs(questions, userSel);
+    if (!wrongQs.length) return;
+    questions = wrongQs.map((q, i) => ({ ...q, questionNumber: i + 1 }));
+    batchCfg = null;
+    startExam();
+  });
+  $('retake-btn').addEventListener('click', () => { batchCfg = null; startExam(); });
   $('res-save-set-btn').addEventListener('click', () => {
     const n = prompt('Name this question set:', activeTopic || 'My Exam Set');
     if (!n || !n.trim()) return;
@@ -1304,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('new-exam-btn').addEventListener('click', () => { examLocked=false; switchView(getActiveView(),'setup-view'); });
   $('hdr-new-btn').addEventListener('click', () => { if(getActiveView()==='exam-view') $('cancel-dialog').showModal(); else switchView(getActiveView(),'setup-view'); });
   $('cancel-no-btn').addEventListener('click', () => $('cancel-dialog').close());
-  $('cancel-yes-btn').addEventListener('click', () => { $('cancel-dialog').close(); if($('calc-dialog').open)$('calc-dialog').close(); examLocked=false; if(timerId)clearInterval(timerId); switchView('exam-view','setup-view'); });
+  $('cancel-yes-btn').addEventListener('click', () => { $('cancel-dialog').close(); if($('calc-dialog').open)$('calc-dialog').close(); examLocked=false; batchStop=true; if(batchAbort)batchAbort.abort(); if(timerId)clearInterval(timerId); switchView('exam-view','setup-view'); });
   $('exp-set-json-btn').addEventListener('click', () => {
     const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(questions,null,2)); a.download='cbtmaster_set.json'; a.click();
   });
@@ -1383,18 +1445,8 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController && !reloaded) { reloaded = true; window.location.reload(); }
   });
-  function showSwVer(w) {
-    if (!w) return;
-    const mc = new MessageChannel();
-    mc.port1.onmessage = e => { const m = String(e.data||'').match(/v\d+(\.\d+)*/i); if(m) $('hdr-ver').textContent = m[0]; };
-    w.postMessage('GET_VERSION', [mc.port2]);
-  }
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      reg.update();
-      showSwVer(navigator.serviceWorker.controller || reg.active);
-    }).catch(()=>{});
-    navigator.serviceWorker.ready.then(reg => showSwVer(navigator.serviceWorker.controller || reg.active));
+    navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(()=>{});
   });
 }
 </script>
