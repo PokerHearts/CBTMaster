@@ -157,10 +157,11 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v16</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v17</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
+      <button id="hdr-auth-btn" class="pill">👤 Sign In</button>
       <button id="hdr-api-btn" class="pill">🔐 Setup AI Key</button>
       <button id="theme-btn" class="btn btn-secondary btn-sm" title="Switch Dark / KBC / Light">🎨 Theme</button>
     </div>
@@ -474,6 +475,33 @@
 <div class="toast-wrap" id="toasts"></div>
 
 <!-- DIALOGS -->
+<dialog id="auth-dialog" style="max-width:400px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <h3>☁️ Cloud Sync Account</h3>
+    <button class="btn btn-secondary btn-sm" data-close="auth-dialog">✕</button>
+  </div>
+  <div id="auth-logged-out">
+    <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;">Syncs tracked topics, seen questions, and saved sets across devices. AI API keys stay local only.</p>
+    <button id="auth-google-btn" class="btn btn-primary" style="width:100%;margin-bottom:12px;">G Continue with Google</button>
+    <div style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">— or Email &amp; Password —</div>
+    <div class="form-group"><input type="email" id="auth-email" class="form-control" placeholder="Email"></div>
+    <div class="form-group"><input type="password" id="auth-pass" class="form-control" placeholder="Password (min 6 chars)"></div>
+    <div style="display:flex;gap:8px;">
+      <button id="auth-signin-btn" class="btn btn-secondary" style="flex:1;">Sign In</button>
+      <button id="auth-signup-btn" class="btn btn-success" style="flex:1;">Create Account</button>
+    </div>
+  </div>
+  <div id="auth-logged-in" class="hidden">
+    <p style="font-size:0.9rem;margin-bottom:8px;">Signed in as <strong id="auth-user-email"></strong></p>
+    <p id="auth-sync-status" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Cloud sync active (AI keys stay on-device only).</p>
+    <div style="display:flex;gap:8px;">
+      <button id="auth-sync-now-btn" class="btn btn-secondary" style="flex:1;">☁️ Sync Now</button>
+      <button id="auth-signout-btn" class="btn btn-danger" style="flex:1;">Sign Out</button>
+    </div>
+  </div>
+  <div id="auth-err" class="err-banner hidden"></div>
+</dialog>
+
 <dialog id="calc-dialog" style="max-width:330px;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
     <strong>🧮 Calculator</strong>
@@ -625,8 +653,8 @@ const setKey = (k, p=prefs.preset) => {
   if (k.trim()) map[p]=k.trim(); else delete map[p];
   s.setItem('pm_keys_v2', JSON.stringify(map)); o.removeItem('pm_keys_v2');
 };
-const savePrefs = () => localStorage.setItem('pm_prefs_v2', JSON.stringify(prefs));
-const saveTracker = () => localStorage.setItem('pm_tracker_v1', JSON.stringify(tracker));
+const savePrefs = () => { localStorage.setItem('pm_prefs_v2', JSON.stringify(prefs)); window.cbtPush?.(); };
+const saveTracker = () => { localStorage.setItem('pm_tracker_v1', JSON.stringify(tracker)); window.cbtPush?.(); };
 
 function shuffleArr(a) {
   const arr = [...a];
@@ -661,6 +689,7 @@ function rememberStems(topic, qs) {
   });
   if (seenBank[k].length > 40) seenBank[k] = seenBank[k].slice(-40);
   localStorage.setItem('pm_seen_v1', JSON.stringify(seenBank));
+  window.cbtPush?.();
 }
 function dedupQs(incoming, existing, startNum) {
   const seen = new Set(existing.map(q => normKey(q.questionText)));
@@ -685,7 +714,7 @@ const nextBatchSize = (loaded, target) => target === Infinity ? BATCH_SIZE : Mat
 console.assert(calcEval('12+8*2') === 28 && calcEval('alert(1)') === null, 'calcEval check');
 (() => {
   const sh = shuffleRetryQs([{ questionNumber:1, options:{A:'one',B:'two',C:'three',D:'four'}, correctAnswer:'C' }]);
-  console.assert(sh[0].options[sh[0].correctAnswer] === 'three', 'shuffleRetryQs remap check');
+  console.assert(sh[0].options[sh[0].correctAnswer] === 'three', 'shuffleRetryQs check');
 })();
 
 function toast(msg, type='info') {
@@ -693,6 +722,7 @@ function toast(msg, type='info') {
   const d = document.createElement('div'); d.className = `toast ${type}`; d.textContent = msg;
   $('toasts').appendChild(d); setTimeout(() => d.remove(), 3500);
 }
+window.cbtToast = toast;
 
 function showBannerErr(boxId, msg) {
   const b = $(boxId); if (!b) return;
@@ -828,6 +858,7 @@ function autoCacheLatestSet(name, qs) {
   if (sets.length > 5) sets.pop();
   localStorage.setItem('ai_question_sets', JSON.stringify(sets));
   renderSavedSets();
+  window.cbtPush?.();
 }
 
 function renderTracker() {
@@ -985,6 +1016,7 @@ Return ONLY JSON:{"score":18,"maxScore":25,"contentFeedback":"...","structureFee
     if (descTimerId) clearInterval(descTimerId);
     descHistory.unshift({ date:new Date().toLocaleDateString(), prompt:currentDesc.similarPrompt.slice(0,80), score:`${ev.score}/${ev.maxScore}` });
     localStorage.setItem('pm_desc_hist_v1', JSON.stringify(descHistory.slice(0,20)));
+    window.cbtPush?.();
     $('desc-eval-result').innerHTML = `
       <h3 style="color:var(--accent);margin-bottom:8px;">Score: ${esc(ev.score)} / ${esc(ev.maxScore)}</h3>
       <p style="font-size:0.9rem;margin-bottom:6px;"><strong>Content &amp; Relevance:</strong> ${esc(ev.contentFeedback)}</p>
@@ -1005,7 +1037,7 @@ function renderSavedSets() {
     </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
 }
 window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; batchCfg=null; startExam(); } };
-window.delSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); sets.splice(i,1); localStorage.setItem('ai_question_sets',JSON.stringify(sets)); renderSavedSets(); };
+window.delSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); sets.splice(i,1); localStorage.setItem('ai_question_sets',JSON.stringify(sets)); renderSavedSets(); window.cbtPush?.(); };
 
 function hasMoreBatches() {
   return Boolean(batchCfg && !batchStop && nextBatchSize(questions.length, batchCfg.targetTotal) > 0);
@@ -1225,6 +1257,15 @@ window.openInGemini = async qi => {
   window.open('https://gemini.google.com/app', '_blank', 'noopener');
 };
 
+window.cbtReloadLocal = () => {
+  tracker = JSON.parse(localStorage.getItem('pm_tracker_v1')||'{}');
+  seenBank = JSON.parse(localStorage.getItem('pm_seen_v1')||'{}');
+  descHistory = JSON.parse(localStorage.getItem('pm_desc_hist_v1')||'[]');
+  prefs = Object.assign(prefs, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
+  document.documentElement.setAttribute('data-theme', prefs.theme);
+  updateHeaderKeyPill(); renderTracker(); renderSavedSets();
+};
+
 function getActiveView() { return ['setup-view','exam-view','results-view'].find(id => $(id).classList.contains('active')) || 'setup-view'; }
 function switchView(from, to) {
   $(from).classList.remove('active'); $(to).classList.add('active');
@@ -1275,7 +1316,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('ai-topic').value = r.dataset.tname;
     toast(`Selected: ${r.dataset.tname}`, 'info');
   });
-  $('reset-tracker-btn').addEventListener('click', () => { tracker={}; seenBank={}; saveTracker(); localStorage.removeItem('pm_seen_v1'); renderTracker(); });
+  $('reset-tracker-btn').addEventListener('click', () => { tracker={}; seenBank={}; localStorage.removeItem('pm_seen_v1'); saveTracker(); renderTracker(); });
 
   $('mock-presets-grid').addEventListener('click', e => {
     const c = e.target.closest('.mock-card'); if (!c) return;
@@ -1393,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!n || !n.trim()) return;
     let sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]').filter(s=>s.name!==n.trim());
     sets.unshift({ name:n.trim(), questions }); if(sets.length>5) sets.pop();
-    localStorage.setItem('ai_question_sets', JSON.stringify(sets)); renderSavedSets(); toast('Saved!', 'success');
+    localStorage.setItem('ai_question_sets', JSON.stringify(sets)); renderSavedSets(); window.cbtPush?.(); toast('Saved!', 'success');
   });
   $('new-exam-btn').addEventListener('click', () => { examLocked=false; switchView(getActiveView(),'setup-view'); });
   $('hdr-new-btn').addEventListener('click', () => { if(getActiveView()==='exam-view') $('cancel-dialog').showModal(); else switchView(getActiveView(),'setup-view'); });
@@ -1481,6 +1522,129 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(()=>{});
   });
 }
+</script>
+
+<!-- Firebase Auth + Firestore Cloud Sync (API keys stay local only) -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCddn6zx8jBdX-s_psbXC_obuLYQfgDhpc",
+  authDomain: "cbtmaster-daba0.firebaseapp.com",
+  projectId: "cbtmaster-daba0",
+  storageBucket: "cbtmaster-daba0.firebasestorage.app",
+  messagingSenderId: "195076652502",
+  appId: "1:195076652502:web:591bf5adb6671789723877"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+const $ = id => document.getElementById(id);
+let curUser = null, pushTimer = null;
+
+function mergeTrackers(localT, cloudT) {
+  const out = { ...cloudT };
+  Object.entries(localT || {}).forEach(([k, v]) => {
+    if (!out[k] || (v.solved || 0) > (out[k].solved || 0)) out[k] = v;
+  });
+  return out;
+}
+console.assert(mergeTrackers({a:{solved:5}}, {a:{solved:2},b:{solved:3}}).a.solved === 5, 'mergeTrackers check');
+
+function readLocalPayload() {
+  return {
+    tracker: JSON.parse(localStorage.getItem('pm_tracker_v1') || '{}'),
+    seenBank: JSON.parse(localStorage.getItem('pm_seen_v1') || '{}'),
+    descHistory: JSON.parse(localStorage.getItem('pm_desc_hist_v1') || '[]'),
+    savedSets: JSON.parse(localStorage.getItem('ai_question_sets') || '[]').slice(0, 5),
+    prefs: JSON.parse(localStorage.getItem('pm_prefs_v2') || '{}'),
+    updatedAt: Date.now()
+  };
+}
+
+async function pushCloud(immediate = false) {
+  if (!curUser) return;
+  clearTimeout(pushTimer);
+  const run = async () => {
+    try {
+      await setDoc(doc(db, 'users', curUser.uid), readLocalPayload(), { merge: true });
+      $('auth-sync-status').textContent = `Last synced: ${new Date().toLocaleTimeString()}`;
+    } catch (e) { $('auth-sync-status').textContent = `Sync error: ${e.message}`; }
+  };
+  if (immediate) await run(); else pushTimer = setTimeout(run, 1200);
+}
+window.cbtPush = () => pushCloud(false);
+
+async function pullAndMerge(user) {
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (snap.exists()) {
+      const c = snap.data(), l = readLocalPayload();
+      const mergedT = mergeTrackers(l.tracker, c.tracker || {});
+      const mergedSeen = { ...(c.seenBank || {}) };
+      Object.entries(l.seenBank || {}).forEach(([k, arr]) => {
+        mergedSeen[k] = [...new Set([...(mergedSeen[k] || []), ...arr])].slice(-40);
+      });
+      const seenNames = new Set();
+      const mergedSets = [...(l.savedSets || []), ...(c.savedSets || [])].filter(s => s?.name && !seenNames.has(s.name) && seenNames.add(s.name)).slice(0, 5);
+      const mergedDesc = [...(l.descHistory || []), ...(c.descHistory || [])].slice(0, 20);
+      localStorage.setItem('pm_tracker_v1', JSON.stringify(mergedT));
+      localStorage.setItem('pm_seen_v1', JSON.stringify(mergedSeen));
+      localStorage.setItem('ai_question_sets', JSON.stringify(mergedSets));
+      localStorage.setItem('pm_desc_hist_v1', JSON.stringify(mergedDesc));
+      if (c.prefs) localStorage.setItem('pm_prefs_v2', JSON.stringify({ ...c.prefs, ...l.prefs }));
+      window.cbtReloadLocal?.();
+    }
+    await pushCloud(true);
+  } catch (e) { $('auth-sync-status').textContent = `Sync warning: ${e.message}`; }
+}
+
+const showAuthErr = m => { const el = $('auth-err'); el.textContent = m || ''; el.classList.toggle('hidden', !m); };
+
+onAuthStateChanged(auth, async user => {
+  curUser = user;
+  const btn = $('hdr-auth-btn');
+  if (user) {
+    const label = (user.displayName || user.email || 'Account').split(/[@ ]/)[0].slice(0, 12);
+    btn.textContent = `☁️ ${label}`; btn.className = 'pill ok';
+    $('auth-user-email').textContent = user.email || user.displayName;
+    $('auth-logged-out').classList.add('hidden');
+    $('auth-logged-in').classList.remove('hidden');
+    await pullAndMerge(user);
+  } else {
+    btn.textContent = '👤 Sign In'; btn.className = 'pill';
+    $('auth-logged-out').classList.remove('hidden');
+    $('auth-logged-in').classList.add('hidden');
+  }
+});
+
+$('hdr-auth-btn').addEventListener('click', () => { showAuthErr(''); $('auth-dialog').showModal(); });
+$('auth-google-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
+  } catch (e) { showAuthErr(`${e.message}\nTip: If popup is blocked in standalone PWA, use Email & Password below.`); }
+});
+$('auth-signin-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  try {
+    await signInWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-pass').value);
+    $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
+  } catch (e) { showAuthErr(e.message); }
+});
+$('auth-signup-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  try {
+    await createUserWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-pass').value);
+    $('auth-dialog').close(); window.cbtToast?.('Account created & synced!', 'success');
+  } catch (e) { showAuthErr(e.message); }
+});
+$('auth-sync-now-btn').addEventListener('click', async () => { await pushCloud(true); window.cbtToast?.('Synced to cloud!', 'success'); });
+$('auth-signout-btn').addEventListener('click', async () => { await signOut(auth); $('auth-dialog').close(); window.cbtToast?.('Signed out.', 'info'); });
 </script>
 </body>
 </html>
