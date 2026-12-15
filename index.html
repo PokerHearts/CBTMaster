@@ -1,860 +1,1362 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Govt Exam AI Quiz Studio (Eduquity + PSSSB)</title>
-<meta name="theme-color" content="#2563eb" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/svg+xml" href="./icon.svg" />
-<style>
-  :root {
-    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-    --border: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
-    --correct-bg: #ecfdf5; --correct-border: #10b981; --correct-text: #065f46;
-    --wrong-bg: #fef2f2; --wrong-border: #ef4444; --wrong-text: #991b1b;
-  }
-  * {
-    box-sizing: border-box;
-    font-family: "Noto Sans Gurmukhi", "Raavi", "Kohinoor Gurmukhi", system-ui, -apple-system, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-  }
-  body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; line-height: 1.5; }
-  .shell { width: 100%; max-width: 680px; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PrepMaster AI | Topic, Full Mock & Descriptive Studio</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-title: 'Outfit', "Noto Sans Gurmukhi", system-ui, sans-serif;
+      --font-body: 'Inter', "Noto Sans Gurmukhi", "Raavi", system-ui, sans-serif;
+      --bg-primary: #0f172a; --bg-secondary: #1e293b; --bg-surface: rgba(30,41,59,0.78);
+      --bg-card: #1e293b; --bg-hover: #334155; --text-primary: #f8fafc;
+      --text-secondary: #94a3b8; --text-muted: #64748b; --accent: #6366f1;
+      --accent-hover: #4f46e5; --accent-light: rgba(99,102,241,0.16);
+      --border: #334155; --success: #10b981; --success-light: rgba(16,185,129,0.15);
+      --error: #f43f5e; --error-light: rgba(244,63,94,0.15);
+      --warning: #f59e0b; --warning-light: rgba(245,158,11,0.15);
+      --shadow: 0 10px 30px -10px rgba(0,0,0,0.45);
+    }
+    [data-theme="light"] {
+      --bg-primary: #f8fafc; --bg-secondary: #f1f5f9; --bg-surface: rgba(255,255,255,0.9);
+      --bg-card: #ffffff; --bg-hover: #f1f5f9; --text-primary: #0f172a;
+      --text-secondary: #475569; --text-muted: #64748b; --accent: #4f46e5;
+      --accent-hover: #3730a3; --accent-light: rgba(79,70,229,0.09);
+      --border: #cbd5e1; --shadow: 0 10px 30px -10px rgba(148,163,184,0.2);
+    }
+    [data-theme="kbc"] {
+      --bg-primary: #05041a; --bg-secondary: #0a0835; --bg-surface: rgba(10,8,55,0.82);
+      --bg-card: #0d0b48; --bg-hover: #18146e; --text-primary: #ffffff;
+      --text-secondary: #00f3ff; --text-muted: #9b97d6; --accent: #ffd700;
+      --accent-hover: #ffaa00; --accent-light: rgba(255,215,0,0.15);
+      --border: #25209c; --success: #00ff66; --error: #ff0055;
+      --shadow: 0 0 25px rgba(0,243,255,0.22);
+    }
+    [data-theme="kbc"] .option-card { background: linear-gradient(90deg,#0d0b48,#141066); border: 1.5px solid #00f3ff; border-radius: 30px; }
+    [data-theme="kbc"] .option-card.selected { background: linear-gradient(90deg,#b8860b,#e6a100); border-color: #fff; }
+    [data-theme="kbc"] .option-card.selected .option-letter { background: #fff; color: #0d0b48; }
+    [data-theme="kbc"] .option-letter { color: #ffd700; border-color: #ffd700; }
 
-  .topbar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 12px;
-  }
-  .brand { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
-  .pill.ai-on { background: var(--correct-bg); color: var(--correct-text); }
-  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.55; }
+    h1,h2,h3,h4 { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.02em; }
 
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
-  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  @media (max-width: 520px) { .controls-grid { grid-template-columns: 1fr; } }
-  select, input[type="text"], input[type="password"], textarea {
-    width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff; color: var(--text);
-  }
-  label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .gen-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  .status-msg { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
-  .status-msg.err { color: var(--wrong-text); font-weight: 600; }
+    header { background: var(--bg-surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 40; }
+    .header-wrap { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; font-family: var(--font-title); }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-  /* Exact Interactive Quiz Card UI */
-  .quiz-card { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }
-  .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-  .progress-track { width: 100%; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
-  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
-  .subtopic-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
-  .question-text { font-size: 17.5px; font-weight: 600; line-height: 1.55; margin-bottom: 14px; white-space: pre-line; }
-  .hint-toggle { background: none; border: 1px dashed var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; margin-bottom: 14px; }
-  .hint-box { display: none; background: #fefce8; border: 1px solid #fde047; color: #854d0e; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
-  .options { display: flex; flex-direction: column; gap: 10px; }
-  .option-btn { text-align: left; background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: all 0.15s ease; width: 100%; color: var(--text); }
-  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-  .option-btn:disabled { cursor: default; }
-  .option-header { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; font-weight: 500; line-height: 1.45; }
-  .badge { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
-  .rationale { display: none; margin-top: 8px; padding-left: 34px; font-size: 13.5px; line-height: 1.45; }
+    main { flex: 1; max-width: 1160px; width: 100%; margin: 0 auto; padding: 18px 14px 40px; }
+    .view-container { display: none; }
+    .view-container.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-  .option-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
-  .option-btn.correct .badge { background: var(--correct-border); color: #fff; border-color: var(--correct-border); }
-  .option-btn.correct .rationale { display: block; }
+    .glass-panel { background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .grid-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .grid-2col { grid-template-columns: 1fr; } }
 
-  .option-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
-  .option-btn.wrong .badge { background: var(--wrong-border); color: #fff; border-color: var(--wrong-border); }
-  .option-btn.wrong .rationale { display: block; }
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .mode-tab { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="kbc"] .mode-tab.active { color: #05041a; }
 
-  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 8px; }
-  .next-btn { background: var(--accent); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; display: none; margin-left: auto; }
-  .summary { text-align: center; padding: 18px 8px; }
-  .score-big { font-size: 36px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: 0.15s ease; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    [data-theme="kbc"] .btn-primary { color: #05041a; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-hover); border-color: var(--border); color: var(--text-primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--error-light); border-color: var(--error); color: var(--error); }
+    .btn-warn { background: var(--warning-light); border-color: var(--warning); color: var(--warning); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-  .modal-bg.open { display: flex; }
-  .modal-box { background: var(--card); border-radius: 16px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 18px; }
-  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .stat-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
-  .stat-box strong { display: block; font-size: 18px; }
-  .stat-box span { font-size: 11px; color: var(--muted); }
-</style>
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
+    .pill.ok { border-color: var(--success); background: var(--success-light); color: var(--success); }
+    .pill.err { border-color: var(--error); background: var(--error-light); color: var(--error); }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-control { width: 100%; padding: 9px 12px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: inherit; font-size: 0.92rem; outline: none; }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill { border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-secondary); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .cat-pill.active { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+    .topic-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .topic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-primary); cursor: pointer; font-size: 0.84rem; }
+    .topic-row:hover { border-color: var(--accent); background: var(--accent-light); }
+    .topic-meta { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; }
+    .tag-weak { color: var(--error); font-weight: 700; }
+    .tag-strong { color: var(--success); font-weight: 700; }
+
+    .mock-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--bg-primary); margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
+    .mock-card.selected, .mock-card:hover { border-color: var(--accent); background: var(--accent-light); }
+    .mock-card h4 { font-size: 0.96rem; margin-bottom: 4px; }
+    .mock-card p { font-size: 0.82rem; color: var(--text-secondary); }
+
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-box .num { font-size: 1.3rem; font-weight: 700; color: var(--accent); font-family: var(--font-title); }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
+    .edit-list { max-height: 400px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--bg-primary); margin-bottom: 14px; }
+    .q-edit-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+
+    .test-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .test-layout { grid-template-columns: 1fr; } }
+    .timer-box { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.55rem; font-weight: 700; padding: 10px; border-radius: 10px; background: var(--accent-light); border: 1px solid var(--accent); margin-bottom: 12px; font-family: var(--font-title); }
+    .timer-box.warn { background: var(--error-light); border-color: var(--error); color: var(--error); }
+    .progress-outer { width: 100%; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .progress-inner { height: 100%; background: var(--success); width: 0%; transition: 0.25s; }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 210px; overflow-y: auto; margin: 10px 0 12px; }
+    .nav-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-hover); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .nav-box.current { border: 2px solid var(--accent); }
+    .nav-box.answered { background: var(--accent); color: #fff; }
+    .nav-box.locked { background: var(--success); color: #fff; }
+    .nav-box.flagged { border: 2px solid var(--warning); }
+    .nav-box.disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .option-card { display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px; border: 1px solid var(--border); background: var(--bg-primary); border-radius: 10px; cursor: pointer; margin-bottom: 10px; }
+    .option-card:hover { background: var(--bg-hover); }
+    .option-card.selected { background: var(--accent-light); border-color: var(--accent); }
+    .option-card.locked-opt { opacity: 0.6; cursor: not-allowed; }
+    .option-card.locked-opt.selected { opacity: 1; border-color: var(--success); background: var(--success-light); }
+    .option-letter { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; background: var(--bg-hover); }
+    .option-card.selected .option-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .di-wrap { overflow: auto; max-width: 100%; margin: 10px 0 14px; border: 1px solid var(--border); border-radius: 8px; }
+    .di-tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .di-tbl th, .di-tbl td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; }
+    .di-tbl th { background: var(--bg-secondary); }
+
+    .pyq-box { background: var(--bg-primary); border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .sim-box { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .word-bar { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin: 6px 0 10px; }
+    .eval-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; }
+
+    .review-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .review-card.correct { border-left: 5px solid var(--success); }
+    .review-card.wrong { border-left: 5px solid var(--error); }
+    .review-card.skipped { border-left: 5px solid var(--text-muted); }
+    .opt-rev { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; font-size: 0.88rem; }
+    .opt-rev.ok { background: var(--success-light); border-color: var(--success); }
+    .opt-rev.bad { background: var(--error-light); border-color: var(--error); }
+
+    dialog { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 92%; max-width: 520px; margin: auto; max-height: 90vh; overflow-y: auto; }
+    dialog::backdrop { background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); }
+    .spinner { width: 20px; height: 20px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 99; display: flex; flex-direction: column; gap: 8px; max-width: 330px; }
+    .toast { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-left-width: 4px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; box-shadow: var(--shadow); }
+    .toast.success { border-left-color: var(--success); } .toast.error { border-left-color: var(--error); } .toast.info { border-left-color: var(--accent); } .toast.warning { border-left-color: var(--warning); }
+    .hidden { display: none !important; }
+    details.clean-det { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 12px; }
+    details.clean-det summary { cursor: pointer; font-size: 0.83rem; font-weight: 600; color: var(--text-secondary); user-select: none; }
+  </style>
 </head>
 <body>
 
-<div class="shell">
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="brand">
-      🎯 Eduquity & PSSSB AI Studio
-      <span class="pill" id="hdrVer">v7</span>
-      <span class="pill" id="keyStatusPill">No API Key</span>
-    </div>
-    <div class="top-actions">
-      <button class="btn" id="btnOpenSettings">⚙️ AI Key</button>
-      <button class="btn" id="btnOpenVault">📦 Vault & Import</button>
-      <button class="btn" id="btnOpenStats">📊 Stats</button>
+<header>
+  <div class="header-wrap">
+    <div class="logo">🧠 PrepMaster AI <span class="pill" id="hdr-ver">v8</span></div>
+    <div class="header-right">
+      <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
+      <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
+      <button id="hdr-api-btn" class="pill">🔐 Setup AI Key</button>
+      <button id="theme-btn" class="btn btn-secondary btn-sm" title="Switch Dark / KBC / Light">🎨 Theme</button>
     </div>
   </div>
+</header>
 
-  <!-- CHAPTER & GENERATOR PANEL -->
-  <div class="panel">
-    <div class="controls-grid">
-      <div>
-        <label class="lbl">1. Subject Filter</label>
-        <select id="catSelect">
-          <option value="ALL">All 82 Chapters</option>
-          <option value="Quant">Quantitative Aptitude (30)</option>
-          <option value="Reasoning">Logical Reasoning (29)</option>
-          <option value="GK">GK & Constitution (20)</option>
-          <option value="Punjab">Punjab Exams & Punjabi (3)</option>
-        </select>
-      </div>
-      <div>
-        <label class="lbl">2. Chapter / Topic</label>
-        <select id="chapSelect"></select>
-      </div>
-      <div>
-        <label class="lbl">3. Pattern & Difficulty</label>
-        <select id="modeSelect">
-          <option value="Eduquity SSC 2026 (Conceptual & Multi-Statement, Medium-Hard)">Eduquity 2026 Pattern (Conceptual / Multi-Statement)</option>
-          <option value="Easy (RRB Group D / SSC MTS / Clerk Prelims)">Easy (Prelims / Foundation)</option>
-          <option value="Moderate (SSC CGL Tier-1 / IBPS Clerk / PSSSB)">Moderate (Tier-1 / PSSSB)</option>
-          <option value="Hard (SSC CGL Tier-2 / IBPS PO Mains / PPSC)">Hard (Tier-2 / PO Mains)</option>
-        </select>
-      </div>
-      <div>
-        <label class="lbl">4. Questions per Batch</label>
-        <select id="countSelect">
-          <option value="5">5 Fresh Questions</option>
-          <option value="10" selected>10 Fresh Questions</option>
-          <option value="15">15 Fresh Questions</option>
-        </select>
-      </div>
+<main>
+  <!-- SETUP VIEW -->
+  <section id="setup-view" class="view-container active">
+    <div class="mode-tabs" id="setup-tabs">
+      <button class="mode-tab active" data-tab="topic">🎯 Topic / Custom Drill</button>
+      <button class="mode-tab" data-tab="mock">📝 Full Mock Exam</button>
+      <button class="mode-tab" data-tab="desc">✍️ Descriptive (PYQ → Similar)</button>
     </div>
 
-    <div class="gen-row">
-      <button class="btn btn-primary" id="btnGenAI">✨ Generate Fresh AI Quiz</button>
-      <button class="btn" id="btnPlaySaved">▶ Practice Offline Vault (<span id="vaultCount">0</span>)</button>
-      <button class="btn" id="btnPlayStarter">⚡ Starter Demo</button>
-    </div>
-    <div class="status-msg" id="genStatus">Add a free Gemini or Groq API key in ⚙️ AI Key to generate unlimited non-repeating Eduquity questions.</div>
-  </div>
-
-  <!-- INTERACTIVE QUIZ CARD -->
-  <div class="quiz-card" id="app"></div>
-</div>
-
-<!-- SETTINGS MODAL (BYOK API KEY) -->
-<div class="modal-bg" id="settingsModal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong>⚙️ Bring Your Own AI Key (Stored Locally)</strong>
-      <button class="btn" data-close="settingsModal">Close</button>
-    </div>
-    <p style="font-size:13px;color:var(--muted);margin-top:0;">
-      Your key is saved <strong>only in your browser's localStorage</strong> and goes directly to Google/Groq/OpenAI—never to any third-party server.
-    </p>
-    <label class="lbl">AI Provider</label>
-    <select id="cfgProvider" style="margin-bottom:10px;">
-      <option value="gemini">Google Gemini (Free Tier — aistudio.google.com)</option>
-      <option value="groq">Groq (Free Tier & Fastest — console.groq.com)</option>
-      <option value="openai">OpenAI (platform.openai.com)</option>
-      <option value="custom">Custom OpenAI-Compatible Endpoint</option>
-    </select>
-
-    <div id="customUrlWrap" style="display:none;margin-bottom:10px;">
-      <label class="lbl">Custom Chat Completions URL</label>
-      <input type="text" id="cfgEndpoint" placeholder="https://openrouter.ai/api/v1/chat/completions" />
-    </div>
-
-    <label class="lbl">Model ID</label>
-    <input type="text" id="cfgModel" style="margin-bottom:10px;" placeholder="gemini-3.8-flash" />
-
-    <label class="lbl">API Key</label>
-    <input type="password" id="cfgKey" style="margin-bottom:12px;" placeholder="Paste your API key here..." />
-
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
-      <button class="btn" id="btnClearKey" style="color:var(--wrong-text);">Remove Key</button>
-      <button class="btn btn-primary" id="btnSaveKey">Save Settings</button>
-    </div>
-  </div>
-</div>
-
-<!-- OFFLINE VAULT & JSON IMPORT MODAL -->
-<div class="modal-bg" id="vaultModal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong>📦 Offline Vault & JSON Importer</strong>
-      <button class="btn" data-close="vaultModal">Close</button>
-    </div>
-    <p style="font-size:13px;color:var(--muted);margin-top:0;">
-      AI-generated batches are auto-saved per chapter for offline study. You can also paste raw JSON (<code>{"questions":[...]}</code>) below.
-    </p>
-    <textarea id="importJsonBox" rows="6" placeholder='Paste JSON here: {"questions":[{"subtopic":"...","question":"...","hint":"...","options":[...]}]}'></textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-      <button class="btn btn-primary" id="btnImportJson">Import into Selected Chapter</button>
-      <button class="btn" id="btnExportVault">Export All Vault JSON</button>
-      <button class="btn" id="btnClearChapVault" style="color:var(--wrong-text);">Clear This Chapter</button>
-    </div>
-    <div class="status-msg" id="importStatus"></div>
-  </div>
-</div>
-
-<!-- STATS & DEDUP MODAL -->
-<div class="modal-bg" id="statsModal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong>📊 Lifetime Progress & Seen Subtopics</strong>
-      <button class="btn" data-close="statsModal">Close</button>
-    </div>
-    <div class="stat-row" id="lifeStatsRow"></div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
-      <strong>Deduplication Memory:</strong> <span id="seenCountTxt">0</span> subtopics tracked for the selected chapter (sent to AI so it avoids repeats).
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn" id="btnResetSubtopics">Reset Seen Subtopics for Chapter</button>
-      <button class="btn" id="btnResetAllStats" style="color:var(--wrong-text);">Reset All Stats</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function() {
-  const CHAPTERS = [
-    // QUANT (30)
-    ['q_numsys','Quant','Number System (Divisibility, Unit Digit, Remainders, Factors)'],
-    ['q_bases','Quant','Number Base Systems (Binary, Octal, Decimal, Hex)'],
-    ['q_hcflcm','Quant','HCF and LCM'],
-    ['q_simp','Quant','Simplification & Approximation (BODMAS)'],
-    ['q_surds','Quant','Surds and Indices'],
-    ['q_perc','Quant','Percentages'],
-    ['q_ratio','Quant','Ratio and Proportion'],
-    ['q_avg','Quant','Averages'],
-    ['q_ages','Quant','Problems on Ages'],
-    ['q_part','Quant','Partnership'],
-    ['q_pld','Quant','Profit, Loss, and Discount'],
-    ['q_si','Quant','Simple Interest'],
-    ['q_ci','Quant','Compound Interest'],
-    ['q_mix','Quant','Mixtures and Alligations'],
-    ['q_tw','Quant','Time and Work'],
-    ['q_pipes','Quant','Pipes and Cisterns'],
-    ['q_tsd','Quant','Time, Speed, and Distance'],
-    ['q_trains','Quant','Problems on Trains'],
-    ['q_boats','Quant','Boats and Streams'],
-    ['q_linear','Quant','Linear Equations'],
-    ['q_quad','Quant','Quadratic Equations'],
-    ['q_ineq','Quant','Inequalities'],
-    ['q_mens2d','Quant','Mensuration 2D (Area and Perimeter)'],
-    ['q_mens3d','Quant','Mensuration 3D (Surface Area and Volume)'],
-    ['q_geom','Quant','Geometry (Lines, Angles, Triangles, Circles)'],
-    ['q_trig','Quant','Trigonometry and Heights & Distances'],
-    ['q_pnc','Quant','Permutation and Combination'],
-    ['q_prob','Quant','Probability'],
-    ['q_log','Quant','Logarithms'],
-    ['q_di','Quant','Data Interpretation (Tables, Ratios, Percentages)'],
-    // REASONING (29)
-    ['r_numser','Reasoning','Number Series'],
-    ['r_alpha','Reasoning','Alphabet and Alphanumeric Series'],
-    ['r_coding','Reasoning','Coding-Decoding'],
-    ['r_analogy','Reasoning','Analogy (Word, Number, Letter)'],
-    ['r_class','Reasoning','Classification (Odd One Out)'],
-    ['r_blood','Reasoning','Blood Relations'],
-    ['r_dir','Reasoning','Direction Sense Test'],
-    ['r_rank','Reasoning','Order and Ranking'],
-    ['r_seat','Reasoning','Seating Arrangement (Linear, Circular, Square)'],
-    ['r_puzzle','Reasoning','Puzzles (Floor, Box, Day/Month-based)'],
-    ['r_syll','Reasoning','Syllogism'],
-    ['r_cineq','Reasoning','Coded Inequalities'],
-    ['r_inout','Reasoning','Input-Output'],
-    ['r_ds','Reasoning','Data Sufficiency'],
-    ['r_venn','Reasoning','Venn Diagrams'],
-    ['r_clock','Reasoning','Clocks'],
-    ['r_cal','Reasoning','Calendars'],
-    ['r_mathop','Reasoning','Mathematical Operations'],
-    ['r_conc','Reasoning','Statement and Conclusions'],
-    ['r_assump','Reasoning','Statement and Assumptions'],
-    ['r_arg','Reasoning','Statement and Arguments'],
-    ['r_coa','Reasoning','Course of Action'],
-    ['r_cause','Reasoning','Cause and Effect'],
-    ['r_mirror','Reasoning','Mirror and Water Images'],
-    ['r_paper','Reasoning','Paper Folding and Cutting'],
-    ['r_embed','Reasoning','Embedded Figures'],
-    ['r_figser','Reasoning','Figure Completion and Figure Series'],
-    ['r_dice','Reasoning','Cubes and Dice'],
-    ['r_count','Reasoning','Counting of Figures'],
-    // GK & POLITY (20)
-    ['gk_history','GK','Indian History (Ancient, Medieval & Modern)'],
-    ['gk_indgeo','GK','Indian Geography (Rivers, Dams, Passes, Transport)'],
-    ['gk_worldgeo','GK','World Geography (Straits, Canals, Peaks, Grasslands)'],
-    ['g_capcur','GK','Country, Capitals and Currencies'],
-    ['gk_polity','GK','Indian Polity & Constitution (Articles, Amendments, Bodies)'],
-    ['gk_economy','GK','Indian Economy & Banking Awareness'],
-    ['gk_physics','GK','General Science: Physics'],
-    ['gk_chem','GK','General Science: Chemistry'],
-    ['gk_bio','GK','General Science: Biology'],
-    ['gk_env','GK','Environment and Ecology'],
-    ['gk_art','GK','Indian Art and Culture'],
-    ['gk_sports','GK','Sports and Games'],
-    ['gk_orgs','GK','Important Organisations & Institutions'],
-    ['gk_defence','GK','Indian Defence'],
-    ['gk_space','GK','Space and Astronomy'],
-    ['gk_awards','GK','Awards and Honours'],
-    ['gk_books','GK','Books and Authors'],
-    ['gk_days','GK','Important Days and Dates'],
-    ['gk_misc','GK','Miscellaneous Static GK & Census 2011'],
-    ['gk_comp','GK','Computer Awareness'],
-    // PUNJAB EXAMS (3)
-    ['pb_punjabi','Punjab','ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਤੇ ਗੁਰਮੁਖੀ ਲਿਪੀ (Punjabi Grammar)'],
-    ['pb_vocab','Punjab','ਪੰਜਾਬੀ ਮੁਹਾਵਰੇ, ਅਖਾਣ ਤੇ ਸ਼ਬਦਾਵਲੀ (Punjabi Vocab)'],
-    ['pb_gk','Punjab','Punjab GK (Sikh History, Rivers, 23 Districts & Culture)']
-  ];
-
-  // Built-in Eduquity-pattern starter demo (no bracket hints!)
-  const STARTER_QUIZ = [
-    {
-      subtopic: "Multi-Statement Constitutional Bodies",
-      question: "Consider the following statements regarding Constitutional Bodies in India:\nStatement I: The Finance Commission is constituted by the President every five years under Article 280.\nStatement II: The Comptroller and Auditor General (CAG) submits audit reports of the Union directly to the Prime Minister.\n\nWhich of the statements given above is/are correct?",
-      hint: "Verify who receives CAG reports under Article 151.",
-      options: [
-        { text: "Only Statement I is correct", isCorrect: true, rationale: "Article 280 provides for the Finance Commission every 5 years; under Article 151, CAG submits Union reports to the President, not the Prime Minister." },
-        { text: "Only Statement II is correct", isCorrect: false, rationale: "CAG reports are laid before Parliament through the President, not submitted to the Prime Minister." },
-        { text: "Both Statement I and Statement II are correct", isCorrect: false, rationale: "Statement II fails because the President—not the PM—receives CAG audit reports." },
-        { text: "Neither Statement I nor Statement II is correct", isCorrect: false, rationale: "Statement I is factually accurate under Article 280." }
-      ]
-    },
-    {
-      subtopic: "Semicircle Perimeter to Area",
-      question: "A wire is bent to form a semicircle whose total perimeter is 72 cm. What is the area of this semicircle? (Take π = 22/7)",
-      hint: "Remember that a closed semicircle's perimeter includes both the curved arc and the straight diameter.",
-      options: [
-        { text: "308 cm²", isCorrect: true, rationale: "Perimeter = πr + 2r = (36/7)r = 72 → r = 14 cm. Area = ½ × (22/7) × 14² = 308 cm²." },
-        { text: "616 cm²", isCorrect: false, rationale: "Computes the full circle area πr² instead of half for a semicircle." },
-        { text: "829.8 cm²", isCorrect: false, rationale: "Sets πr = 72, forgetting to include the diameter (+2r) in the semicircle perimeter." },
-        { text: "154 cm²", isCorrect: false, rationale: "Divides the circle area by 4 (quarter-circle) instead of by 2." }
-      ]
-    },
-    {
-      subtopic: "Either-Or Syllogism",
-      question: "Read the given statements and conclusions carefully:\nStatements:\n1. Some sensors are chips.\n2. Some chips are batteries.\nConclusions:\nI. Some sensors are batteries.\nII. No sensor is a battery.",
-      hint: "Check whether both conclusions are individually uncertain and form a complementary pair.",
-      options: [
-        { text: "Either Conclusion I or II follows", isCorrect: true, rationale: "Both statements are 'Some', giving no definite link between sensors and batteries; since both conclusions share the same terms and form a Some + No pair, Either I or II follows." },
-        { text: "Both Conclusion I and II follow", isCorrect: false, rationale: "Two contradictory statements ('Some' and 'No') cannot both be simultaneously true." },
-        { text: "Only Conclusion I follows", isCorrect: false, rationale: "'Some A are B' and 'Some B are C' do not force A and C to overlap." },
-        { text: "Neither Conclusion I nor II follows", isCorrect: false, rationale: "Misses the mandatory complementary Either-Or rule for 'Some + No'." }
-      ]
-    },
-    {
-      subtopic: "ਗੁਰਮੁਖੀ ਵਿਅੰਜਨ ਤੇ ਲਗਾਖਰ",
-      question: "ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਨੁਸਾਰ ਹੇਠ ਲਿਖਿਆਂ ਵਿੱਚੋਂ ਕਿਹੜਾ ਜੁੱਟ ਸਹੀ ਨਹੀਂ ਹੈ?",
-      hint: "ਗੁਰਮੁਖੀ ਵਿੱਚ ਲਗਾਖਰਾਂ ਅਤੇ ਦੁੱਤ ਅੱਖਰਾਂ ਦੀ ਵੱਖ-ਵੱਖ ਪਛਾਣ ਯਾਦ ਕਰੋ।",
-      options: [
-        { text: "ਲਗਾਖਰ — ੳ, ਅ, ੲ", isCorrect: true, rationale: "ੳ, ਅ, ੲ ਸਵਰ-ਵਾਹਕ ਅੱਖਰ ਹਨ; ਲਗਾਖਰ ਕੇਵਲ ਬਿੰਦੀ, ਟਿੱਪੀ ਅਤੇ ਅੱਧਕ ਹਨ। ਇਸ ਲਈ ਇਹ ਜੁੱਟ ਗਲਤ ਹੈ।" },
-        { text: "ਦੁੱਤ ਅੱਖਰ — ਹ, ਰ, ਵ", isCorrect: false, rationale: "ਇਹ ਬਿਲਕੁਲ ਸਹੀ ਜੁੱਟ ਹੈ ਕਿਉਂਕਿ ਹ, ਰ, ਵ ਦੂਜੇ ਅੱਖਰਾਂ ਦੇ ਪੈਰ ਵਿੱਚ ਪੈਂਦੇ ਹਨ।" },
-        { text: "ਨਾਸਿਕੀ ਵਿਅੰਜਨ — ਞ, ਙ, ਣ, ਨ, ਮ", isCorrect: false, rationale: "ਇਹ ਪੰਜੇ ਨਾਸਿਕੀ ਵਿਅੰਜਨ ਹਨ ਜੋ ਨੱਕ ਰਾਹੀਂ ਉਚਾਰੇ ਜਾਂਦੇ ਹਨ।" },
-        { text: "ਸਵਰ-ਵਾਹਕ — ੳ, ਅ, ੲ", isCorrect: false, rationale: "ਗੁਰਮੁਖੀ ਵਿੱਚ ਇਹ ਤਿੰਨੇ ਸਵਰ-ਵਾਹਕ ਅੱਖਰ ਬਿਲਕੁਲ ਸਹੀ ਹਨ।" }
-      ]
-    }
-  ];
-
-  // PERSISTENT STORAGE
-  const KEY_CFG = 'eduquity_ai_cfg_v1';
-  const KEY_DATA = 'eduquity_ai_data_v1';
-  let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || 'null') || {
-    provider: 'gemini',
-    model: 'gemini-3.8-flash',
-    endpoint: '',
-    apiKey: ''
-  };
-  let store = JSON.parse(localStorage.getItem(KEY_DATA) || 'null') || {
-    vault: {},          // { chapId: [questions...] }
-    seenSubtopics: {},  // { chapId: [subtopics...] }
-    stats: { solved: 0, correct: 0, totalSec: 0 }
-  };
-  const saveCfg = () => localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
-  const saveStore = () => localStorage.setItem(KEY_DATA, JSON.stringify(store));
-
-  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
-
-  // QUIZ STATE
-  let quizData = [...STARTER_QUIZ];
-  let current = 0, score = 0, answered = false, qSec = 0;
-  const letters = ['A', 'B', 'C', 'D'];
-  const app = document.getElementById('app');
-
-  setInterval(() => {
-    if (!answered && current < quizData.length) qSec++;
-  }, 1000);
-
-  // POPULATE CHAPTER DROPDOWN
-  function populateChapters() {
-    const cat = document.getElementById('catSelect').value;
-    const sel = document.getElementById('chapSelect');
-    const prev = sel.value;
-    const list = CHAPTERS.filter(c => cat === 'ALL' || c[1] === cat);
-    sel.innerHTML = list.map(c => {
-      const cnt = (store.vault[c[0]] || []).length;
-      return `<option value="${c[0]}">[${c[1]}] ${c[2]}${cnt ? ` (${cnt} saved)` : ''}</option>`;
-    }).join('');
-    if (list.some(c => c[0] === prev)) sel.value = prev;
-    updateVaultBadge();
-  }
-
-  function updateVaultBadge() {
-    const cid = document.getElementById('chapSelect').value;
-    document.getElementById('vaultCount').textContent = (store.vault[cid] || []).length;
-    const pill = document.getElementById('keyStatusPill');
-    if (cfg.apiKey && cfg.apiKey.trim().length > 8) {
-      pill.textContent = `${cfg.provider.toUpperCase()} Ready`;
-      pill.className = 'pill ai-on';
-    } else {
-      pill.textContent = 'No API Key';
-      pill.className = 'pill';
-    }
-  }
-
-  // RENDER QUIZ (Exact Interactive Quiz UI Architecture)
-  function renderQuestion() {
-    if (!quizData || !quizData.length) {
-      app.innerHTML = `<div class="summary"><p>No questions loaded yet. Tap <strong>✨ Generate Fresh AI Quiz</strong> or <strong>⚡ Starter Demo</strong>.</p></div>`;
-      return;
-    }
-    answered = false;
-    qSec = 0;
-    const q = quizData[current];
-    const pct = (current / quizData.length) * 100;
-
-    app.innerHTML = `
-      <div class="header">
-        <span>Question ${current + 1} of ${quizData.length}</span>
-        <span>Score: ${score}</span>
-      </div>
-      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-      ${q.subtopic ? `<div class="subtopic-tag">${esc(q.subtopic)}</div>` : ''}
-      <div class="question-text">${esc(q.question)}</div>
-      ${q.hint ? `<button class="hint-toggle" id="hintBtn">Show Hint</button>
-      <div class="hint-box" id="hintBox">${esc(q.hint)}</div>` : ''}
-      <div class="options" id="optionsList">
-        ${q.options.map((opt, idx) => `
-          <button class="option-btn" data-idx="${idx}">
-            <div class="option-header">
-              <span class="badge">${letters[idx]}</span>
-              <span>${esc(opt.text)}</span>
+    <!-- TAB 1: TOPIC & CUSTOM DRILL -->
+    <div id="tab-topic" class="grid-2col">
+      <div class="glass-panel">
+        <h2 style="font-size:1.15rem;margin-bottom:12px;">Generate Topic or Subsection Drill</h2>
+        <form id="topic-form" novalidate>
+          <div class="form-group">
+            <label for="ai-topic">Subject / Topic / Exact Subsection (type anything or pick from tracker →)</label>
+            <input type="text" id="ai-topic" class="form-control" required placeholder="e.g., Squares ending with 5, Error Spotting, OSI Model, Polity Art 352-360, ਪੰਜਾਬੀ ਵਿਆਕਰਨ">
+          </div>
+          <div class="form-group">
+            <label for="ai-constraints">Constraints / Sub-rules (optional)</label>
+            <input type="text" id="ai-constraints" class="form-control" placeholder="e.g., Two-digit only, Eduquity multi-statement, Gurmukhi script">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label for="ai-diff">Difficulty</label>
+              <select id="ai-diff" class="form-control">
+                <option value="easy">Easy (MTS / Prelims)</option>
+                <option value="medium" selected>Medium (CGL T1 / Clerk)</option>
+                <option value="hard">Hard (CGL T2 / PO Mains)</option>
+                <option value="mixed">Mixed (Eduquity 2026)</option>
+              </select>
             </div>
-            <div class="rationale">${esc(opt.rationale)}</div>
-          </button>
-        `).join('')}
-      </div>
-      <div class="footer">
-        <button class="next-btn" id="nextBtn">${current === quizData.length - 1 ? 'See Results' : 'Next Question'}</button>
-      </div>
-    `;
-  }
-
-  function renderSummary() {
-    const acc = Math.round((score / quizData.length) * 100);
-    app.innerHTML = `
-      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
-      <div class="summary">
-        <div>Quiz Complete</div>
-        <div class="score-big">${score} / ${quizData.length}</div>
-        <p style="color:var(--muted)">Accuracy: ${acc}%</p>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
-          <button class="btn btn-primary" id="btnGenNextFromSummary">✨ Generate Next Fresh Batch</button>
-          <button class="btn" id="btnRestartQuiz">Retry This Batch</button>
+            <div class="form-group">
+              <label for="ai-style">Question Style</label>
+              <select id="ai-style" class="form-control">
+                <option value="standard">Standard Exam MCQ</option>
+                <option value="eduquity">Eduquity Conceptual / Statement</option>
+                <option value="speed-drill">Fast Mental Math Drill</option>
+                <option value="case-study">Table DI / Comprehension</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" id="count-wrap">
+            <label for="ai-count">Questions (5–100): <strong id="ai-count-val">10</strong></label>
+            <input type="range" id="ai-count" class="form-control" min="5" max="100" value="10">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;font-size:0.86rem;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="ai-tricks-cb" checked> Include shortcut / trick in explanations
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="ai-unlimited-cb"> Unlimited Continuous Mode (loads 15 at a time)
+            </label>
+          </div>
+          <button type="submit" id="ai-gen-btn" class="btn btn-primary" style="width:100%;">✨ Generate Questions</button>
+        </form>
+        <div id="gen-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
+          <span class="spinner"></span><span id="gen-progress">Generating...</span>
         </div>
       </div>
-    `;
-  }
 
-  // BUILD EDUQUITY 2026 SYSTEM PROMPT
-  function buildPrompt(chap, mode, count) {
-    const [cid, cat, cname] = chap;
-    const seen = (store.seenSubtopics[cid] || []).slice(-35);
-    const isPunjabiLang = cid === 'pb_punjabi' || cid === 'pb_vocab';
+      <div>
+        <div class="glass-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:1.05rem;">📚 Tracked Topics &amp; Syllabus</h3>
+            <button id="reset-tracker-btn" class="btn btn-secondary btn-sm">Reset Stats</button>
+          </div>
+          <div class="cat-pills" id="tracker-cats">
+            <button class="cat-pill active" data-cat="ALL">All</button>
+            <button class="cat-pill" data-cat="Quant">Quant</button>
+            <button class="cat-pill" data-cat="Reasoning">Reasoning</button>
+            <button class="cat-pill" data-cat="English">English</button>
+            <button class="cat-pill" data-cat="GK & GA">GK &amp; GA</button>
+            <button class="cat-pill" data-cat="Computer">Computer</button>
+            <button class="cat-pill" data-cat="Punjab">Punjab</button>
+            <button class="cat-pill" data-cat="Custom">Custom</button>
+          </div>
+          <input type="text" id="tracker-search" class="form-control" placeholder="Search or filter tracked topics..." style="margin-bottom:8px;padding:7px 10px;font-size:0.85rem;">
+          <div class="topic-list" id="topic-list"></div>
+        </div>
 
-    return `You are an expert Indian competitive-exam question setter creating questions strictly for the NEW Eduquity Career Technologies pattern (SSC CGL/CHSL/MTS 2025-2026), Banking (IBPS/SBI), Railway (RRB), and Punjab Govt Exams (PSSSB/PPSC).
+        <div class="glass-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:1.02rem;">💾 Saved Sets (Max 5)</h3>
+            <button id="import-json-btn" class="btn btn-secondary btn-sm">📥 Import JSON</button>
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+          </div>
+          <div id="saved-sets-list"></div>
+        </div>
+      </div>
+    </div>
 
-Generate a JSON object with a "questions" array of exactly ${count} fresh, non-repetitive multiple-choice questions for:
-- Category: ${cat}
-- Chapter: "${cname}"
-- Difficulty / Pattern: ${mode}
+    <!-- TAB 2: FULL MOCK EXAM -->
+    <div id="tab-mock" class="glass-panel hidden">
+      <h2 style="font-size:1.15rem;margin-bottom:6px;">📝 Full Syllabus Mock Exam Generator</h2>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Generates section-by-section with official marking schemes and section-wise result breakdown.</p>
+      <div id="mock-presets-grid" class="grid-2col" style="grid-template-columns:1fr 1fr;gap:10px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
+          <input type="checkbox" id="mock-half-cb"> Quick Half-Length Mock (40 Qs / 25 min — faster generation)
+        </label>
+        <button id="start-mock-gen-btn" class="btn btn-primary">🚀 Generate Full Mock</button>
+      </div>
+      <div id="mock-loader" class="hidden" style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:0.88rem;">
+        <span class="spinner"></span><span id="mock-progress">Preparing mock sections...</span>
+      </div>
+    </div>
 
-CRITICAL QUALITY & EDUQUITY PATTERN RULES:
-1. NO BRACKET HINTS: Never put hints, clues, or formulas inside parentheses inside the question text (only specify "Take π = 22/7" if needed for circles/cylinders).
-2. SUB-TOPIC VARIETY: Internally choose ${count} completely distinct sub-topics/archetypes within "${cname}". Do NOT repeat the same formula, scenario, or question structure twice.
-${seen.length ? `3. AVOID THESE ALREADY-SEEN SUBTOPICS (pick different angles/subtopics): ${JSON.stringify(seen)}` : '3. Cover diverse subtopics across the chapter.'}
-4. EDUQUITY EXAM STYLE:
-   - If Category is GK/Polity/History/Geography/Science/Punjab GK: Prioritize conceptual depth, Statement I & Statement II, "Which of the following pairs is/are correctly matched?", or chronological/cause-effect questions instead of shallow 1-line rote trivia.
-   - If Category is Quant or Reasoning: Mix forward solving, reverse solving (finding a dimension from area/total), and multi-step word problems with clean exam-friendly numbers that cancel neatly without a calculator.
-   ${isPunjabiLang ? '- MANDATORY LANGUAGE: Write the entire question, hint, all 4 option texts, and all 4 rationales in pure, accurate Punjabi (Gurmukhi script — ਪੰਜਾਬੀ) suitable for PSSSB Paper-A.' : ''}
-5. HINTS & MISCONCEPTION RATIONALES:
-   - "hint": 1 short sentence (max 15 words) giving a strategic nudge WITHOUT revealing numbers or the answer.
-   - "options": Exactly 4 options (bare value/phrase in "text", exactly 1 with "isCorrect": true).
-   - "rationale" (required on ALL 4 options):
-     * For the correct option: Crisp 1-2 sentence proof/shortcut.
-     * For EACH wrong option: Name the exact student mistake or trap that leads to that distractor.
+    <!-- TAB 3: DESCRIPTIVE (PYQ FIRST -> SIMILAR QUESTION) -->
+    <div id="tab-desc" class="glass-panel hidden">
+      <h2 style="font-size:1.15rem;margin-bottom:6px;">✍️ Descriptive Practice (PYQ → Similar Question)</h2>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Step 1: System finds a real Previous Year Question (PYQ). Step 2: Forms a brand-new similar question (not the same) &amp; evaluates your answer.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;">
+        <div class="form-group" style="margin:0;">
+          <label for="desc-exam">Target Exam</label>
+          <select id="desc-exam" class="form-control">
+            <option value="IBPS / SBI PO Mains Descriptive">IBPS / SBI PO Mains</option>
+            <option value="SSC CGL / CHSL Descriptive">SSC Descriptive</option>
+            <option value="PPSC / State PCS Mains">PPSC / State PCS</option>
+            <option value="PSSSB / Punjab Govt Descriptive">PSSSB / Punjab Govt</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="desc-type">Task Type</label>
+          <select id="desc-type" class="form-control">
+            <option value="Essay">Essay Writing (250 words)</option>
+            <option value="Formal Letter">Formal Letter (150 words)</option>
+            <option value="Informal Letter">Informal Letter (150 words)</option>
+            <option value="Precis">Precis Writing (1/3rd length)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="desc-theme">Theme / Issue (optional)</label>
+          <input type="text" id="desc-theme" class="form-control" placeholder="e.g., Digital Banking, AI & Jobs, Environment">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="desc-gen-btn" class="btn btn-primary">🔍 Find PYQ &amp; Create Similar Question</button>
+        <span id="desc-loader" class="hidden" style="font-size:0.86rem;display:inline-flex;align-items:center;gap:8px;"><span class="spinner"></span> Finding PYQ &amp; drafting similar prompt...</span>
+      </div>
 
-Return ONLY valid JSON matching:
-{
-  "questions": [
-    {
-      "subtopic": "Distinct subtopic name",
-      "question": "Question text",
-      "hint": "One-sentence hint",
-      "options": [
-        { "text": "Option 1", "isCorrect": false, "rationale": "Exact trap..." },
-        { "text": "Option 2", "isCorrect": true, "rationale": "Exact proof..." },
-        { "text": "Option 3", "isCorrect": false, "rationale": "Exact trap..." },
-        { "text": "Option 4", "isCorrect": false, "rationale": "Exact trap..." }
-      ]
-    }
-  ]
-}`;
-  }
+      <div id="desc-workspace" class="hidden" style="margin-top:18px;">
+        <div class="pyq-box">
+          <div style="font-size:0.76rem;font-weight:700;color:var(--warning);text-transform:uppercase;margin-bottom:4px;">📌 Step 1: Reference PYQ Found (<span id="desc-pyq-meta"></span>)</div>
+          <div id="desc-pyq-text" style="font-size:0.9rem;"></div>
+        </div>
+        <div class="sim-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="color:var(--accent);">✍️ Step 2: Your Similar Question (Fresh — Not Same)</strong>
+            <span id="desc-limit-badge" class="pill">Limit: 250 words</span>
+          </div>
+          <div id="desc-sim-prompt" style="font-weight:600;white-space:pre-line;"></div>
+          <div id="desc-passage" class="hidden" style="margin-top:10px;padding:10px;background:var(--bg-card);border-radius:8px;font-size:0.88rem;border:1px solid var(--border);"></div>
+        </div>
 
-  function sanitizeBatch(raw) {
-    let txt = String(raw || '').trim();
-    txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-    const parsed = JSON.parse(txt);
-    const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-    return arr.filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4 && q.options.some(o => o.isCorrect))
-      .map(q => ({
-        subtopic: String(q.subtopic || 'Concept Drill'),
-        question: String(q.question),
-        hint: String(q.hint || ''),
-        options: shuffle(q.options.map(o => ({
-          text: String(o.text ?? ''),
-          isCorrect: !!o.isCorrect,
-          rationale: String(o.rationale || (o.isCorrect ? 'Correct answer.' : 'Incorrect choice.'))
-        })))
-      }));
-  }
+        <textarea id="desc-answer" class="form-control" rows="10" placeholder="Write your response here..."></textarea>
+        <div class="word-bar">
+          <span>Word Count: <strong id="desc-wc">0</strong> words</span>
+          <span>Time: <strong id="desc-timer">00:00</strong></span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="desc-eval-btn" class="btn btn-success">📊 Submit &amp; Evaluate with AI</button>
+          <span id="desc-eval-loader" class="hidden" style="font-size:0.86rem;display:inline-flex;align-items:center;gap:8px;"><span class="spinner"></span> Grading &amp; generating model answer...</span>
+        </div>
+        <div id="desc-eval-result" class="eval-box hidden"></div>
+      </div>
+    </div>
+  </section>
 
-  async function callAI(prompt) {
-    const key = (cfg.apiKey || '').trim();
-    if (!key) throw new Error('No API key set. Tap ⚙️ AI Key to add a free Gemini or Groq key.');
+  <!-- PREVIEW VIEW -->
+  <section id="preview-view" class="view-container">
+    <div class="glass-panel">
+      <h2 style="margin-bottom:12px;">Review Exam Set</h2>
+      <div class="stat-row">
+        <div class="stat-box"><div class="num" id="pv-total">0</div><div class="lbl">Questions</div></div>
+        <div class="stat-box"><div class="num" id="pv-matched">0</div><div class="lbl">Keys Ready</div></div>
+        <div class="stat-box"><div class="num" id="pv-missing" style="color:var(--warning);">0</div><div class="lbl">Missing Keys</div></div>
+        <div class="stat-box"><div class="num" id="pv-dups" style="color:var(--error);">0</div><div class="lbl">Duplicates</div></div>
+      </div>
+      <div id="pv-list" class="edit-list"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <button id="pv-add-btn" class="btn btn-secondary btn-sm">➕ Add Q</button>
+        <button id="pv-solve-btn" class="btn btn-primary btn-sm">✨ Auto-Solve</button>
+        <button id="pv-export-btn" class="btn btn-secondary btn-sm">💾 Export JSON</button>
+        <div style="display:flex;gap:6px;margin-left:auto;">
+          <input type="text" id="save-name" class="form-control" placeholder="Set Name" style="width:140px;padding:5px 10px;">
+          <button id="pv-save-btn" class="btn btn-secondary btn-sm">Save</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--border);padding-top:14px;">
+        <div class="form-group">
+          <label for="exam-mins">Duration (minutes)</label>
+          <input type="number" id="exam-mins" class="form-control" value="30" min="1" max="180">
+          <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;"><input type="checkbox" id="exam-untimed"> Untimed Mode</label>
+        </div>
+        <div class="form-group">
+          <label for="exam-scheme">Marking Scheme</label>
+          <select id="exam-scheme" class="form-control">
+            <option value="1_0">+1 / 0 (No Negative)</option>
+            <option value="1_0.25">+1 / −0.25 (Banking / PSSSB)</option>
+            <option value="1_0.33">+1 / −0.33 (RRB NTPC)</option>
+            <option value="2_0.5">+2 / −0.5 (SSC CGL Tier-1)</option>
+            <option value="2_1">+2 / −1</option>
+            <option value="4_1">+4 / −1</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.84rem;margin-bottom:14px;color:var(--text-secondary);">
+        <label><input type="checkbox" id="rule-revisit" checked> Allow revisiting</label>
+        <label><input type="checkbox" id="rule-change" checked> Allow changing after lock</label>
+        <label><input type="checkbox" id="rule-review" checked> Allow Mark for Review</label>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <button id="pv-back-btn" class="btn btn-secondary">Back</button>
+        <button id="pv-start-btn" class="btn btn-success" style="padding:10px 28px;">Start Exam ➔</button>
+      </div>
+    </div>
+  </section>
 
-    if (cfg.provider === 'gemini') {
-      const model = (cfg.model || 'gemini-3.8-flash').trim();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.8,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                questions: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      subtopic: { type: 'STRING' },
-                      question: { type: 'STRING' },
-                      hint: { type: 'STRING' },
-                      options: {
-                        type: 'ARRAY',
-                        items: {
-                          type: 'OBJECT',
-                          properties: {
-                            text: { type: 'STRING' },
-                            isCorrect: { type: 'BOOLEAN' },
-                            rationale: { type: 'STRING' }
-                          },
-                          required: ['text', 'isCorrect', 'rationale']
-                        }
-                      }
-                    },
-                    required: ['subtopic', 'question', 'hint', 'options']
-                  }
-                }
-              },
-              required: ['questions']
-            }
-          }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('Empty response from Gemini.');
-      return sanitizeBatch(text);
-    }
+  <!-- EXAM VIEW -->
+  <section id="exam-view" class="view-container">
+    <div class="test-layout">
+      <aside>
+        <div class="glass-panel" style="padding:16px;">
+          <div class="timer-box" id="exam-timer-box">⏱️ <span id="exam-timer-txt">30:00</span></div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <button id="pause-btn" class="btn btn-secondary btn-sm" style="flex:1;">Pause</button>
+            <button id="resume-btn" class="btn btn-success btn-sm hidden" style="flex:1;">Resume</button>
+          </div>
+          <div class="progress-outer"><div class="progress-inner" id="exam-prog-bar"></div></div>
+          <div id="exam-prog-txt" style="font-size:0.8rem;color:var(--text-secondary);text-align:center;">Answered 0 of 0</div>
+          <div class="nav-grid" id="exam-nav"></div>
+          <div id="cont-panel" class="hidden" style="margin-bottom:10px;font-size:0.8rem;">
+            <span id="cont-status">Continuous mode active</span>
+            <button id="cont-stop-btn" class="btn btn-danger btn-sm" style="width:100%;margin-top:6px;">Stop Background Loading</button>
+          </div>
 
-    // Groq / OpenAI / Custom OpenAI-compatible
-    let endpoint = 'https://api.groq.com/openai/v1/chat/completions';
-    if (cfg.provider === 'openai') endpoint = 'https://api.openai.com/v1/chat/completions';
-    if (cfg.provider === 'custom' && cfg.endpoint) endpoint = cfg.endpoint.trim();
+          <details class="clean-det">
+            <summary>✨ Lifelines (50-50 / Expert / Flip)</summary>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+              <button id="life-5050" class="btn btn-secondary btn-sm">🌓 50-50</button>
+              <button id="life-expert" class="btn btn-secondary btn-sm">🧠 Expert</button>
+              <button id="life-flip" class="btn btn-secondary btn-sm">🔄 Flip</button>
+            </div>
+          </details>
 
-    const model = (cfg.model || (cfg.provider === 'groq' ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini')).trim();
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${key}`
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.8,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: 'Return ONLY valid raw JSON matching the schema.' },
-          { role: 'user', content: prompt }
-        ]
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `API HTTP ${res.status}`);
-    const text = data.choices?.[0]?.message?.content;
-    if (!text) throw new Error('Empty response from AI provider.');
-    return sanitizeBatch(text);
-  }
+          <details class="clean-det">
+            <summary>📝 Rough Sheet</summary>
+            <textarea id="rough-sheet" class="form-control" rows="4" style="margin-top:8px;font-family:monospace;font-size:0.82rem;" placeholder="Rough calculations..."></textarea>
+          </details>
 
-  async function generateQuiz() {
-    const cid = document.getElementById('chapSelect').value;
-    const chap = CHAPTERS.find(c => c[0] === cid) || CHAPTERS[0];
-    const mode = document.getElementById('modeSelect').value;
-    const count = Number(document.getElementById('countSelect').value);
-    const btn = document.getElementById('btnGenAI');
-    const st = document.getElementById('genStatus');
+          <button id="submit-trigger" class="btn btn-danger" style="width:100%;margin-top:14px;">Submit Exam</button>
+        </div>
+      </aside>
 
-    btn.disabled = true;
-    btn.textContent = '⏳ Generating...';
-    st.className = 'status-msg';
-    st.textContent = `Generating ${count} Eduquity-pattern questions for ${chap[2]}...`;
+      <div class="glass-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="q-badge" class="pill">Question 1</span>
+            <span id="q-sec-badge" class="pill hidden"></span>
+            <span id="q-time-badge" class="pill">⏱️ 0s</span>
+            <span id="q-lock-badge" class="pill ok hidden">🔒 Locked</span>
+          </div>
+          <button id="flag-btn" class="btn btn-secondary btn-sm">🚩 Flag</button>
+        </div>
+        <div id="q-text" style="font-size:1.1rem;font-weight:500;margin-bottom:18px;"></div>
+        <div id="q-options"></div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px dashed var(--border);">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="clear-ans-btn" class="btn btn-secondary btn-sm">Clear</button>
+            <button id="review-next-btn" class="btn btn-warn btn-sm">🚩 Review &amp; Next</button>
+          </div>
+          <button id="lock-next-btn" class="btn btn-success btn-sm">🔒 Lock &amp; Next</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button id="prev-q-btn" class="btn btn-secondary btn-sm">← Previous</button>
+          <button id="next-q-btn" class="btn btn-secondary btn-sm">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    try {
-      const qs = await callAI(buildPrompt(chap, mode, count));
-      if (!qs.length) throw new Error('AI returned 0 valid questions. Try again.');
+  <!-- RESULTS VIEW -->
+  <section id="results-view" class="view-container">
+    <div class="grid-2col" style="grid-template-columns:300px 1fr;">
+      <aside class="glass-panel" style="text-align:center;">
+        <h3>Exam Summary</h3>
+        <div id="res-pct" style="font-size:2.6rem;font-weight:800;color:var(--accent);margin:8px 0;">0%</div>
+        <div id="res-frac" style="color:var(--text-secondary);margin-bottom:10px;">0 / 0</div>
+        <div id="res-banner" class="pill ok" style="margin-bottom:14px;">PASSED</div>
+        <div class="stat-row" style="grid-template-columns:1fr 1fr;">
+          <div class="stat-box"><div class="num" id="res-ok" style="color:var(--success);">0</div><div class="lbl">Correct</div></div>
+          <div class="stat-box"><div class="num" id="res-bad" style="color:var(--error);">0</div><div class="lbl">Wrong</div></div>
+          <div class="stat-box"><div class="num" id="res-skip" style="color:var(--text-muted);">0</div><div class="lbl">Skipped</div></div>
+          <div class="stat-box"><div class="num" id="res-acc">0%</div><div class="lbl">Accuracy</div></div>
+          <div class="stat-box" style="grid-column:span 2;"><div class="num" id="res-marks" style="font-size:1.1rem;">0 / 0</div><div class="lbl" id="res-marks-lbl">Net Marks</div></div>
+        </div>
+        <div id="res-time" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;"></div>
+        <div id="res-sections" style="text-align:left;font-size:0.82rem;margin-bottom:14px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="retake-btn" class="btn btn-secondary">Retake</button>
+          <button id="new-exam-btn" class="btn btn-primary">New Exam</button>
+        </div>
+      </aside>
 
-      // Save to offline vault & seenSubtopics
-      if (!store.vault[cid]) store.vault[cid] = [];
-      store.vault[cid] = [...qs, ...store.vault[cid]].slice(0, 80);
-      if (!store.seenSubtopics[cid]) store.seenSubtopics[cid] = [];
-      qs.forEach(q => {
-        if (q.subtopic && !store.seenSubtopics[cid].includes(q.subtopic)) {
-          store.seenSubtopics[cid].push(q.subtopic);
-        }
-      });
-      if (store.seenSubtopics[cid].length > 50) store.seenSubtopics[cid] = store.seenSubtopics[cid].slice(-50);
-      saveStore();
-      populateChapters();
+      <div class="glass-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <h3>Detailed Review</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="res-filter" class="form-control" style="width:auto;padding:5px 10px;">
+              <option value="all">All</option>
+              <option value="incorrect">Wrong Only</option>
+              <option value="correct">Correct Only</option>
+              <option value="skipped">Skipped Only</option>
+            </select>
+            <button id="exp-json-btn" class="btn btn-secondary btn-sm">JSON</button>
+            <button id="exp-csv-btn" class="btn btn-secondary btn-sm">CSV</button>
+          </div>
+        </div>
+        <div id="res-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-      quizData = qs;
-      current = 0; score = 0;
-      renderQuestion();
-      st.textContent = `✓ Loaded ${qs.length} fresh AI questions & cached them for offline practice.`;
-    } catch (err) {
-      st.className = 'status-msg err';
-      st.textContent = `Error: ${err.message}`;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '✨ Generate Fresh AI Quiz';
-    }
-  }
+<div class="toast-wrap" id="toasts"></div>
 
-  // EVENT HANDLERS
-  document.getElementById('catSelect').addEventListener('change', populateChapters);
-  document.getElementById('chapSelect').addEventListener('change', updateVaultBadge);
-  document.getElementById('btnGenAI').addEventListener('click', generateQuiz);
+<!-- DIALOGS -->
+<dialog id="api-dialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h3>🔐 AI Key &amp; Settings</h3>
+    <button class="btn btn-secondary btn-sm" data-close="api-dialog">✕</button>
+  </div>
+  <div class="form-group">
+    <label>Provider</label>
+    <select id="cfg-provider" class="form-control">
+      <option value="gemini">Google Gemini (Free Tier)</option>
+      <option value="groq">Groq (Free &amp; Fast)</option>
+      <option value="openai">OpenAI</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="anthropic">Anthropic Claude</option>
+      <option value="custom">Custom OpenAI-Compatible</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>API Key (auto-detects provider)</label>
+    <div style="display:flex;gap:6px;">
+      <input type="password" id="cfg-key" class="form-control" placeholder="Paste API Key...">
+      <button id="cfg-vis-btn" class="btn btn-secondary btn-sm" type="button">👁️</button>
+      <button id="cfg-test-btn" class="btn btn-secondary btn-sm" type="button">⚡ Test</button>
+    </div>
+    <div id="cfg-test-msg" style="font-size:0.8rem;margin-top:6px;"></div>
+  </div>
+  <div class="form-group">
+    <label>Model</label>
+    <select id="cfg-model" class="form-control"></select>
+  </div>
+  <div class="form-group">
+    <label>Custom Model ID (optional override)</label>
+    <input type="text" id="cfg-custom-model" class="form-control" placeholder="e.g., gemini-3.8-flash">
+  </div>
+  <div class="form-group">
+    <label>Endpoint URL</label>
+    <input type="url" id="cfg-endpoint" class="form-control">
+  </div>
+  <div class="form-group" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.85rem;">
+    <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" id="cfg-session-only" checked> Clear key on tab close</label>
+    <label style="display:flex;align-items:center;gap:6px;margin:0;">Pass %: <input type="number" id="cfg-pass" class="form-control" value="50" style="width:70px;padding:4px 8px;"></label>
+  </div>
+  <details style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">
+    <summary style="cursor:pointer;color:var(--accent);font-weight:600;">🔑 How to get a free Gemini / Groq key</summary>
+    <p style="margin-top:6px;"><strong>Gemini:</strong> Visit <em>aistudio.google.com/apikey</em> → Create API key (starts with <code>AIza</code>).<br><strong>Groq:</strong> Visit <em>console.groq.com/keys</em> → Create API Key (starts with <code>gsk_</code>).</p>
+  </details>
+  <div style="display:flex;justify-content:space-between;">
+    <button id="cfg-clear-btn" class="btn btn-danger btn-sm">Clear Key</button>
+    <button id="cfg-save-btn" class="btn btn-success">Save</button>
+  </div>
+</dialog>
 
-  document.getElementById('btnPlaySaved').addEventListener('click', () => {
-    const cid = document.getElementById('chapSelect').value;
-    const saved = store.vault[cid] || [];
-    const st = document.getElementById('genStatus');
-    if (!saved.length) {
-      st.className = 'status-msg err';
-      st.textContent = 'No saved questions in this chapter yet. Generate an AI batch or import JSON first.';
-      return;
-    }
-    const count = Number(document.getElementById('countSelect').value);
-    quizData = shuffle(saved).slice(0, count);
-    current = 0; score = 0;
-    renderQuestion();
-    st.className = 'status-msg';
-    st.textContent = `Playing ${quizData.length} questions from offline vault.`;
-  });
+<dialog id="submit-dialog">
+  <h3>Submit Exam?</h3>
+  <p id="sub-msg" style="margin:10px 0;"></p>
+  <p id="sub-warn" style="color:var(--warning);font-size:0.9rem;"></p>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+    <button class="btn btn-secondary" data-close="submit-dialog">Go Back</button>
+    <button id="sub-confirm-btn" class="btn btn-danger">Submit</button>
+  </div>
+</dialog>
 
-  document.getElementById('btnPlayStarter').addEventListener('click', () => {
-    quizData = [...STARTER_QUIZ];
-    current = 0; score = 0;
-    renderQuestion();
-    document.getElementById('genStatus').textContent = 'Loaded built-in Eduquity + Punjabi starter questions.';
-  });
+<dialog id="cancel-dialog" closedby="none">
+  <h3>Leave Active Exam?</h3>
+  <p style="margin:10px 0;color:var(--text-secondary);">You switched tabs or exited fullscreen. Cancel this exam?</p>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+    <button id="cancel-no-btn" class="btn btn-primary">No, Stay</button>
+    <button id="cancel-yes-btn" class="btn btn-danger">Yes, Cancel</button>
+  </div>
+</dialog>
 
-  // Quiz clicks (delegated on #app)
-  app.addEventListener('click', e => {
-    const t = e.target;
-    if (t.id === 'hintBtn') {
-      const box = document.getElementById('hintBox');
-      box.style.display = box.style.display === 'block' ? 'none' : 'block';
-    }
-    const optBtn = t.closest('.option-btn');
-    if (optBtn && !answered) {
-      answered = true;
-      const chosenIdx = Number(optBtn.dataset.idx);
-      const q = quizData[current];
-      const buttons = app.querySelectorAll('.option-btn');
-      buttons.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (q.options[idx].isCorrect) btn.classList.add('correct');
-        else if (idx === chosenIdx) btn.classList.add('wrong');
-      });
-      const ok = q.options[chosenIdx].isCorrect;
-      if (ok) score++;
-      store.stats.solved++;
-      if (ok) store.stats.correct++;
-      store.stats.totalSec += Math.max(1, qSec);
-      saveStore();
-      document.getElementById('nextBtn').style.display = 'inline-block';
-    }
-    if (t.id === 'nextBtn') {
-      current++;
-      if (current < quizData.length) renderQuestion();
-      else renderSummary();
-    }
-    if (t.id === 'btnRestartQuiz') { current = 0; score = 0; renderQuestion(); }
-    if (t.id === 'btnGenNextFromSummary') generateQuiz();
-  });
-
-  // Settings Modal
-  document.getElementById('btnOpenSettings').addEventListener('click', () => {
-    document.getElementById('cfgProvider').value = cfg.provider;
-    document.getElementById('cfgModel').value = cfg.model;
-    document.getElementById('cfgEndpoint').value = cfg.endpoint || '';
-    document.getElementById('cfgKey').value = cfg.apiKey || '';
-    document.getElementById('customUrlWrap').style.display = cfg.provider === 'custom' ? 'block' : 'none';
-    document.getElementById('settingsModal').classList.add('open');
-  });
-  document.getElementById('cfgProvider').addEventListener('change', e => {
-    const p = e.target.value;
-    document.getElementById('customUrlWrap').style.display = p === 'custom' ? 'block' : 'none';
-    if (p === 'gemini') document.getElementById('cfgModel').value = 'gemini-3.8-flash';
-    if (p === 'groq') document.getElementById('cfgModel').value = 'llama-3.3-70b-versatile';
-    if (p === 'openai') document.getElementById('cfgModel').value = 'gpt-4o-mini';
-  });
-  document.getElementById('btnSaveKey').addEventListener('click', () => {
-    cfg.provider = document.getElementById('cfgProvider').value;
-    cfg.model = document.getElementById('cfgModel').value.trim();
-    cfg.endpoint = document.getElementById('cfgEndpoint').value.trim();
-    cfg.apiKey = document.getElementById('cfgKey').value.trim();
-    saveCfg();
-    updateVaultBadge();
-    document.getElementById('settingsModal').classList.remove('open');
-  });
-  document.getElementById('btnClearKey').addEventListener('click', () => {
-    cfg.apiKey = ''; saveCfg(); updateVaultBadge();
-    document.getElementById('cfgKey').value = '';
-    document.getElementById('settingsModal').classList.remove('open');
-  });
-
-  // Vault / Import Modal
-  document.getElementById('btnOpenVault').addEventListener('click', () => {
-    document.getElementById('importStatus').textContent = '';
-    document.getElementById('vaultModal').classList.add('open');
-  });
-  document.getElementById('btnImportJson').addEventListener('click', () => {
-    const cid = document.getElementById('chapSelect').value;
-    const st = document.getElementById('importStatus');
-    try {
-      const qs = sanitizeBatch(document.getElementById('importJsonBox').value);
-      if (!qs.length) throw new Error('No valid 4-option questions found.');
-      if (!store.vault[cid]) store.vault[cid] = [];
-      store.vault[cid] = [...qs, ...store.vault[cid]].slice(0, 100);
-      saveStore(); populateChapters();
-      quizData = qs; current = 0; score = 0; renderQuestion();
-      st.className = 'status-msg';
-      st.textContent = `✓ Imported ${qs.length} questions and loaded them into quiz!`;
-      document.getElementById('importJsonBox').value = '';
-    } catch (e) {
-      st.className = 'status-msg err';
-      st.textContent = `Import error: ${e.message}`;
-    }
-  });
-  document.getElementById('btnExportVault').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(store.vault, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'quant-studio-vault.json';
-    a.click();
-  });
-  document.getElementById('btnClearChapVault').addEventListener('click', () => {
-    const cid = document.getElementById('chapSelect').value;
-    delete store.vault[cid]; saveStore(); populateChapters();
-    document.getElementById('importStatus').textContent = 'Cleared saved questions for this chapter.';
-  });
-
-  // Stats Modal
-  document.getElementById('btnOpenStats').addEventListener('click', () => {
-    const s = store.stats;
-    const acc = s.solved ? Math.round((s.correct / s.solved) * 100) + '%' : '0%';
-    const avg = s.solved ? Math.round(s.totalSec / s.solved) + 's' : '0s';
-    document.getElementById('lifeStatsRow').innerHTML = `
-      <div class="stat-box"><strong>${s.solved}</strong><span>Solved</span></div>
-      <div class="stat-box"><strong>${acc}</strong><span>Accuracy</span></div>
-      <div class="stat-box"><strong>${avg}</strong><span>Avg Speed</span></div>
-    `;
-    const cid = document.getElementById('chapSelect').value;
-    document.getElementById('seenCountTxt').textContent = (store.seenSubtopics[cid] || []).length;
-    document.getElementById('statsModal').classList.add('open');
-  });
-  document.getElementById('btnResetSubtopics').addEventListener('click', () => {
-    const cid = document.getElementById('chapSelect').value;
-    delete store.seenSubtopics[cid]; saveStore();
-    document.getElementById('seenCountTxt').textContent = '0';
-  });
-  document.getElementById('btnResetAllStats').addEventListener('click', () => {
-    store.stats = { solved: 0, correct: 0, totalSec: 0 }; saveStore();
-    document.getElementById('btnOpenStats').click();
-  });
-
-  document.addEventListener('click', e => {
-    if (e.target.dataset.close) document.getElementById(e.target.dataset.close).classList.remove('open');
-  });
-
-  populateChapters();
-  renderQuestion();
-})();
-</script>
+<dialog id="expert-dialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <h3>🧠 Expert Help</h3>
+    <button class="btn btn-secondary btn-sm" data-close="expert-dialog">✕</button>
+  </div>
+  <div id="exp-body"></div>
+</dialog>
 
 <script>
-  if ('serviceWorker' in navigator) {
-    let reloaded = false;
-    const hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (hadController && !reloaded) { reloaded = true; window.location.reload(); }
-    });
-    function showSwVersion(worker) {
-      if (!worker) return;
-      const mc = new MessageChannel();
-      mc.port1.onmessage = e => {
-        const m = String(e.data || '').match(/v\d+(\.\d+)*/i);
-        if (m) document.getElementById('hdrVer').textContent = m[0];
-      };
-      worker.postMessage('GET_VERSION', [mc.port2]);
-    }
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then(reg => {
-        reg.update();
-        if (navigator.serviceWorker.controller) showSwVersion(navigator.serviceWorker.controller);
-        else if (reg.active) showSwVersion(reg.active);
-      }).catch(() => {});
-      navigator.serviceWorker.ready.then(reg => showSwVersion(navigator.serviceWorker.controller || reg.active));
-    });
+const PRESETS = {
+  gemini: { name:'Google Gemini', ep:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', mep:'https://generativelanguage.googleapis.com/v1beta/models', models:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  groq: { name:'Groq', ep:'https://api.groq.com/openai/v1/chat/completions', mep:'https://api.groq.com/openai/v1/models', models:['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  openai: { name:'OpenAI', ep:'https://api.openai.com/v1/chat/completions', mep:'https://api.openai.com/v1/models', models:['gpt-4o-mini','gpt-4o','gpt-5-mini'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  openrouter: { name:'OpenRouter', ep:'https://openrouter.ai/api/v1/chat/completions', mep:'https://openrouter.ai/api/v1/models', models:['google/gemini-3.8-flash','meta-llama/llama-3.3-70b-instruct','openrouter/auto'], hdr:'{"Content-Type":"application/json","X-Title":"PrepMaster AI"}', auth:'Authorization', pre:'Bearer ' },
+  deepseek: { name:'DeepSeek', ep:'https://api.deepseek.com/chat/completions', mep:'https://api.deepseek.com/models', models:['deepseek-chat','deepseek-reasoner'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' },
+  anthropic: { name:'Anthropic Claude', ep:'https://api.anthropic.com/v1/messages', mep:'https://api.anthropic.com/v1/models', models:['claude-sonnet-5.5','claude-haiku-5.5'], hdr:'{"Content-Type":"application/json","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}', auth:'x-api-key', pre:'' },
+  custom: { name:'Custom', ep:'https://api.openai.com/v1/chat/completions', mep:'', models:['custom-model'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' }
+};
+
+const BASE_TOPICS = [
+  ['Quant','Number System & Divisibility'],['Quant','HCF & LCM'],['Quant','Simplification & Squares/Cubes'],['Quant','Percentages'],['Quant','Ratio & Proportion'],['Quant','Profit, Loss & Discount'],['Quant','Simple & Compound Interest'],['Quant','Time & Work / Pipes'],['Quant','Time, Speed, Trains & Boats'],['Quant','Averages, Ages & Partnership'],['Quant','Mixtures & Alligations'],['Quant','Algebra & Quadratic Equations'],['Quant','Geometry & Trigonometry'],['Quant','Mensuration 2D & 3D'],['Quant','Data Interpretation (Tables / Charts)'],
+  ['Reasoning','Number & Alphabet Series'],['Reasoning','Coding-Decoding'],['Reasoning','Analogy & Classification'],['Reasoning','Syllogism & Venn Diagrams'],['Reasoning','Blood Relations & Direction Sense'],['Reasoning','Seating Arrangement & Puzzles'],['Reasoning','Order, Ranking & Coded Inequalities'],['Reasoning','Clocks, Calendars & Math Operations'],['Reasoning','Cubes, Dice, Mirror & Figure Counting'],
+  ['English','Error Spotting & Sentence Improvement'],['English','Cloze Test & Fill in the Blanks'],['English','Idioms, Phrases & One-Word Substitution'],['English','Synonyms, Antonyms & Spellings'],['English','Active-Passive & Direct-Indirect Narration'],['English','Para Jumbles (PQRS) & Reading Comprehension'],
+  ['GK & GA','Indian Polity & Constitution (Articles, Amendments, Bodies)'],['GK & GA','Indian History (Ancient, Medieval & Modern)'],['GK & GA','Indian & World Geography (Rivers, Dams, Passes, Straits)'],['GK & GA','Economy, RBI, Banking & Budget Awareness'],['GK & GA','General Science (Physics, Chemistry, Biology)'],['GK & GA','Environment, National Parks & Ramsar Sites'],['GK & GA','Art, Culture, UNESCO & Classical Dances'],['GK & GA','Countries, Capitals, Currencies & Orgs'],['GK & GA','Awards, Books, Days, Sports, Space & Defence'],['GK & GA','Current Affairs & Govt Schemes (Static + Dynamic)'],
+  ['Computer','Computer Generations, Hardware & Memory'],['Computer','OS, MS Word, Excel & Keyboard Shortcuts'],['Computer','Networking, OSI Layers, Protocols & Cyber Security'],
+  ['Punjab','ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਤੇ ਗੁਰਮੁਖੀ ਲਿਪੀ (Punjabi Grammar)'],['Punjab','ਪੰਜਾਬੀ ਮੁਹਾਵਰੇ, ਅਖਾਣ ਤੇ ਸ਼ਬਦਾਵਲੀ (Punjabi Vocab)'],['Punjab','Punjab GK (Sikh Gurus, Rivers, 23 Districts & Culture)']
+];
+
+const MOCK_PRESETS = [
+  { id:'ssc_cgl', name:'SSC CGL Tier-1 Full Mock', desc:'100 Qs • 60 min • +2 / −0.5 • Eduquity Pattern', mins:60, scheme:'2_0.5', secs:[['Reasoning',25],['GK & GA',25],['Quant',25],['English',25]] },
+  { id:'ibps_clerk', name:'IBPS / SBI Clerk Prelims', desc:'100 Qs • 60 min • +1 / −0.25', mins:60, scheme:'1_0.25', secs:[['English',30],['Quant',35],['Reasoning',35]] },
+  { id:'rrb_ntpc', name:'RRB NTPC CBT-1 Mock', desc:'100 Qs • 90 min • +1 / −0.33', mins:90, scheme:'1_0.33', secs:[['GK & GA',40],['Quant',30],['Reasoning',30]] },
+  { id:'psssb', name:'PSSSB Clerk / Punjab Police', desc:'100 Qs • 120 min • +1 / −0.25 (incl. Punjabi)', mins:120, scheme:'1_0.25', secs:[['GK & GA + Punjab GK',25],['Quant & Reasoning',30],['English',15],['Computer',15],['Punjabi (Gurmukhi)',15]] }
+];
+
+const SCHEMES = {
+  '1_0':{lbl:'+1 / 0',ok:1,bad:0}, '1_0.25':{lbl:'+1 / −0.25',ok:1,bad:0.25},
+  '1_0.33':{lbl:'+1 / −0.33',ok:1,bad:1/3}, '2_0.5':{lbl:'+2 / −0.5',ok:2,bad:0.5},
+  '2_1':{lbl:'+2 / −1',ok:2,bad:1}, '4_1':{lbl:'+4 / −1',ok:4,bad:1}
+};
+
+let prefs = Object.assign({ theme:'dark', preset:'gemini', model:'gemini-3.8-flash', customModel:'', ep:PRESETS.gemini.ep, sessionOnly:true, pass:50 }, JSON.parse(localStorage.getItem('pm_prefs_v2')||'{}'));
+let tracker = JSON.parse(localStorage.getItem('pm_tracker_v1')||'{}');
+let descHistory = JSON.parse(localStorage.getItem('pm_desc_hist_v1')||'[]');
+let liveModels = {};
+
+let questions = [], userSel = {}, flagged = new Set(), locked = new Set(), qTime = {};
+let activeTopic = '', curIdx = 0, secsLeft = 1800, totalSecs = 1800, timerId = null, paused = false, startTime = 0, endTime = 0;
+let rules = { revisit:true, change:true, review:true }, hiddenOpts = {}, lifelines = { f50:false, exp:false, flip:false };
+let contMode = false, contCfg = null, contBatch = 0, contBusy = false, contStop = false, contAbort = null;
+let selectedMockId = 'ssc_cgl', trackerCat = 'ALL', descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, exitIntent = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const keyStore = () => prefs.sessionOnly ? sessionStorage : localStorage;
+const getKey = (p=prefs.preset) => { try { return (JSON.parse(keyStore().getItem('pm_keys_v2')||'{}')[p]||'').trim(); } catch{return '';} };
+const setKey = (k, p=prefs.preset) => {
+  const s = keyStore(), o = prefs.sessionOnly ? localStorage : sessionStorage;
+  const map = JSON.parse(s.getItem('pm_keys_v2')||'{}');
+  if (k.trim()) map[p]=k.trim(); else delete map[p];
+  s.setItem('pm_keys_v2', JSON.stringify(map)); o.removeItem('pm_keys_v2');
+};
+const savePrefs = () => localStorage.setItem('pm_prefs_v2', JSON.stringify(prefs));
+const saveTracker = () => localStorage.setItem('pm_tracker_v1', JSON.stringify(tracker));
+
+function toast(msg, type='info') {
+  if ($('exam-view').classList.contains('active') && (type==='info'||type==='success')) return;
+  const d = document.createElement('div'); d.className = `toast ${type}`; d.textContent = msg;
+  $('toasts').appendChild(d); setTimeout(() => d.remove(), 3200);
+}
+
+function detectProvider(k) {
+  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('gsk_')) return 'groq';
+  if (k.startsWith('sk-or-')) return 'openrouter';
+  if (k.startsWith('sk-ant-')) return 'anthropic';
+  if (k.startsWith('sk-proj-')) return 'openai';
+  return null;
+}
+
+function updateHeaderKeyPill() {
+  const k = getKey(), btn = $('hdr-api-btn'), p = PRESETS[prefs.preset]||PRESETS.gemini;
+  if (k) { btn.textContent = `🔐 ${p.name.split(' ')[0]} Ready`; btn.className = 'pill ok'; }
+  else { btn.textContent = '🔐 Setup AI Key'; btn.className = 'pill err'; }
+}
+
+function formatQ(raw) {
+  const lines = String(raw||'').replace(/\r\n/g,'\n').split('\n'), out = [];
+  let buf = [];
+  const flush = () => { if(buf.length){ out.push(`<div style="white-space:pre-wrap">${esc(buf.join('\n'))}</div>`); buf=[]; } };
+  const isRow = l => l.includes('|') && l.replace(/\|/g,'').trim().length>0;
+  const isSep = l => /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(l.trim());
+  const cells = l => l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  for(let i=0;i<lines.length;i++){
+    if(i+1<lines.length && isRow(lines[i]) && isSep(lines[i+1])){
+      flush(); const hdr=cells(lines[i]); i+=2; const rows=[];
+      while(i<lines.length && isRow(lines[i]) && !isSep(lines[i])) rows.push(cells(lines[i++]));
+      i--;
+      out.push(`<div class="di-wrap"><table class="di-tbl"><thead><tr>${hdr.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${hdr.map((_,ci)=>`<td>${esc(r[ci]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    } else buf.push(lines[i]);
   }
+  flush(); return out.join('');
+}
+
+async function callAI(prompt, sys, retries=2, signal=null) {
+  const k = getKey(); if (!k) throw new Error('API key missing. Tap 🔐 Setup AI Key.');
+  const p = PRESETS[prefs.preset]||PRESETS.gemini, ep = prefs.ep||p.ep;
+  const model = prefs.customModel.trim() || prefs.model || p.models[0];
+  const isAnthropic = prefs.preset==='anthropic' || ep.includes('anthropic.com');
+  const hdrs = JSON.parse(p.hdr);
+  if (!isAnthropic) hdrs[p.auth] = `${p.pre}${k}`; else hdrs['x-api-key'] = k;
+  const noTemp = /^(o1|o3|o4|gpt-5|gpt-6)|deepseek-reasoner|claude-.*-5/i.test(model);
+  const body = isAnthropic
+    ? { model, system:sys, messages:[{role:'user',content:prompt}], max_tokens:8192 }
+    : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.55}) };
+
+  const res = await fetch(ep, { method:'POST', headers:hdrs, body:JSON.stringify(body), signal });
+  if (!res.ok) {
+    const t = await res.text().catch(()=>'');
+    if (res.status>=500 || res.status===429) if (retries>0) { await new Promise(r=>setTimeout(r,1200)); return callAI(prompt,sys,retries-1,signal); }
+    throw new Error(`HTTP ${res.status}: ${t.slice(0,160)}`);
+  }
+  const d = await res.json();
+  return isAnthropic ? (d.content?.[0]?.text||'') : (d.choices?.[0]?.message?.content||'');
+}
+
+function parseJSON(raw) {
+  let t = String(raw||'').trim();
+  const m = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) t = m[1].trim();
+  try { return JSON.parse(t); } catch {}
+  const a = t.indexOf('['), b = t.lastIndexOf(']'), c = t.indexOf('{'), d = t.lastIndexOf('}');
+  for (const sub of [a!==-1&&b>a?t.slice(a,b+1):'', c!==-1&&d>c?t.slice(c,d+1):'']) {
+    if (sub) try { return JSON.parse(sub); } catch {}
+  }
+  throw new Error('Could not parse JSON from AI response.');
+}
+
+function normalizeQs(arr, startNum=1, section='') {
+  const L = ['A','B','C','D','E'];
+  return arr.map((q, i) => {
+    const opts = {};
+    if (Array.isArray(q.options)) q.options.forEach((o, oi) => {
+      const m = String(o).match(/^\s*([A-E])[\)\.\:\s-]+\s*(.+)$/i);
+      if (m) opts[m[1].toUpperCase()] = m[2].trim(); else if (oi<5) opts[L[oi]] = String(o).trim();
+    }); else if (q.options && typeof q.options==='object') Object.entries(q.options).forEach(([k,v]) => opts[k.toUpperCase().slice(0,1)] = String(v).trim());
+    return {
+      questionNumber: startNum + i,
+      section: q.section || section || '',
+      topic: q.topic || activeTopic || 'Custom',
+      questionText: String(q.questionText || q.question || '').trim(),
+      options: Object.keys(opts).length>=2 ? opts : {A:'Option A',B:'Option B',C:'Option C',D:'Option D'},
+      correctAnswer: (String(q.correctAnswer||'A').match(/[A-E]/i)?.[0]||'A').toUpperCase(),
+      explanation: String(q.explanation||'').trim()
+    };
+  });
+}
+
+function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true, section='') {
+  const punjabi = /ਪੰਜਾਬੀ|punjabi/i.test(topic + ' ' + constraints);
+  const di = style==='case-study' || /\b(di|data interpretation|table)\b/i.test(topic);
+  return `Generate ${count} fresh, non-repetitive MCQs for: "${topic}".
+${constraints ? `Constraints: ${constraints}\n` : ''}Difficulty: ${diff}. Style: ${style}. Number starting at ${startNum}.
+${avoid.length ? `AVOID repeating these already-seen stems:\n- ${avoid.slice(-15).join('\n- ')}\n` : ''}
+RULES:
+- NEVER put bracket hints or formula clues inside the question text.
+- For GK/GA/Polity/History/Science: prefer Eduquity 2026 pattern (Statement I & II, Match Pairs, Chronology, or Cause-Effect) rather than shallow 1-line trivia.
+- For Quant/Reasoning: verify all arithmetic accurately; use clean exam numbers and misconception-based distractors.
+${di ? '- Include a compact Markdown table (| Col | Col |) at the start of questionText.\n' : ''}${punjabi ? '- Write questionText, options, and explanation in pure Punjabi (Gurmukhi script).\n' : ''}${tricks ? '- In "explanation", start with the fastest shortcut/trick + concise 1-2 sentence proof.\n' : ''}- Randomize correctAnswer across A, B, C, D.
+Return ONLY valid JSON array:
+[{"questionNumber":${startNum},"questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
+}
+
+function renderTracker() {
+  const q = $('tracker-search').value.toLowerCase();
+  const list = $('topic-list');
+  const allItems = [...BASE_TOPICS.map(([cat,name])=>({key:`${cat}::${name}`,cat,name}))];
+  Object.entries(tracker).forEach(([k, v]) => {
+    if (!allItems.some(x => x.key === k)) allItems.unshift({ key:k, cat:v.cat||'Custom', name:v.name||k });
+  });
+  const filtered = allItems.filter(x => (trackerCat==='ALL' || x.cat===trackerCat) && (x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)));
+  list.innerHTML = filtered.map(x => {
+    const st = tracker[x.key];
+    let meta = 'Not practiced';
+    if (st && st.solved > 0) {
+      const acc = Math.round((st.correct/st.solved)*100), avg = Math.round(st.totalSec/st.solved);
+      const cls = acc < 70 ? 'tag-weak' : 'tag-strong';
+      meta = `<span class="${cls}">${acc}%</span> • ${st.solved} Qs • ${avg}s/q`;
+    }
+    return `<div class="topic-row" data-tname="${esc(x.name)}" data-tcat="${esc(x.cat)}"><div><strong>[${esc(x.cat)}]</strong> ${esc(x.name)}</div><div class="topic-meta">${meta}</div></div>`;
+  }).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);padding:8px;">No matching topics.</p>';
+}
+
+function recordTopicStat(qObj, isCorrect, sec) {
+  const name = qObj.topic || activeTopic || 'General';
+  const match = BASE_TOPICS.find(t => t[1] === name);
+  const cat = match ? match[0] : (qObj.section || 'Custom');
+  const key = `${cat}::${name}`;
+  if (!tracker[key]) tracker[key] = { name, cat, solved:0, correct:0, totalSec:0, seenStems:[] };
+  tracker[key].solved++;
+  if (isCorrect) tracker[key].correct++;
+  tracker[key].totalSec += Math.max(1, sec);
+  const stem = qObj.questionText.slice(0, 90);
+  if (!tracker[key].seenStems.includes(stem)) tracker[key].seenStems.push(stem);
+  if (tracker[key].seenStems.length > 30) tracker[key].seenStems.shift();
+  saveTracker();
+}
+
+async function generateTopicQuiz(e) {
+  e.preventDefault();
+  const topic = $('ai-topic').value.trim();
+  if (!topic) return toast('Enter or select a topic first.', 'error');
+  activeTopic = topic;
+  const constraints = $('ai-constraints').value.trim();
+  const unlim = $('ai-unlimited-cb').checked;
+  const tricks = $('ai-tricks-cb').checked;
+  const total = unlim ? 15 : (parseInt($('ai-count').value,10)||10);
+  const diff = unlim ? 'easy' : $('ai-diff').value;
+  const style = $('ai-style').value;
+
+  contMode = unlim; contBatch = unlim ? 1 : 0; contStop = false;
+  contCfg = unlim ? { topic, constraints, style, tricks } : null;
+
+  $('ai-gen-btn').disabled = true; $('gen-loader').classList.remove('hidden');
+  try {
+    const out = [], batches = total > 25 ? Math.ceil(total/20) : 1;
+    const tMatch = Object.values(tracker).find(v => v.name === topic);
+    const avoid = [...(tMatch?.seenStems || [])];
+    for (let b=0; b<batches; b++) {
+      const sz = batches===1 ? total : Math.min(20, total-out.length);
+      const start = out.length + 1;
+      $('gen-progress').textContent = `Generating ${start}–${start+sz-1} of ${total}...`;
+      const raw = await callAI(buildMCQPrompt(topic, constraints, diff, sz, style, start, [...avoid, ...out.map(x=>x.questionText.slice(0,90))], tricks), 'Expert Indian govt exam setter. Output strictly valid JSON.');
+      out.push(...normalizeQs(parseJSON(raw), start));
+    }
+    questions = out;
+    openPreview();
+    toast(`Generated ${questions.length} questions!`, 'success');
+  } catch (err) {
+    contMode = false;
+    toast(err.message, 'error');
+  } finally {
+    $('ai-gen-btn').disabled = false; $('gen-loader').classList.add('hidden');
+  }
+}
+
+function renderMockPresets() {
+  $('mock-presets-grid').innerHTML = MOCK_PRESETS.map(m => `
+    <div class="mock-card ${m.id===selectedMockId?'selected':''}" data-mid="${m.id}">
+      <h4>${esc(m.name)}</h4><p>${esc(m.desc)}</p>
+    </div>`).join('');
+}
+
+async function generateFullMock() {
+  const preset = MOCK_PRESETS.find(m => m.id === selectedMockId) || MOCK_PRESETS[0];
+  const half = $('mock-half-cb').checked;
+  const factor = half ? 0.4 : 1;
+  $('start-mock-gen-btn').disabled = true; $('mock-loader').classList.remove('hidden');
+  contMode = false;
+  try {
+    const all = [];
+    for (const [sec, cnt] of preset.secs) {
+      const target = Math.max(5, Math.round(cnt * factor));
+      const chunks = target > 20 ? [Math.ceil(target/2), Math.floor(target/2)] : [target];
+      for (const ch of chunks) {
+        $('mock-progress').textContent = `Generating ${sec} (${ch} Qs)...`;
+        const prompt = buildMCQPrompt(`${preset.name} — ${sec}`, `Strict ${sec} syllabus for ${preset.name}`, 'mixed', ch, 'eduquity', all.length+1, all.slice(-10).map(x=>x.questionText.slice(0,90)), true, sec);
+        const raw = await callAI(prompt, 'Expert Indian competitive exam paper setter. Output ONLY valid JSON.');
+        all.push(...normalizeQs(parseJSON(raw), all.length+1, sec));
+      }
+    }
+    questions = all;
+    activeTopic = preset.name;
+    $('exam-mins').value = half ? Math.max(15, Math.round(preset.mins * 0.42)) : preset.mins;
+    $('exam-scheme').value = preset.scheme;
+    openPreview();
+    toast(`${preset.name} ready (${questions.length} Qs)!`, 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    $('start-mock-gen-btn').disabled = false; $('mock-loader').classList.add('hidden');
+  }
+}
+
+async function generateDescriptive() {
+  const exam = $('desc-exam').value, type = $('desc-type').value, theme = $('desc-theme').value.trim();
+  $('desc-gen-btn').disabled = true; $('desc-loader').classList.remove('hidden');
+  $('desc-eval-result').classList.add('hidden');
+  try {
+    const prompt = `You are an expert examiner for ${exam}.
+TASK (2 STRICT STEPS):
+1. First, recall a real, representative Previous Year Question (PYQ) for ${exam} (${type})${theme?` related to "${theme}"`:''}. Cite exam name & approximate year.
+2. Second, formulate a BRAND-NEW SIMILAR (NOT the same) descriptive question inspired by that PYQ's exact style, administrative/social/economic angle, and difficulty.
+${type==='Precis' ? 'Include a 180-220 word sourcePassage for precis writing.' : ''}
+Return ONLY valid JSON:
+{
+  "pyqExam": "Exam name",
+  "pyqYear": "Year e.g. 2023",
+  "pyqText": "Original PYQ prompt",
+  "similarPrompt": "Fresh similar prompt (NOT identical to PYQ)",
+  "wordLimit": ${type==='Essay'?250:150},
+  "tone": "Formal / Analytical",
+  "sourcePassage": ""
+}`;
+    const raw = await callAI(prompt, 'Output strictly valid JSON for Indian competitive descriptive exams.');
+    currentDesc = parseJSON(raw);
+    $('desc-pyq-meta').textContent = `${currentDesc.pyqExam||'PYQ'} ${currentDesc.pyqYear||''}`;
+    $('desc-pyq-text').textContent = currentDesc.pyqText;
+    $('desc-limit-badge').textContent = `Target: ~${currentDesc.wordLimit||200} words • ${currentDesc.tone||'Formal'}`;
+    $('desc-sim-prompt').textContent = currentDesc.similarPrompt;
+    if (currentDesc.sourcePassage) {
+      $('desc-passage').textContent = currentDesc.sourcePassage;
+      $('desc-passage').classList.remove('hidden');
+    } else $('desc-passage').classList.add('hidden');
+    $('desc-answer').value = ''; $('desc-wc').textContent = '0'; descSecs = 0;
+    if (descTimerId) clearInterval(descTimerId);
+    descTimerId = setInterval(() => {
+      descSecs++;
+      $('desc-timer').textContent = `${String(Math.floor(descSecs/60)).padStart(2,'0')}:${String(descSecs%60).padStart(2,'0')}`;
+    }, 1000);
+    $('desc-workspace').classList.remove('hidden');
+  } catch (err) { toast(err.message, 'error'); }
+  finally { $('desc-gen-btn').disabled = false; $('desc-loader').classList.add('hidden'); }
+}
+
+async function evaluateDescriptive() {
+  const ans = $('desc-answer').value.trim();
+  if (ans.split(/\s+/).filter(Boolean).length < 15) return toast('Write at least 15 words before evaluating.', 'warning');
+  $('desc-eval-btn').disabled = true; $('desc-eval-loader').classList.remove('hidden');
+  try {
+    const wc = ans.split(/\s+/).filter(Boolean).length;
+    const prompt = `Grade this descriptive answer for ${$('desc-exam').value} (${$('desc-type').value}).
+Prompt: ${currentDesc.similarPrompt}
+Target Word Limit: ${currentDesc.wordLimit} (Student wrote ${wc} words)
+Student Answer:
+"""${ans}"""
+Return ONLY valid JSON:
+{
+  "score": 18,
+  "maxScore": 25,
+  "contentFeedback": "...",
+  "structureFeedback": "...",
+  "grammarFixes": ["..."],
+  "modelAnswer": "High-scoring model answer within word limit"
+}`;
+    const raw = await callAI(prompt, 'Strict, constructive Indian competitive exam evaluator. Output valid JSON.');
+    const ev = parseJSON(raw);
+    if (descTimerId) clearInterval(descTimerId);
+    descHistory.unshift({ date:new Date().toLocaleDateString(), prompt:currentDesc.similarPrompt.slice(0,80), score:`${ev.score}/${ev.maxScore}` });
+    localStorage.setItem('pm_desc_hist_v1', JSON.stringify(descHistory.slice(0,20)));
+    $('desc-eval-result').innerHTML = `
+      <h3 style="color:var(--accent);margin-bottom:8px;">Score: ${esc(ev.score)} / ${esc(ev.maxScore)}</h3>
+      <p style="font-size:0.9rem;margin-bottom:6px;"><strong>Content &amp; Relevance:</strong> ${esc(ev.contentFeedback)}</p>
+      <p style="font-size:0.9rem;margin-bottom:8px;"><strong>Structure &amp; Word Limit:</strong> ${esc(ev.structureFeedback)}</p>
+      ${(ev.grammarFixes||[]).length ? `<div style="font-size:0.86rem;margin-bottom:10px;"><strong>Fixes:</strong><ul style="margin-left:18px;">${ev.grammarFixes.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:0.88rem;white-space:pre-line;"><strong>Model Answer:</strong>\n${esc(ev.modelAnswer)}</div>`;
+    $('desc-eval-result').classList.remove('hidden');
+  } catch (err) { toast(err.message, 'error'); }
+  finally { $('desc-eval-btn').disabled = false; $('desc-eval-loader').classList.add('hidden'); }
+}
+
+function openPreview() {
+  renderPreviewList();
+  updatePreviewStats();
+  switchView(getActiveView(), 'preview-view');
+}
+
+function renderPreviewList() {
+  $('pv-list').innerHTML = questions.map((q, i) => `
+    <div class="q-edit-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong>Q${q.questionNumber} ${q.section?`<span class="pill">${esc(q.section)}</span>`:''}</strong>
+        <button class="btn btn-danger btn-sm" onclick="delPvQ(${i})">🗑️</button>
+      </div>
+      <textarea class="form-control" rows="2" onchange="questions[${i}].questionText=this.value">${esc(q.questionText)}</textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+        ${Object.entries(q.options).map(([k,v])=>`<input class="form-control" style="padding:5px 8px;font-size:0.82rem;" value="${esc(v)}" onchange="questions[${i}].options['${k}']=this.value">`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:center;">
+        <span style="font-size:0.8rem;">Key:</span>
+        <select class="form-control" style="width:70px;padding:4px;" onchange="questions[${i}].correctAnswer=this.value;updatePreviewStats()">
+          ${Object.keys(q.options).map(k=>`<option value="${k}" ${q.correctAnswer===k?'selected':''}>${k}</option>`).join('')}
+        </select>
+        <input class="form-control" style="padding:4px 8px;font-size:0.82rem;" placeholder="Explanation" value="${esc(q.explanation)}" onchange="questions[${i}].explanation=this.value">
+      </div>
+    </div>`).join('');
+}
+window.delPvQ = i => { questions.splice(i,1); renderPreviewList(); updatePreviewStats(); };
+
+function updatePreviewStats() {
+  const s = new Set(); let m=0, miss=0, d=0;
+  questions.forEach(q => { q.correctAnswer?m++:miss++; if(s.has(q.questionNumber))d++; s.add(q.questionNumber); });
+  $('pv-total').textContent = questions.length; $('pv-matched').textContent = m;
+  $('pv-missing').textContent = miss; $('pv-dups').textContent = d;
+}
+
+function renderSavedSets() {
+  const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
+  $('saved-sets-list').innerHTML = sets.length ? sets.map((s,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;">
+      <div><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
+      <div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="loadSet(${i})">Load</button><button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button></div>
+    </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
+}
+window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; openPreview(); } };
+window.delSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); sets.splice(i,1); localStorage.setItem('ai_question_sets',JSON.stringify(sets)); renderSavedSets(); };
+
+function startExam() {
+  if (!questions.length) return toast('No questions to start.', 'error');
+  rules = { revisit:$('rule-revisit').checked, change:$('rule-change').checked, review:$('rule-revisit').checked && $('rule-review').checked };
+  totalSecs = ($('exam-untimed').checked || contMode) ? 0 : (parseInt($('exam-mins').value,10)||30)*60;
+  secsLeft = totalSecs; paused = false; exitIntent = false;
+  userSel = {}; flagged.clear(); locked.clear(); qTime = {}; hiddenOpts = {}; lifelines = { f50:false, exp:false, flip:false };
+  $('life-5050').disabled = false; $('life-expert').disabled = false; $('life-flip').disabled = false;
+  curIdx = 0; startTime = Date.now();
+  $('rough-sheet').value = '';
+  $('cont-panel').classList.toggle('hidden', !contMode);
+  renderExamQ(); renderNav(); updateProg(); runTimer();
+  switchView('preview-view', 'exam-view');
+  examLocked = true;
+}
+
+function runTimer() {
+  if (timerId) clearInterval(timerId);
+  const upd = () => {
+    const m = String(Math.floor(secsLeft/60)).padStart(2,'0'), s = String(secsLeft%60).padStart(2,'0');
+    const txt = totalSecs===0 ? `Elapsed ${m}:${s}` : `${m}:${s}`;
+    $('exam-timer-txt').textContent = txt; $('hdr-timer').textContent = `⏱️ ${txt}`;
+    $('exam-timer-box').classList.toggle('warn', totalSecs>0 && secsLeft<=300);
+  };
+  upd();
+  timerId = setInterval(() => {
+    if (paused) return;
+    const q = questions[curIdx];
+    if (q) { qTime[q.questionNumber] = (qTime[q.questionNumber]||0)+1; $('q-time-badge').textContent = `⏱️ ${qTime[q.questionNumber]}s`; }
+    if (totalSecs === 0) { secsLeft++; upd(); }
+    else { secsLeft--; upd(); if (secsLeft <= 0) { clearInterval(timerId); submitExam(); } }
+  }, 1000);
+}
+
+function renderExamQ() {
+  const q = questions[curIdx]; if (!q) return;
+  const isLocked = locked.has(q.questionNumber), immut = isLocked && !rules.change;
+  $('q-badge').textContent = `Question ${q.questionNumber}`;
+  if (q.section) { $('q-sec-badge').textContent = q.section; $('q-sec-badge').classList.remove('hidden'); } else $('q-sec-badge').classList.add('hidden');
+  $('q-time-badge').textContent = `⏱️ ${qTime[q.questionNumber]||0}s`;
+  $('q-lock-badge').classList.toggle('hidden', !isLocked);
+  $('flag-btn').classList.toggle('hidden', !rules.review);
+  $('flag-btn').textContent = flagged.has(q.questionNumber) ? '🚩 Flagged' : '🚩 Flag';
+  $('q-text').innerHTML = formatQ(q.questionText);
+  const hid = hiddenOpts[curIdx] || [];
+  $('q-options').innerHTML = Object.entries(q.options).map(([k,v]) => `
+    <div class="option-card ${userSel[q.questionNumber]===k?'selected':''} ${immut?'locked-opt':''}" data-opt="${k}" style="${hid.includes(k)?'visibility:hidden;pointer-events:none;':''}">
+      <div class="option-letter">${k}</div><div style="flex:1;font-size:0.95rem;">${esc(v)}</div>
+    </div>`).join('');
+  $('prev-q-btn').disabled = curIdx===0 || !rules.revisit;
+  $('next-q-btn').textContent = (curIdx===questions.length-1 && (!contMode||contStop)) ? 'Finish →' : 'Next →';
+}
+
+function renderNav() {
+  $('exam-nav').innerHTML = questions.map((q,i) => {
+    const cls = ['nav-box'];
+    if (i===curIdx) cls.push('current');
+    if (locked.has(q.questionNumber)) cls.push('locked'); else if (userSel[q.questionNumber]) cls.push('answered');
+    if (rules.review && flagged.has(q.questionNumber)) cls.push('flagged');
+    if (!rules.revisit && i!==curIdx) cls.push('disabled');
+    return `<div class="${cls.join(' ')}" data-nidx="${i}">${q.questionNumber}</div>`;
+  }).join('');
+}
+
+function updateProg() {
+  const ans = Object.keys(userSel).filter(k=>userSel[k]).length;
+  $('exam-prog-bar').style.width = `${questions.length?(ans/questions.length)*100:0}%`;
+  $('exam-prog-txt').textContent = `Answered ${ans} of ${questions.length}${contMode&&!contStop?'+':''}`;
+  if (contMode && !contStop && !contBusy && (questions.length-1-curIdx)<=8) fetchNextContBatch();
+}
+
+async function fetchNextContBatch() {
+  if (!contMode || contStop || contBusy || !contCfg) return;
+  contBusy = true; contAbort = new AbortController();
+  $('cont-status').textContent = 'Generating next 15 questions...';
+  try {
+    const nextB = contBatch + 1, start = questions.length + 1;
+    const diff = nextB<=2 ? 'medium' : 'hard';
+    const raw = await callAI(buildMCQPrompt(contCfg.topic, contCfg.constraints, diff, 15, contCfg.style, start, questions.slice(-12).map(x=>x.questionText.slice(0,90)), contCfg.tricks), 'Expert exam setter. Output ONLY valid JSON.', 2, contAbort.signal);
+    questions.push(...normalizeQs(parseJSON(raw), start));
+    contBatch = nextB; renderNav(); updateProg();
+  } catch {}
+  finally { contBusy = false; $('cont-status').textContent = `${questions.length} Qs loaded.`; }
+}
+
+function submitExam() {
+  if (timerId) clearInterval(timerId);
+  examLocked = false; exitIntent = true; contStop = true;
+  if (contAbort) contAbort.abort();
+  $('submit-dialog').close();
+  endTime = Date.now();
+
+  const sch = SCHEMES[$('exam-scheme').value] || SCHEMES['1_0'];
+  let ok=0, bad=0, skip=0; const secMap = {};
+  questions.forEach(q => {
+    const sel = userSel[q.questionNumber], isOk = sel === q.correctAnswer;
+    if (sel) recordTopicStat(q, isOk, qTime[q.questionNumber]||10);
+    if (!sel) skip++; else if (isOk) ok++; else bad++;
+    if (q.section) {
+      if (!secMap[q.section]) secMap[q.section] = { ok:0, bad:0, skip:0, tot:0 };
+      secMap[q.section].tot++;
+      if (!sel) secMap[q.section].skip++; else if (isOk) secMap[q.section].ok++; else secMap[q.section].bad++;
+    }
+  });
+  renderTracker();
+  const maxM = questions.length * sch.ok, netM = ok*sch.ok - bad*sch.bad;
+  const pct = maxM>0 ? Math.max(0, Math.round((netM/maxM)*100)) : 0;
+  const acc = (ok+bad)>0 ? Math.round((ok/(ok+bad))*100) : 0;
+  const fmt = n => Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/,'');
+  $('res-pct').textContent = `${pct}%`; $('res-frac').textContent = `${ok} / ${questions.length}`;
+  $('res-ok').textContent = ok; $('res-bad').textContent = bad; $('res-skip').textContent = skip; $('res-acc').textContent = `${acc}%`;
+  $('res-marks').textContent = `${fmt(netM)} / ${fmt(maxM)}`; $('res-marks-lbl').textContent = sch.lbl;
+  $('res-banner').textContent = pct >= prefs.pass ? 'PASSED' : 'FAILED';
+  $('res-banner').className = `pill ${pct>=prefs.pass?'ok':'err'}`;
+  const elapsed = Math.max(1, Math.round((endTime - startTime)/1000));
+  $('res-time').textContent = `Time: ${Math.floor(elapsed/60)}m ${elapsed%60}s • Avg ${(elapsed/questions.length).toFixed(1)}s/Q`;
+  $('res-sections').innerHTML = Object.keys(secMap).length
+    ? `<strong>Section Breakdown:</strong><br>` + Object.entries(secMap).map(([s,d])=>`<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${esc(s)}</span><span>${d.ok}/${d.tot} (✓${d.ok} ✗${d.bad})</span></div>`).join('')
+    : '';
+  renderResultsReview();
+  switchView('exam-view', 'results-view');
+}
+
+function renderResultsReview() {
+  const f = $('res-filter').value;
+  $('res-list').innerHTML = questions.map((q, qi) => {
+    const sel = userSel[q.questionNumber], st = !sel?'skipped':(sel===q.correctAnswer?'correct':'wrong');
+    if (f!=='all' && f!==st) return '';
+    return `<div class="review-card ${st}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <strong>Q${q.questionNumber} ${q.section?`(${esc(q.section)})`:''} • ⏱️ ${qTime[q.questionNumber]||0}s</strong>
+        <span class="pill ${st==='correct'?'ok':(st==='wrong'?'err':'')}">${st.toUpperCase()}</span>
+      </div>
+      <div style="margin-bottom:8px;">${formatQ(q.questionText)}</div>
+      ${Object.entries(q.options).map(([k,v])=>`<div class="opt-rev ${k===q.correctAnswer?'ok':(k===sel&&st==='wrong'?'bad':'')}"><strong>${k})</strong> ${esc(v)}</div>`).join('')}
+      <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-primary btn-sm" onclick="explainRes(${qi})">✨ Explain</button>
+      </div>
+      <div id="exp-box-${qi}" class="${q.explanation?'':'hidden'}" style="margin-top:8px;padding:10px;border-radius:8px;background:var(--accent-light);font-size:0.86rem;">${esc(q.explanation)}</div>
+    </div>`;
+  }).join('') || '<p style="color:var(--text-muted)">No questions match this filter.</p>';
+}
+
+window.explainRes = async qi => {
+  const q = questions[qi], box = $(`exp-box-${qi}`);
+  box.classList.remove('hidden');
+  if (q.explanation) return;
+  box.textContent = 'Consulting AI...';
+  try {
+    q.explanation = await callAI(`Explain concisely why ${q.correctAnswer} is correct for: ${q.questionText}\nOptions: ${JSON.stringify(q.options)}`, 'Concise exam tutor (max 3 sentences).');
+    box.textContent = q.explanation;
+  } catch (e) { box.textContent = e.message; }
+};
+
+function getActiveView() { return ['setup-view','preview-view','exam-view','results-view'].find(id => $(id).classList.contains('active')) || 'setup-view'; }
+function switchView(from, to) {
+  $(from).classList.remove('active'); $(to).classList.add('active');
+  $('hdr-new-btn').classList.toggle('hidden', to==='setup-view');
+  $('hdr-timer').classList.toggle('hidden', to!=='exam-view');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.setAttribute('data-theme', prefs.theme);
+  updateHeaderKeyPill();
+  renderTracker();
+  renderSavedSets();
+  renderMockPresets();
+
+  $('setup-tabs').addEventListener('click', e => {
+    const b = e.target.closest('.mode-tab'); if (!b) return;
+    document.querySelectorAll('.mode-tab').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    ['topic','mock','desc'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', b.dataset.tab!==t));
+  });
+
+  $('theme-btn').addEventListener('click', () => {
+    prefs.theme = prefs.theme==='dark'?'kbc':(prefs.theme==='kbc'?'light':'dark');
+    document.documentElement.setAttribute('data-theme', prefs.theme); savePrefs();
+  });
+
+  $('tracker-cats').addEventListener('click', e => {
+    const b = e.target.closest('.cat-pill'); if (!b) return;
+    document.querySelectorAll('.cat-pill').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    trackerCat = b.dataset.cat; renderTracker();
+  });
+  $('tracker-search').addEventListener('input', renderTracker);
+  $('topic-list').addEventListener('click', e => {
+    const r = e.target.closest('.topic-row'); if (!r) return;
+    $('ai-topic').value = r.dataset.tname;
+    toast(`Selected: ${r.dataset.tname}`, 'info');
+  });
+  $('reset-tracker-btn').addEventListener('click', () => { tracker={}; saveTracker(); renderTracker(); });
+
+  $('mock-presets-grid').addEventListener('click', e => {
+    const c = e.target.closest('.mock-card'); if (!c) return;
+    selectedMockId = c.dataset.mid; renderMockPresets();
+  });
+  $('start-mock-gen-btn').addEventListener('click', generateFullMock);
+
+  $('ai-count').addEventListener('input', e => $('ai-count-val').textContent = e.target.value);
+  $('ai-unlimited-cb').addEventListener('change', e => $('count-wrap').classList.toggle('hidden', e.target.checked));
+  $('topic-form').addEventListener('submit', generateTopicQuiz);
+
+  $('desc-gen-btn').addEventListener('click', generateDescriptive);
+  $('desc-answer').addEventListener('input', e => $('desc-wc').textContent = e.target.value.trim().split(/\s+/).filter(Boolean).length);
+  $('desc-eval-btn').addEventListener('click', evaluateDescriptive);
+
+  $('pv-add-btn').addEventListener('click', () => { questions.push({ questionNumber:questions.length+1, questionText:'New question', options:{A:'A',B:'B',C:'C',D:'D'}, correctAnswer:'A', explanation:'' }); renderPreviewList(); updatePreviewStats(); });
+  $('pv-solve-btn').addEventListener('click', async () => {
+    try {
+      const raw = await callAI(`Solve these MCQs and return JSON array [{"questionNumber":1,"correctAnswer":"A","explanation":"..."}]:\n`+questions.map(q=>`Q${q.questionNumber}: ${q.questionText}\n${JSON.stringify(q.options)}`).join('\n'), 'Output valid JSON.');
+      parseJSON(raw).forEach(r => { const q = questions.find(x=>x.questionNumber===Number(r.questionNumber)); if(q){ q.correctAnswer=(r.correctAnswer||'A').toUpperCase(); q.explanation=r.explanation||''; } });
+      renderPreviewList(); updatePreviewStats(); toast('Solved!', 'success');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+  $('pv-save-btn').addEventListener('click', () => {
+    const n = $('save-name').value.trim(); if(!n||!questions.length) return toast('Enter set name.','error');
+    let sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]').filter(s=>s.name!==n);
+    sets.unshift({ name:n, questions }); if(sets.length>5) sets.pop();
+    localStorage.setItem('ai_question_sets', JSON.stringify(sets)); renderSavedSets(); toast('Saved!', 'success');
+  });
+  $('pv-export-btn').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(questions,null,2)); a.download='prepmaster_set.json'; a.click();
+  });
+  $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
+  $('import-json-input').addEventListener('change', e => {
+    const f = e.target.files?.[0]; if(!f) return;
+    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); openPreview(); } catch(err){ toast(err.message,'error'); } }; r.readAsText(f);
+  });
+  $('pv-back-btn').addEventListener('click', () => switchView('preview-view','setup-view'));
+  $('pv-start-btn').addEventListener('click', startExam);
+
+  $('q-options').addEventListener('click', e => {
+    const card = e.target.closest('.option-card'); if (!card) return;
+    const q = questions[curIdx];
+    if (locked.has(q.questionNumber) && !rules.change) return toast('Locked!', 'warning');
+    userSel[q.questionNumber] = card.dataset.opt;
+    renderExamQ(); renderNav(); updateProg();
+  });
+  $('exam-nav').addEventListener('click', e => {
+    const b = e.target.closest('.nav-box'); if(!b || b.classList.contains('disabled')) return;
+    curIdx = Number(b.dataset.nidx); renderExamQ(); renderNav();
+  });
+  $('prev-q-btn').addEventListener('click', () => { if(curIdx>0 && rules.revisit){ curIdx--; renderExamQ(); renderNav(); } });
+  $('next-q-btn').addEventListener('click', () => {
+    if (curIdx < questions.length-1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
+    else if (contMode && !contStop) fetchNextContBatch();
+    else $('submit-trigger').click();
+  });
+  $('clear-ans-btn').addEventListener('click', () => { const q=questions[curIdx]; if(locked.has(q.questionNumber)&&!rules.change)return; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); renderExamQ(); renderNav(); updateProg(); });
+  $('flag-btn').addEventListener('click', () => { const q=questions[curIdx]; flagged.has(q.questionNumber)?flagged.delete(q.questionNumber):flagged.add(q.questionNumber); renderExamQ(); renderNav(); });
+  $('review-next-btn').addEventListener('click', () => { flagged.add(questions[curIdx].questionNumber); $('next-q-btn').click(); });
+  $('lock-next-btn').addEventListener('click', () => { const q=questions[curIdx]; if(!userSel[q.questionNumber]) return toast('Select an option first.','warning'); locked.add(q.questionNumber); flagged.delete(q.questionNumber); $('next-q-btn').click(); });
+  $('pause-btn').addEventListener('click', () => { paused=true; $('pause-btn').classList.add('hidden'); $('resume-btn').classList.remove('hidden'); });
+  $('resume-btn').addEventListener('click', () => { paused=false; $('resume-btn').classList.add('hidden'); $('pause-btn').classList.remove('hidden'); });
+  $('cont-stop-btn').addEventListener('click', () => { contStop=true; if(contAbort)contAbort.abort(); $('cont-panel').classList.add('hidden'); });
+  $('submit-trigger').addEventListener('click', () => {
+    const ans = Object.keys(userSel).filter(k=>userSel[k]).length;
+    $('sub-msg').textContent = `Answered ${ans} of ${questions.length} questions.`;
+    $('sub-warn').textContent = (questions.length-ans)>0 ? `⚠️ ${questions.length-ans} unanswered.` : '';
+    $('submit-dialog').showModal();
+  });
+  $('sub-confirm-btn').addEventListener('click', submitExam);
+
+  $('life-5050').addEventListener('click', () => {
+    if (lifelines.f50) return toast('50-50 already used.','warning');
+    const q = questions[curIdx], wrong = Object.keys(q.options).filter(k=>k!==q.correctAnswer);
+    if (wrong.length<2) return;
+    hiddenOpts[curIdx] = wrong.sort(()=>0.5-Math.random()).slice(0,2);
+    lifelines.f50 = true; $('life-5050').disabled = true; renderExamQ();
+  });
+  $('life-expert').addEventListener('click', () => {
+    if (lifelines.exp) return toast('Expert already used.','warning');
+    const q = questions[curIdx]; lifelines.exp = true; $('life-expert').disabled = true;
+    $('exp-body').innerHTML = `<p><strong>Suggested: Option ${esc(q.correctAnswer)}</strong></p><p style="margin-top:8px;font-size:0.9rem;">${esc(q.explanation||'Based on syllabus principles.')}</p>`;
+    $('expert-dialog').showModal();
+  });
+  $('life-flip').addEventListener('click', async () => {
+    if (lifelines.flip) return toast('Flip already used.','warning');
+    const q = questions[curIdx];
+    try {
+      const raw = await callAI(buildMCQPrompt(q.topic||activeTopic||'General', '', 'medium', 1, 'eduquity', q.questionNumber, [q.questionText.slice(0,80)]), 'Output valid JSON array of 1 item.');
+      const nq = normalizeQs(parseJSON(raw), q.questionNumber, q.section)[0];
+      questions[curIdx] = nq; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); flagged.delete(q.questionNumber);
+      lifelines.flip = true; $('life-flip').disabled = true; renderExamQ(); renderNav();
+    } catch (e) { toast(e.message, 'error'); }
+  });
+
+  $('res-filter').addEventListener('change', renderResultsReview);
+  $('retake-btn').addEventListener('click', startExam);
+  $('new-exam-btn').addEventListener('click', () => { examLocked=false; switchView(getActiveView(),'setup-view'); });
+  $('hdr-new-btn').addEventListener('click', () => { if(getActiveView()==='exam-view') $('cancel-dialog').showModal(); else switchView(getActiveView(),'setup-view'); });
+  $('cancel-no-btn').addEventListener('click', () => $('cancel-dialog').close());
+  $('cancel-yes-btn').addEventListener('click', () => { $('cancel-dialog').close(); examLocked=false; if(timerId)clearInterval(timerId); switchView('exam-view','setup-view'); });
+  $('exp-json-btn').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({questions,userSel},null,2)); a.download='results.json'; a.click();
+  });
+  $('exp-csv-btn').addEventListener('click', () => {
+    let csv = 'QNum,Question,YourChoice,Correct,TimeSec\n';
+    questions.forEach(q => csv += `${q.questionNumber},"${q.questionText.replace(/"/g,'""')}",${userSel[q.questionNumber]||''},${q.correctAnswer},${qTime[q.questionNumber]||0}\n`);
+    const a = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='results.csv'; a.click();
+  });
+
+  function syncModalPreset(pk) {
+    const p = PRESETS[pk]||PRESETS.gemini, list = liveModels[pk]||p.models;
+    $('cfg-endpoint').value = p.ep;
+    $('cfg-model').innerHTML = list.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    if (list.includes(prefs.model)) $('cfg-model').value = prefs.model;
+    $('cfg-key').value = getKey(pk);
+  }
+  $('hdr-api-btn').addEventListener('click', () => {
+    $('cfg-provider').value = prefs.preset;
+    $('cfg-custom-model').value = prefs.customModel||'';
+    $('cfg-session-only').checked = prefs.sessionOnly;
+    $('cfg-pass').value = prefs.pass;
+    $('cfg-test-msg').textContent = '';
+    syncModalPreset(prefs.preset);
+    $('cfg-endpoint').value = prefs.ep || PRESETS[prefs.preset].ep;
+    $('api-dialog').showModal();
+  });
+  $('cfg-provider').addEventListener('change', e => syncModalPreset(e.target.value));
+  $('cfg-key').addEventListener('input', e => {
+    const det = detectProvider(e.target.value.trim());
+    if (det && det !== $('cfg-provider').value) { $('cfg-provider').value = det; syncModalPreset(det); $('cfg-key').value = e.target.value.trim(); }
+  });
+  $('cfg-vis-btn').addEventListener('click', () => $('cfg-key').type = $('cfg-key').type==='password'?'text':'password');
+  $('cfg-test-btn').addEventListener('click', async () => {
+    const pk = $('cfg-provider').value, k = $('cfg-key').value.trim(), p = PRESETS[pk];
+    if (!k) return $('cfg-test-msg').textContent = 'Enter a key first.';
+    $('cfg-test-msg').textContent = 'Testing & syncing models...';
+    try {
+      if (p.mep) {
+        const hdr = pk==='gemini'?{'x-goog-api-key':k}:(pk==='anthropic'?{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Authorization':`Bearer ${k}`});
+        const r = await fetch(p.mep, { headers: hdr });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        const ms = pk==='gemini' ? (d.models||[]).filter(x=>x.supportedGenerationMethods?.includes('generateContent')).map(x=>x.name.replace('models/','')).filter(id=>!/embedding|imagen|veo|tts/i.test(id)).reverse() : (d.data||[]).map(x=>x.id).slice(0,50);
+        if (ms.length) { liveModels[pk]=ms; $('cfg-model').innerHTML = ms.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join(''); }
+      }
+      $('cfg-test-msg').style.color = 'var(--success)';
+      $('cfg-test-msg').textContent = '✓ Key verified & models synced!';
+    } catch (e) { $('cfg-test-msg').style.color = 'var(--error)'; $('cfg-test-msg').textContent = `✗ ${e.message}`; }
+  });
+  $('cfg-save-btn').addEventListener('click', () => {
+    const pk = $('cfg-provider').value;
+    prefs.sessionOnly = $('cfg-session-only').checked;
+    prefs.preset = pk; prefs.model = $('cfg-model').value; prefs.customModel = $('cfg-custom-model').value.trim();
+    prefs.ep = $('cfg-endpoint').value.trim(); prefs.pass = parseInt($('cfg-pass').value,10)||50;
+    setKey($('cfg-key').value, pk); savePrefs(); updateHeaderKeyPill(); $('api-dialog').close(); toast('API settings saved!', 'success');
+  });
+  $('cfg-clear-btn').addEventListener('click', () => { setKey('', $('cfg-provider').value); $('cfg-key').value=''; updateHeaderKeyPill(); toast('Key cleared.','info'); });
+
+  document.addEventListener('click', e => { if(e.target.dataset.close) $(e.target.dataset.close).close(); });
+  document.addEventListener('visibilitychange', () => { if(document.hidden && examLocked && !exitIntent) $('cancel-dialog').showModal(); });
+});
+
+if ('serviceWorker' in navigator) {
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; window.location.reload(); }
+  });
+  function showSwVer(w) {
+    if (!w) return;
+    const mc = new MessageChannel();
+    mc.port1.onmessage = e => { const m = String(e.data||'').match(/v\d+(\.\d+)*/i); if(m) $('hdr-ver').textContent = m[0]; };
+    w.postMessage('GET_VERSION', [mc.port2]);
+  }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      reg.update();
+      showSwVer(navigator.serviceWorker.controller || reg.active);
+    }).catch(()=>{});
+    navigator.serviceWorker.ready.then(reg => showSwVer(navigator.serviceWorker.controller || reg.active));
+  });
+}
 </script>
 </body>
 </html>
