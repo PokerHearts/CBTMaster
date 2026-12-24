@@ -1,0 +1,8 @@
+{
+  "appId": "com.cbtmaster.app",
+  "appName": "CBTMaster",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
