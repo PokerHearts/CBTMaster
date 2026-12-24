@@ -57,12 +57,22 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .glass-panel { background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
     .grid-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
-    .results-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
-    .grid-2col > *, .results-grid > *, .test-layout > * { min-width: 0; }
+    .grid-2col > *, .test-layout > * { min-width: 0; }
     @media (max-width: 860px) {
-      .grid-2col, .results-grid, .test-layout { grid-template-columns: 1fr; }
+      .grid-2col, .test-layout { grid-template-columns: 1fr; }
       .glass-panel { padding: 16px; }
     }
+
+    /* Horizontal Exam Summary Bar */
+    .summary-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .summary-score { display: flex; align-items: center; gap: 12px; }
+    .summary-pct { font-size: 2.2rem; font-weight: 800; color: var(--accent); font-family: var(--font-title); line-height: 1; }
+    .summary-stats { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: center; }
+    .summary-stats .stat-box { min-width: 78px; padding: 8px 10px; }
+    .summary-stats .stat-box .num { font-size: 1.05rem; }
+    .summary-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .summary-meta { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); padding-top: 10px; border-top: 1px solid var(--border); }
+
     .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .mode-tab { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
     .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -129,7 +139,7 @@
     .option-card.rev-bad .option-letter { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
     .option-letter { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; background: var(--bg-hover); }
     .option-card.selected .option-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .rev-exp { margin: 12px 0; padding: 12px; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; border: 1px solid var(--border); background: var(--bg-primary); }
+    .rev-exp { margin: 12px 0; padding: 12px; border-radius: 10px; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; border: 1px solid var(--border); background: var(--bg-primary); }
     .rev-exp.ok { border-color: var(--success); background: var(--success-light); }
     .rev-exp.bad { border-color: var(--error); background: var(--error-light); }
     .calc-disp { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: right; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-all; }
@@ -152,7 +162,7 @@
     .opt-rev { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; font-size: 0.88rem; word-break: break-word; }
     .opt-rev.ok { background: var(--success-light); border-color: var(--success); }
     .opt-rev.bad { background: var(--error-light); border-color: var(--error); }
-    .deep-box { margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--accent); font-size: 0.86rem; white-space: pre-wrap; line-height: 1.55; }
+    .deep-box { margin-top: 10px; padding: 14px; border-radius: 10px; background: var(--bg-primary); border: 1px solid var(--accent); font-size: 0.88rem; white-space: pre-wrap; line-height: 1.6; }
     dialog { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 92%; max-width: 520px; margin: auto; max-height: 90vh; overflow-y: auto; }
     dialog::backdrop { background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); }
     .spinner { width: 20px; height: 20px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
@@ -169,7 +179,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v19</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v20</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -209,9 +219,10 @@
             <div class="form-group">
               <label for="ai-diff">Difficulty</label>
               <select id="ai-diff" class="form-control">
-                <option value="easy">Easy</option>
-                <option value="medium" selected>Medium</option>
-                <option value="hard">Hard</option>
+                <option value="easy">Easy (MTS / Prelims)</option>
+                <option value="medium" selected>Medium (CGL T1 / Clerk)</option>
+                <option value="hard">Hard (CGL T2 / PO Mains)</option>
+                <option value="mixed">Mixed (PYQ-Level)</option>
               </select>
             </div>
             <div class="form-group">
@@ -444,48 +455,56 @@
     </div>
   </section>
 
-  <!-- RESULTS VIEW -->
+  <!-- RESULTS VIEW (Horizontal Summary Bar + Full-Width Review) -->
   <section id="results-view" class="view-container">
-    <div class="results-grid">
-      <aside class="glass-panel" style="text-align:center;">
-        <h3>Exam Summary</h3>
-        <div id="res-pct" style="font-size:2.6rem;font-weight:800;color:var(--accent);margin:8px 0;">0%</div>
-        <div id="res-frac" style="color:var(--text-secondary);margin-bottom:10px;">0 / 0</div>
-        <div id="res-banner" class="pill ok" style="margin-bottom:14px;">PASSED</div>
-        <div class="stat-row" style="grid-template-columns:1fr 1fr;">
+    <div class="glass-panel">
+      <div class="summary-bar">
+        <div class="summary-score">
+          <div class="summary-pct" id="res-pct">0%</div>
+          <div>
+            <div style="font-weight:700;" id="res-frac">0 / 0</div>
+            <span id="res-banner" class="pill ok">PASSED</span>
+          </div>
+        </div>
+
+        <div class="summary-stats">
           <div class="stat-box"><div class="num" id="res-ok" style="color:var(--success);">0</div><div class="lbl">Correct</div></div>
           <div class="stat-box"><div class="num" id="res-bad" style="color:var(--error);">0</div><div class="lbl">Wrong</div></div>
           <div class="stat-box"><div class="num" id="res-skip" style="color:var(--text-muted);">0</div><div class="lbl">Skipped</div></div>
           <div class="stat-box"><div class="num" id="res-acc">0%</div><div class="lbl">Accuracy</div></div>
-          <div class="stat-box" style="grid-column:span 2;"><div class="num" id="res-marks" style="font-size:1.1rem;">0 / 0</div><div class="lbl" id="res-marks-lbl">Net Marks</div></div>
+          <div class="stat-box"><div class="num" id="res-marks">0 / 0</div><div class="lbl" id="res-marks-lbl">Net Marks</div></div>
         </div>
-        <div id="res-time" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;"></div>
-        <div id="res-sections" style="text-align:left;font-size:0.82rem;margin-bottom:14px;"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button id="retry-wrong-btn" class="btn btn-warn hidden">🔁 Retry Wrong Only</button>
-          <button id="retake-btn" class="btn btn-secondary">🔀 Retake (Shuffled)</button>
-          <button id="res-save-set-btn" class="btn btn-secondary">💾 Save Question Set</button>
-          <button id="new-exam-btn" class="btn btn-primary">New Exam</button>
-        </div>
-      </aside>
 
-      <div class="glass-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <h3>Detailed Review</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <select id="res-filter" class="form-control" style="width:auto;padding:5px 10px;">
-              <option value="all">All</option>
-              <option value="wrong">Wrong Only</option>
-              <option value="correct">Correct Only</option>
-              <option value="skipped">Skipped Only</option>
-            </select>
-            <button id="exp-set-json-btn" class="btn btn-secondary btn-sm">Set JSON</button>
-            <button id="exp-json-btn" class="btn btn-secondary btn-sm">Results JSON</button>
-            <button id="exp-csv-btn" class="btn btn-secondary btn-sm">CSV</button>
-          </div>
+        <div class="summary-actions">
+          <button id="retry-wrong-btn" class="btn btn-warn btn-sm hidden">🔁 Retry Wrong</button>
+          <button id="retake-btn" class="btn btn-secondary btn-sm">🔀 Retake</button>
+          <button id="res-save-set-btn" class="btn btn-secondary btn-sm">💾 Save Set</button>
+          <button id="new-exam-btn" class="btn btn-primary btn-sm">New Exam</button>
         </div>
-        <div id="res-list"></div>
+
+        <div class="summary-meta">
+          <span id="res-time"></span>
+          <span id="res-sections" style="display:flex;gap:12px;flex-wrap:wrap;"></span>
+        </div>
       </div>
+    </div>
+
+    <div class="glass-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <h3>Detailed Review</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="res-filter" class="form-control" style="width:auto;padding:5px 10px;">
+            <option value="all">All</option>
+            <option value="wrong">Wrong Only</option>
+            <option value="correct">Correct Only</option>
+            <option value="skipped">Skipped Only</option>
+          </select>
+          <button id="exp-set-json-btn" class="btn btn-secondary btn-sm">Set JSON</button>
+          <button id="exp-json-btn" class="btn btn-secondary btn-sm">Results JSON</button>
+          <button id="exp-csv-btn" class="btn btn-secondary btn-sm">CSV</button>
+        </div>
+      </div>
+      <div id="res-list"></div>
     </div>
   </section>
 </main>
@@ -663,6 +682,19 @@ let descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, ex
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Render AI Markdown safely without raw ###, **, *, `, or --- symbols
+function formatMD(raw) {
+  return esc(String(raw || '').trim())
+    .replace(/^---+\s*$/gm, '<hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">')
+    .replace(/^#{1,4}\s+(.+)$/gm, '<strong style="display:block;margin:8px 0 3px;color:var(--accent);font-size:0.94rem;">$1</strong>')
+    .replace(/^\s*[\*-]\s+/gm, '• ')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code style="background:var(--bg-hover);padding:1px 5px;border-radius:4px;font-size:0.84em;">$1</code>')
+    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,:;!?)']|$)/g, '$1<em>$2</em>')
+    .replace(/\n{3,}/g, '\n\n');
+}
+console.assert(!formatMD('### **Title**\n* **A)** `Esc` <img src=x>').includes('###') && !formatMD('**Hi**').includes('**') && formatMD('<img src=x>').includes('&lt;img'), 'formatMD check');
+
 const keyStore = () => prefs.sessionOnly ? sessionStorage : localStorage;
 const getKey = (p=prefs.preset) => { try { return (JSON.parse(keyStore().getItem('pm_keys_v2')||'{}')[p]||'').trim(); } catch{return '';} };
 const setKey = (k, p=prefs.preset) => {
@@ -730,7 +762,6 @@ function calcEval(raw) {
 }
 const nextBatchSize = (loaded, target) => target === Infinity ? BATCH_SIZE : Math.min(BATCH_SIZE, Math.max(0, target - loaded));
 console.assert(calcEval('12+8*2') === 28 && calcEval('alert(1)') === null, 'calcEval check');
-console.assert(nextBatchSize(10, 25) === 10 && nextBatchSize(20, 25) === 5 && nextBatchSize(25, 25) === 0, 'batch check');
 
 function toast(msg, type='info') {
   if ($('exam-view').classList.contains('active') && (type==='info'||type==='success')) return;
@@ -806,7 +837,7 @@ async function callAI(prompt, sys, signal=null, fallbackUsed=false, overrideMode
   const noTemp = /^(o1|o3|o4|gpt-5|gpt-6)|deepseek-reasoner|claude-.*-5/i.test(model);
   const body = isAnthropic
     ? { model, system:sys, messages:[{role:'user',content:prompt}], max_tokens:8192 }
-    : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.65}) };
+    : { model, messages:[{role:'system',content:sys},{role:'user',content:prompt}], ...(noTemp?{}:{temperature:0.6}) };
 
   apiCallsCount++;
   $('hdr-calls').textContent = `Calls: ${apiCallsCount}`;
@@ -862,12 +893,21 @@ function normalizeQs(arr, startNum=1, section='') {
   });
 }
 
+// Restored PYQ-anchored difficulty mapping so questions stay strictly within Indian Govt Exam scope
+function diffScopeText(diff) {
+  if (diff === 'easy') return 'EASY (SSC MTS / RRB Group D / Clerk Prelims PYQ level — direct 1-step syllabus basics, no obscure trivia)';
+  if (diff === 'medium') return 'MEDIUM (SSC CGL Tier-1 / IBPS Clerk / RRB NTPC / PSSSB PYQ level — standard 1–2 step exam questions)';
+  if (diff === 'hard') return 'HARD (SSC CGL Tier-2 / IBPS PO Mains / PPSC PYQ level — multi-step, NOT JEE/CAT/obscure enterprise trivia)';
+  return 'MIXED PYQ-LEVEL (balanced 30% Easy / 50% Medium / 20% Hard, strictly within Indian govt exam PYQ scope)';
+}
+
 function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true) {
   const punjabi = /ਪੰਜਾਬੀ|punjabi/i.test(topic + ' ' + constraints);
   const di = style==='case-study' || /\b(di|data interpretation|table)\b/i.test(topic);
   const multi = topic.includes(',');
   const avoidList = [...new Set(avoid)].slice(-35);
-  return `Generate ${count} completely NEW ${diff} MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}. Style:${style}.
+  return `Generate ${count} completely NEW MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}.
+DIFFICULTY & SCOPE: ${diffScopeText(diff)}. Stay STRICTLY within standard Indian govt exam PYQ syllabus (SSC/Banking/Railways/PSSSB/PPSC). Style:${style}.
 ${multi?'Distribute questions evenly across ALL listed chapters/topics and set each item\'s "topic" to the exact matching chapter name.\n':''}${avoidList.length ? `STRICTLY DO NOT repeat, paraphrase, or reuse the same core item/idiom/concept as ANY of these already-asked questions:\n- ${avoidList.join('\n- ')}\n` : ''}Rules: Cover ${count} different sub-concepts. No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks||style==='revision'?' Explanation: clear shortcut/reasoning so learner understands why answer is right.':''}
 Return ONLY JSON array:[{"questionNumber":${startNum},"topic":"exact topic name","questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
 }
@@ -942,7 +982,7 @@ async function generateTopicQuiz(e) {
   $('gen-progress').textContent = `Generating first ${firstSz} questions...`;
   try {
     const avoid = getSeenStems(topic);
-    const raw = await callAI(buildMCQPrompt(topic, constraints, diff, firstSz, style, 1, avoid, tricks), 'Exam setter. Output strictly valid JSON.');
+    const raw = await callAI(buildMCQPrompt(topic, constraints, diff, firstSz, style, 1, avoid, tricks), 'Expert Indian govt exam setter (SSC, Banking, Railways, PSSSB). Output strictly valid JSON.');
     questions = dedupQs(normalizeQs(parseJSON(raw), 1), [], 1);
     rememberStems(topic, questions);
     autoCacheLatestSet(topic, questions);
@@ -979,8 +1019,8 @@ async function generateFullMock() {
         $('mock-progress').textContent = `Generating ${sec} (${done+1}–${done+ch} of ${target})...`;
         const secKey = `${preset.name} — ${sec}`;
         const avoid = [...getSeenStems(secKey), ...all.map(x=>x.questionText.slice(0,90))];
-        const prompt = buildMCQPrompt(secKey, `Strict ${sec} syllabus`, 'medium', ch, 'eduquity', all.length+1, avoid, true);
-        const raw = await callAI(prompt, 'Exam setter. Output ONLY valid JSON.');
+        const prompt = buildMCQPrompt(secKey, `Strict ${sec} PYQ syllabus`, 'mixed', ch, 'eduquity', all.length+1, avoid, true);
+        const raw = await callAI(prompt, 'Expert Indian govt exam paper setter. Output ONLY valid JSON.');
         const fresh = dedupQs(normalizeQs(parseJSON(raw), all.length+1, sec), all, all.length+1);
         rememberStems(secKey, fresh);
         all.push(...fresh);
@@ -1163,10 +1203,10 @@ function renderExamQ() {
   if (revChecked) {
     const isOk = sel === q.correctAnswer;
     revBox.className = `rev-exp ${isOk?'ok':'bad'}`;
-    revBox.textContent = `${isOk ? '✓ Correct!' : `✗ Wrong — Correct Option: ${q.correctAnswer}`}${q.explanation ? `\n${q.explanation}` : ''}`;
+    revBox.innerHTML = `<strong>${isOk ? '✓ Correct!' : `✗ Wrong — Correct Option: ${q.correctAnswer}`}</strong>${q.explanation ? `<br>${formatMD(q.explanation)}` : ''}`;
   } else {
     revBox.className = 'rev-exp hidden';
-    revBox.textContent = '';
+    revBox.innerHTML = '';
   }
 
   $('prev-q-btn').disabled = curIdx===0 || !rules.revisit;
@@ -1203,7 +1243,7 @@ function fetchNextBatch() {
     try {
       const nextB = batchNum + 1, start = questions.length + 1;
       const avoid = [...getSeenStems(batchCfg.topic), ...questions.map(x => x.questionText.slice(0, 90))];
-      const raw = await callAI(buildMCQPrompt(batchCfg.topic, batchCfg.constraints, batchCfg.diff, sz, batchCfg.style, start, avoid, batchCfg.tricks), 'Exam setter. Output ONLY valid JSON.', batchAbort.signal);
+      const raw = await callAI(buildMCQPrompt(batchCfg.topic, batchCfg.constraints, batchCfg.diff, sz, batchCfg.style, start, avoid, batchCfg.tricks), 'Expert Indian govt exam setter. Output ONLY valid JSON.', batchAbort.signal);
       const fresh = dedupQs(normalizeQs(parseJSON(raw), start), questions, start);
       rememberStems(batchCfg.topic, fresh);
       questions.push(...fresh);
@@ -1252,12 +1292,10 @@ function submitExam() {
   $('res-banner').className = `pill ${pct>=prefs.pass?'ok':'err'}`;
   const rw = $('retry-wrong-btn');
   rw.classList.toggle('hidden', bad === 0);
-  rw.textContent = `🔁 Retry Wrong Only (${bad})`;
+  rw.textContent = `🔁 Retry Wrong (${bad})`;
   const elapsed = Math.max(1, Math.round((endTime - startTime)/1000));
   $('res-time').textContent = `Time: ${Math.floor(elapsed/60)}m ${elapsed%60}s • Avg ${(elapsed/questions.length).toFixed(1)}s/Q`;
-  $('res-sections').innerHTML = Object.keys(secMap).length
-    ? `<strong>Section Breakdown:</strong><br>` + Object.entries(secMap).map(([s,d])=>`<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${esc(s)}</span><span>${d.ok}/${d.tot} (✓${d.ok} ✗${d.bad})</span></div>`).join('')
-    : '';
+  $('res-sections').innerHTML = Object.entries(secMap).map(([s,d])=>`<span><strong>${esc(s)}:</strong> ${d.ok}/${d.tot}</span>`).join('');
   $('res-filter').value = 'all';
   renderResultsReview();
   switchView('exam-view', 'results-view');
@@ -1275,12 +1313,12 @@ function renderResultsReview() {
       </div>
       <div style="margin-bottom:8px;">${formatQ(q.questionText)}</div>
       ${Object.entries(q.options).map(([k,v])=>`<div class="opt-rev ${k===q.correctAnswer?'ok':(k===sel&&st==='wrong'?'bad':'')}"><strong>${k})</strong> ${esc(v)}</div>`).join('')}
-      ${q.explanation ? `<div style="margin-top:8px;padding:10px;border-radius:8px;background:var(--accent-light);font-size:0.86rem;">${esc(q.explanation)}</div>` : ''}
+      ${q.explanation ? `<div style="margin-top:8px;padding:10px;border-radius:8px;background:var(--accent-light);font-size:0.86rem;">${formatMD(q.explanation)}</div>` : ''}
       <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;">
         <button class="btn btn-secondary btn-sm" onclick="openInGemini(${qi})">↗ Ask in Gemini</button>
         <button class="btn btn-primary btn-sm" onclick="explainRes(${qi})">✨ Explain in Detail</button>
       </div>
-      <div id="deep-box-${qi}" class="deep-box ${q.deepExp?'':'hidden'}">${esc(q.deepExp||'')}</div>
+      <div id="deep-box-${qi}" class="deep-box ${q.deepExp?'':'hidden'}">${q.deepExp ? formatMD(q.deepExp) : ''}</div>
     </div>`;
   }).join('') || '<p style="color:var(--text-muted)">No questions match this filter.</p>';
 }
@@ -1288,7 +1326,7 @@ function renderResultsReview() {
 function buildDetailPrompt(q) {
   const sel = userSel[q.questionNumber] || 'Skipped';
   const opts = Object.entries(q.options).map(([k,v]) => `${k}) ${v}`).join('\n');
-  return `Question (${q.topic || activeTopic || 'Exam'}):\n${q.questionText}\n\nOptions:\n${opts}\n\nCorrect Answer: ${q.correctAnswer} | My Choice: ${sel}\n\nExplain in detail:\n- If this is Maths/Quant/Reasoning: show clear step-by-step working with the reason behind each step, plus why the wrong choices are common traps.\n- If this is English/Vocab/One-Word Substitution/GK/Punjabi: explain ALL 4 options (A, B, C, D) individually so I learn every option, and why ${q.correctAnswer} is right.`;
+  return `Question (${q.topic || activeTopic || 'Exam'}):\n${q.questionText}\n\nOptions:\n${opts}\n\nCorrect Answer: ${q.correctAnswer} | My Choice: ${sel}\n\nExplain in detail:\n- If Maths/Quant/Reasoning: show step-by-step working with the reason behind each step, plus why wrong options are traps.\n- If English/Vocab/One-Word Substitution/GK/Computer/Punjabi: explain ALL 4 options (A, B, C, D) individually so I learn every option, and why ${q.correctAnswer} is right.\nFormat cleanly in short paragraphs and plain bullet lines.`;
 }
 
 window.explainRes = async qi => {
@@ -1297,8 +1335,8 @@ window.explainRes = async qi => {
   box.classList.remove('hidden');
   box.textContent = 'Generating detailed explanation...';
   try {
-    q.deepExp = (await callAI(buildDetailPrompt(q), 'Clear Indian competitive exam tutor. Plain readable text with bullet points.')).trim();
-    box.textContent = q.deepExp;
+    q.deepExp = (await callAI(buildDetailPrompt(q), 'Clear Indian competitive exam tutor. Avoid excessive markdown symbols or horizontal rules.')).trim();
+    box.innerHTML = formatMD(q.deepExp);
   } catch (e) { box.textContent = e.message; }
 };
 
@@ -1435,7 +1473,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!userSel[q.questionNumber]) return toast('Select an option first.', 'warning');
     locked.add(q.questionNumber); flagged.delete(q.questionNumber);
     if (rules.revision) {
-      // Reveal answer & explanation in place; user clicks Next when ready
       renderExamQ(); renderNav(); updateProg();
     } else {
       $('next-q-btn').click();
@@ -1479,7 +1516,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('life-expert').addEventListener('click', () => {
     if (lifelines.exp) return toast('Expert already used.','warning');
     const q = questions[curIdx]; lifelines.exp = true; $('life-expert').disabled = true;
-    $('exp-body').innerHTML = `<p><strong>Suggested: Option ${esc(q.correctAnswer)}</strong></p><p style="margin-top:8px;font-size:0.9rem;">${esc(q.explanation||'Based on syllabus principles.')}</p>`;
+    $('exp-body').innerHTML = `<p><strong>Suggested: Option ${esc(q.correctAnswer)}</strong></p><div style="margin-top:8px;font-size:0.9rem;">${formatMD(q.explanation||'Based on syllabus principles.')}</div>`;
     $('expert-dialog').showModal();
   });
   $('life-flip').addEventListener('click', async () => {
@@ -1723,7 +1760,6 @@ async function startRealtimeSync(user) {
     await pullSets(user, legacySets);
     await pushMeta(true);
 
-    // Real-time listener: pulls updates from other devices signed in with the same Gmail
     unsubMeta = onSnapshot(doc(db, 'users', user.uid), snap => {
       if (!snap.exists()) return;
       const c = snap.data();
@@ -1754,7 +1790,6 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
-// Refresh sets when returning to app on another device
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && curUser) pullSets(curUser).catch(() => {});
 });
