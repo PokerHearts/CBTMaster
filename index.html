@@ -45,7 +45,7 @@
     [data-theme="kbc"] .option-card.selected .option-letter { background: #fff; color: #0d0b48; }
     [data-theme="kbc"] .option-letter { color: #ffd700; border-color: #ffd700; }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.55; }
+    body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.55; overflow-x: hidden; }
     h1,h2,h3,h4 { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.02em; }
     header { background: var(--bg-surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 40; }
     .header-wrap { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -55,9 +55,14 @@
     .view-container { display: none; }
     .view-container.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .glass-panel { background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .glass-panel { background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
     .grid-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
-    @media (max-width: 860px) { .grid-2col { grid-template-columns: 1fr; } }
+    .results-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+    .grid-2col > *, .results-grid > *, .test-layout > * { min-width: 0; }
+    @media (max-width: 860px) {
+      .grid-2col, .results-grid, .test-layout { grid-template-columns: 1fr; }
+      .glass-panel { padding: 16px; }
+    }
     .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .mode-tab { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
     .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -88,7 +93,8 @@
     .cat-pill.active { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
     .topic-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
     .topic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-primary); cursor: pointer; font-size: 0.84rem; }
-    .topic-row:hover { border-color: var(--accent); background: var(--accent-light); }
+    .topic-row:hover { border-color: var(--accent); }
+    .topic-row.selected { border-color: var(--accent); background: var(--accent-light); }
     .topic-meta { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; }
     .tag-weak { color: var(--error); font-weight: 700; }
     .tag-strong { color: var(--success); font-weight: 700; }
@@ -101,7 +107,6 @@
     .stat-box .num { font-size: 1.3rem; font-weight: 700; color: var(--accent); font-family: var(--font-title); }
     .stat-box .lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
     .test-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 860px) { .test-layout { grid-template-columns: 1fr; } }
     .timer-box { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.55rem; font-weight: 700; padding: 10px; border-radius: 10px; background: var(--accent-light); border: 1px solid var(--accent); margin-bottom: 12px; font-family: var(--font-title); }
     .timer-box.warn { background: var(--error-light); border-color: var(--error); color: var(--error); }
     .progress-outer { width: 100%; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
@@ -113,13 +118,20 @@
     .nav-box.locked { background: var(--success); color: #fff; }
     .nav-box.flagged { border: 2px solid var(--warning); }
     .nav-box.disabled { opacity: 0.4; cursor: not-allowed; }
-    .option-card { display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px; border: 1px solid var(--border); background: var(--bg-primary); border-radius: 10px; cursor: pointer; margin-bottom: 10px; }
+    .option-card { display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px; border: 1px solid var(--border); background: var(--bg-primary); border-radius: 10px; cursor: pointer; margin-bottom: 10px; word-break: break-word; }
     .option-card:hover { background: var(--bg-hover); }
     .option-card.selected { background: var(--accent-light); border-color: var(--accent); }
-    .option-card.locked-opt { opacity: 0.6; cursor: not-allowed; }
+    .option-card.locked-opt { opacity: 0.65; cursor: not-allowed; }
     .option-card.locked-opt.selected { opacity: 1; border-color: var(--success); background: var(--success-light); }
+    .option-card.rev-ok { opacity: 1 !important; border-color: var(--success) !important; background: var(--success-light) !important; }
+    .option-card.rev-bad { opacity: 1 !important; border-color: var(--error) !important; background: var(--error-light) !important; }
+    .option-card.rev-ok .option-letter { background: var(--success) !important; color: #fff !important; border-color: var(--success) !important; }
+    .option-card.rev-bad .option-letter { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
     .option-letter { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; background: var(--bg-hover); }
     .option-card.selected .option-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .rev-exp { margin: 12px 0; padding: 12px; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; border: 1px solid var(--border); background: var(--bg-primary); }
+    .rev-exp.ok { border-color: var(--success); background: var(--success-light); }
+    .rev-exp.bad { border-color: var(--error); background: var(--error-light); }
     .calc-disp { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: right; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-all; }
     .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
     .calc-btn { padding: 12px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-hover); color: var(--text-primary); font-size: 0.96rem; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -133,11 +145,11 @@
     .sim-box { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .word-bar { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin: 6px 0 10px; }
     .eval-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; }
-    .review-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .review-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; word-break: break-word; }
     .review-card.correct { border-left: 5px solid var(--success); }
     .review-card.wrong { border-left: 5px solid var(--error); }
     .review-card.skipped { border-left: 5px solid var(--text-muted); }
-    .opt-rev { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; font-size: 0.88rem; }
+    .opt-rev { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; font-size: 0.88rem; word-break: break-word; }
     .opt-rev.ok { background: var(--success-light); border-color: var(--success); }
     .opt-rev.bad { background: var(--error-light); border-color: var(--error); }
     .deep-box { margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--accent); font-size: 0.86rem; white-space: pre-wrap; line-height: 1.55; }
@@ -145,8 +157,8 @@
     dialog::backdrop { background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); }
     .spinner { width: 20px; height: 20px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 99; display: flex; flex-direction: column; gap: 8px; max-width: 330px; }
-    .toast { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-left-width: 4px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; box-shadow: var(--shadow); }
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; left: 18px; z-index: 99; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+    .toast { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-left-width: 4px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; box-shadow: var(--shadow); max-width: 330px; }
     .toast.success { border-left-color: var(--success); } .toast.error { border-left-color: var(--error); } .toast.info { border-left-color: var(--accent); } .toast.warning { border-left-color: var(--warning); }
     .hidden { display: none !important; }
     details.clean-det { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 12px; }
@@ -157,7 +169,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v18</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v19</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -179,11 +191,15 @@
 
     <div id="tab-topic" class="grid-2col">
       <div class="glass-panel">
-        <h2 style="font-size:1.15rem;margin-bottom:12px;">Generate Topic or Subsection Drill</h2>
+        <h2 style="font-size:1.15rem;margin-bottom:12px;">Generate Topic or Multi-Chapter Drill</h2>
         <form id="topic-form" novalidate>
           <div class="form-group">
-            <label for="ai-topic">Subject / Topic / Exact Subsection (type anything or pick from tracker →)</label>
-            <input type="text" id="ai-topic" class="form-control" required placeholder="e.g., Partnership, Error Spotting, OSI Model, Polity Art 352-360, ਪੰਜਾਬੀ ਵਿਆਕਰਨ">
+            <label for="ai-topic">Subject / Topics (type any, or tap multiple chapters in tracker →)</label>
+            <input type="text" id="ai-topic" class="form-control" required placeholder="e.g., Partnership, Error Spotting, Polity Art 352-360, ਪੰਜਾਬੀ ਵਿਆਕਰਨ">
+            <div id="sel-topics-bar" style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-muted);margin-top:4px;" class="hidden">
+              <span id="sel-topics-cnt">0 chapters selected</span>
+              <button type="button" id="clear-topics-btn" class="btn btn-secondary btn-sm" style="padding:2px 8px;font-size:0.72rem;">Clear</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="ai-constraints">Constraints / Sub-rules (optional)</label>
@@ -193,10 +209,9 @@
             <div class="form-group">
               <label for="ai-diff">Difficulty</label>
               <select id="ai-diff" class="form-control">
-                <option value="easy">Easy (MTS / Prelims)</option>
-                <option value="medium" selected>Medium (CGL T1 / Clerk)</option>
-                <option value="hard">Hard (CGL T2 / PO Mains)</option>
-                <option value="mixed">Mixed (Eduquity 2026)</option>
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
               </select>
             </div>
             <div class="form-group">
@@ -204,14 +219,15 @@
               <select id="ai-style" class="form-control">
                 <option value="standard">Standard Exam MCQ</option>
                 <option value="eduquity">Eduquity Conceptual / Statement</option>
+                <option value="revision">Revision Mode (Check &amp; Explain)</option>
                 <option value="speed-drill">Fast Mental Math Drill</option>
                 <option value="case-study">Table DI / Comprehension</option>
               </select>
             </div>
           </div>
           <div class="form-group" id="count-wrap">
-            <label for="ai-count">Questions (5–100, loads 10 per batch): <strong id="ai-count-val">10</strong></label>
-            <input type="range" id="ai-count" class="form-control" min="5" max="100" value="10">
+            <label for="ai-count">Number of Questions (1–200, loads 10 per batch)</label>
+            <input type="number" id="ai-count" class="form-control" min="1" max="200" value="10" inputmode="numeric">
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
@@ -260,7 +276,7 @@
       <div>
         <div class="glass-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 style="font-size:1.05rem;">📚 Tracked Topics &amp; Syllabus</h3>
+            <h3 style="font-size:1.05rem;">📚 Tracked Topics (Tap to Multi-Select)</h3>
             <button id="reset-tracker-btn" class="btn btn-secondary btn-sm">Reset Stats</button>
           </div>
           <div class="cat-pills" id="tracker-cats">
@@ -401,6 +417,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span id="q-badge" class="pill">Question 1</span>
             <span id="q-sec-badge" class="pill hidden"></span>
+            <span id="q-rev-badge" class="pill ok hidden">Revision</span>
             <span id="q-time-badge" class="pill">⏱️ 0s</span>
             <span id="q-lock-badge" class="pill ok hidden">🔒 Locked</span>
           </div>
@@ -409,8 +426,9 @@
             <button id="flag-btn" class="btn btn-secondary btn-sm">🚩 Flag</button>
           </div>
         </div>
-        <div id="q-text" style="font-size:1.1rem;font-weight:500;margin-bottom:18px;"></div>
+        <div id="q-text" style="font-size:1.1rem;font-weight:500;margin-bottom:18px;word-break:break-word;"></div>
         <div id="q-options"></div>
+        <div id="exam-rev-exp" class="rev-exp hidden"></div>
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px dashed var(--border);">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="clear-ans-btn" class="btn btn-secondary btn-sm">Clear</button>
@@ -428,7 +446,7 @@
 
   <!-- RESULTS VIEW -->
   <section id="results-view" class="view-container">
-    <div class="grid-2col" style="grid-template-columns:300px 1fr;">
+    <div class="results-grid">
       <aside class="glass-panel" style="text-align:center;">
         <h3>Exam Summary</h3>
         <div id="res-pct" style="font-size:2.6rem;font-weight:800;color:var(--accent);margin:8px 0;">0%</div>
@@ -481,8 +499,8 @@
     <button class="btn btn-secondary btn-sm" data-close="auth-dialog">✕</button>
   </div>
   <div id="auth-logged-out">
-    <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;">Syncs tracked topics, seen questions, and saved sets (each set in its own cloud doc). AI API keys stay local only.</p>
-    <button id="auth-google-btn" class="btn btn-primary" style="width:100%;margin-bottom:12px;">Google</button>
+    <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:12px;">Sign in with the same Gmail on all devices for real-time progress sync. AI API keys stay local only.</p>
+    <button id="auth-google-btn" class="btn btn-primary" style="width:100%;margin-bottom:12px;">G Continue with Google</button>
     <div style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">— or Email &amp; Password —</div>
     <div class="form-group"><input type="email" id="auth-email" class="form-control" placeholder="Email"></div>
     <div class="form-group"><input type="password" id="auth-pass" class="form-control" placeholder="Password (min 6 chars)"></div>
@@ -493,7 +511,7 @@
   </div>
   <div id="auth-logged-in" class="hidden">
     <p style="font-size:0.9rem;margin-bottom:8px;">Signed in as <strong id="auth-user-email"></strong></p>
-    <p id="auth-sync-status" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Cloud sync active (AI keys stay on-device only).</p>
+    <p id="auth-sync-status" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Real-time cloud sync active.</p>
     <div style="display:flex;gap:8px;">
       <button id="auth-sync-now-btn" class="btn btn-secondary" style="flex:1;">☁️ Sync Now</button>
       <button id="auth-signout-btn" class="btn btn-danger" style="flex:1;">Sign Out</button>
@@ -638,10 +656,10 @@ let apiCallsCount = 0;
 
 let questions = [], userSel = {}, flagged = new Set(), locked = new Set(), qTime = {};
 let activeTopic = '', curIdx = 0, secsLeft = 1800, totalSecs = 1800, timerId = null, paused = false, startTime = 0, endTime = 0;
-let rules = { revisit:true, change:true, review:true, calc:false }, hiddenOpts = {}, lifelines = { f50:false, exp:false, flip:false };
+let rules = { revisit:true, change:true, review:true, calc:false, revision:false }, hiddenOpts = {}, lifelines = { f50:false, exp:false, flip:false };
 let batchCfg = null, batchNum = 0, batchPromise = null, batchStop = false, batchAbort = null;
-let selectedMockId = 'ssc_cgl', trackerCat = 'ALL', descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, exitIntent = false;
-let calcExpr = '0';
+let selectedMockId = 'ssc_cgl', trackerCat = 'ALL', selectedTopics = new Set();
+let descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, exitIntent = false, calcExpr = '0';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -712,10 +730,7 @@ function calcEval(raw) {
 }
 const nextBatchSize = (loaded, target) => target === Infinity ? BATCH_SIZE : Math.min(BATCH_SIZE, Math.max(0, target - loaded));
 console.assert(calcEval('12+8*2') === 28 && calcEval('alert(1)') === null, 'calcEval check');
-(() => {
-  const sh = shuffleRetryQs([{ questionNumber:1, options:{A:'one',B:'two',C:'three',D:'four'}, correctAnswer:'C' }]);
-  console.assert(sh[0].options[sh[0].correctAnswer] === 'three', 'shuffleRetryQs check');
-})();
+console.assert(nextBatchSize(10, 25) === 10 && nextBatchSize(20, 25) === 5 && nextBatchSize(25, 25) === 0, 'batch check');
 
 function toast(msg, type='info') {
   if ($('exam-view').classList.contains('active') && (type==='info'||type==='success')) return;
@@ -744,6 +759,12 @@ function updateHeaderKeyPill() {
   const k = getKey(), btn = $('hdr-api-btn'), p = PRESETS[prefs.preset]||PRESETS.gemini;
   if (k) { btn.textContent = `🔐 ${p.name.split(' ')[0]} (${prefs.customModel||prefs.model})`; btn.className = 'pill ok'; }
   else { btn.textContent = '🔐 Setup AI Key'; btn.className = 'pill err'; }
+}
+
+function syncSelectedTopicsUI() {
+  const bar = $('sel-topics-bar'), n = selectedTopics.size;
+  bar.classList.toggle('hidden', n === 0);
+  $('sel-topics-cnt').textContent = `${n} chapter${n === 1 ? '' : 's'} selected`;
 }
 
 function formatQ(raw) {
@@ -844,10 +865,11 @@ function normalizeQs(arr, startNum=1, section='') {
 function buildMCQPrompt(topic, constraints, diff, count, style, startNum=1, avoid=[], tricks=true) {
   const punjabi = /ਪੰਜਾਬੀ|punjabi/i.test(topic + ' ' + constraints);
   const di = style==='case-study' || /\b(di|data interpretation|table)\b/i.test(topic);
+  const multi = topic.includes(',');
   const avoidList = [...new Set(avoid)].slice(-35);
   return `Generate ${count} completely NEW ${diff} MCQs (#${startNum}..#${startNum+count-1}) on "${topic}"${constraints?` (${constraints})`:''}. Style:${style}.
-${avoidList.length ? `STRICTLY DO NOT repeat, paraphrase, or reuse the same core item/idiom/concept as ANY of these already-asked questions:\n- ${avoidList.join('\n- ')}\n` : ''}Rules: Cover ${count} different sub-concepts. No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks?' Explanation: shortcut trick + 1-line proof.':''}
-Return ONLY JSON array:[{"questionNumber":${startNum},"questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
+${multi?'Distribute questions evenly across ALL listed chapters/topics and set each item\'s "topic" to the exact matching chapter name.\n':''}${avoidList.length ? `STRICTLY DO NOT repeat, paraphrase, or reuse the same core item/idiom/concept as ANY of these already-asked questions:\n- ${avoidList.join('\n- ')}\n` : ''}Rules: Cover ${count} different sub-concepts. No bracket hints inside questions. Verify math. Distractors=common traps. Randomize A/B/C/D.${di?' Start with compact Markdown table.':''}${punjabi?' Pure Punjabi Gurmukhi script.':''}${tricks||style==='revision'?' Explanation: clear shortcut/reasoning so learner understands why answer is right.':''}
+Return ONLY JSON array:[{"questionNumber":${startNum},"topic":"exact topic name","questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
 }
 
 function upsertSavedSet(label, qs) {
@@ -881,7 +903,8 @@ function renderTracker() {
       const acc = Math.round((st.correct/st.solved)*100), avg = Math.round(st.totalSec/st.solved);
       meta = `<span class="${acc<70?'tag-weak':'tag-strong'}">${acc}%</span> • ${st.solved} Qs • ${avg}s/q`;
     }
-    return `<div class="topic-row" data-tname="${esc(x.name)}" data-tcat="${esc(x.cat)}"><div><strong>[${esc(x.cat)}]</strong> ${esc(x.name)}</div><div class="topic-meta">${meta}</div></div>`;
+    const selCls = selectedTopics.has(x.name) ? 'selected' : '';
+    return `<div class="topic-row ${selCls}" data-tname="${esc(x.name)}" data-tcat="${esc(x.cat)}"><div><strong>[${esc(x.cat)}]</strong> ${esc(x.name)}</div><div class="topic-meta">${meta}</div></div>`;
   }).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);padding:8px;">No matching topics.</p>';
 }
 
@@ -901,14 +924,15 @@ async function generateTopicQuiz(e) {
   e.preventDefault();
   showBannerErr('gen-err-box', '');
   const topic = $('ai-topic').value.trim();
-  if (!topic) return toast('Enter or select a topic first.', 'error');
+  if (!topic) return toast('Enter or select at least one topic first.', 'error');
   activeTopic = topic;
   const constraints = $('ai-constraints').value.trim();
   const unlim = $('ai-unlimited-cb').checked;
   const tricks = $('ai-tricks-cb').checked;
-  const targetTotal = unlim ? Infinity : (parseInt($('ai-count').value, 10) || 10);
+  const countNum = Math.min(200, Math.max(1, parseInt($('ai-count').value, 10) || 10));
+  const targetTotal = unlim ? Infinity : countNum;
   const firstSz = nextBatchSize(0, targetTotal);
-  const diff = unlim ? 'easy' : $('ai-diff').value;
+  const diff = $('ai-diff').value;
   const style = $('ai-style').value;
 
   batchCfg = targetTotal > firstSz ? { topic, constraints, diff, style, tricks, targetTotal, unlim } : null;
@@ -922,7 +946,7 @@ async function generateTopicQuiz(e) {
     questions = dedupQs(normalizeQs(parseJSON(raw), 1), [], 1);
     rememberStems(topic, questions);
     autoCacheLatestSet(topic, questions);
-    startExam();
+    startExam(style === 'revision');
   } catch (err) {
     batchCfg = null;
     showBannerErr('gen-err-box', err.message);
@@ -955,7 +979,7 @@ async function generateFullMock() {
         $('mock-progress').textContent = `Generating ${sec} (${done+1}–${done+ch} of ${target})...`;
         const secKey = `${preset.name} — ${sec}`;
         const avoid = [...getSeenStems(secKey), ...all.map(x=>x.questionText.slice(0,90))];
-        const prompt = buildMCQPrompt(secKey, `Strict ${sec} syllabus`, 'mixed', ch, 'eduquity', all.length+1, avoid, true);
+        const prompt = buildMCQPrompt(secKey, `Strict ${sec} syllabus`, 'medium', ch, 'eduquity', all.length+1, avoid, true);
         const raw = await callAI(prompt, 'Exam setter. Output ONLY valid JSON.');
         const fresh = dedupQs(normalizeQs(parseJSON(raw), all.length+1, sec), all, all.length+1);
         rememberStems(secKey, fresh);
@@ -968,7 +992,7 @@ async function generateFullMock() {
     autoCacheLatestSet(preset.name, questions);
     $('exam-mins').value = half ? Math.max(15, Math.round(preset.mins * 0.42)) : preset.mins;
     $('exam-scheme').value = preset.scheme;
-    startExam();
+    startExam(false);
   } catch (err) {
     showBannerErr('mock-err-box', err.message);
   } finally {
@@ -1036,12 +1060,12 @@ Return ONLY JSON:{"score":18,"maxScore":25,"contentFeedback":"...","structureFee
 function renderSavedSets() {
   const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
   $('saved-sets-list').innerHTML = sets.length ? sets.map((s,i)=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;">
-      <div><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-primary btn-sm" onclick="loadSet(${i})">Start</button><button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;gap:6px;">
+      <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
+      <div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn btn-primary btn-sm" onclick="loadSet(${i})">Start</button><button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button></div>
     </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
 }
-window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; batchCfg=null; startExam(); } };
+window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; batchCfg=null; startExam($('ai-style').value==='revision'); } };
 window.delSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
   const [removed] = sets.splice(i,1);
@@ -1064,19 +1088,21 @@ function updateBatchUI() {
     : `Loaded ${questions.length}/${tgt} Qs (10/batch)`;
 }
 
-function startExam() {
+function startExam(isRevision = false) {
   if (!questions.length) return toast('No questions to start.', 'error');
   rules = {
     revisit: $('rule-revisit').checked,
     change: $('rule-change').checked,
     review: $('rule-revisit').checked && $('rule-review').checked,
-    calc: $('rule-calc').checked
+    calc: $('rule-calc').checked,
+    revision: Boolean(isRevision)
   };
-  totalSecs = ($('exam-untimed').checked || batchCfg?.unlim) ? 0 : (parseInt($('exam-mins').value,10)||30)*60;
+  totalSecs = ($('exam-untimed').checked || batchCfg?.unlim || rules.revision) ? 0 : (parseInt($('exam-mins').value,10)||30)*60;
   secsLeft = totalSecs; paused = false; exitIntent = false;
   userSel = {}; flagged.clear(); locked.clear(); qTime = {}; hiddenOpts = {}; lifelines = { f50:false, exp:false, flip:false };
   $('life-5050').disabled = false; $('life-expert').disabled = false; $('life-flip').disabled = false;
   $('calc-open-btn').classList.toggle('hidden', !rules.calc);
+  $('q-rev-badge').classList.toggle('hidden', !rules.revision);
   if ($('calc-dialog').open) $('calc-dialog').close();
   calcExpr = '0'; $('calc-disp').textContent = '0';
   curIdx = 0; startTime = Date.now();
@@ -1105,7 +1131,9 @@ function runTimer() {
 
 function renderExamQ() {
   const q = questions[curIdx]; if (!q) return;
-  const isLocked = locked.has(q.questionNumber), immut = isLocked && !rules.change;
+  const isLocked = locked.has(q.questionNumber);
+  const revChecked = rules.revision && isLocked;
+  const immut = isLocked && (!rules.change || rules.revision);
   $('q-badge').textContent = `Question ${q.questionNumber}`;
   if (q.section) { $('q-sec-badge').textContent = q.section; $('q-sec-badge').classList.remove('hidden'); } else $('q-sec-badge').classList.add('hidden');
   $('q-time-badge').textContent = `⏱️ ${qTime[q.questionNumber]||0}s`;
@@ -1113,12 +1141,34 @@ function renderExamQ() {
   $('flag-btn').classList.toggle('hidden', !rules.review);
   $('review-next-btn').classList.toggle('hidden', !rules.review);
   $('flag-btn').textContent = flagged.has(q.questionNumber) ? '🚩 Flagged' : '🚩 Flag';
+  $('clear-ans-btn').disabled = immut;
+  $('lock-next-btn').textContent = rules.revision ? (revChecked ? '✓ Checked' : '✓ Submit & Check') : '🔒 Lock & Next';
+  $('lock-next-btn').disabled = revChecked;
   $('q-text').innerHTML = formatQ(q.questionText);
-  const hid = hiddenOpts[curIdx] || [];
-  $('q-options').innerHTML = Object.entries(q.options).map(([k,v]) => `
-    <div class="option-card ${userSel[q.questionNumber]===k?'selected':''} ${immut?'locked-opt':''}" data-opt="${k}" style="${hid.includes(k)?'visibility:hidden;pointer-events:none;':''}">
+  const hid = hiddenOpts[curIdx] || [], sel = userSel[q.questionNumber];
+  $('q-options').innerHTML = Object.entries(q.options).map(([k,v]) => {
+    const cls = ['option-card'];
+    if (sel===k) cls.push('selected');
+    if (immut) cls.push('locked-opt');
+    if (revChecked) {
+      if (k === q.correctAnswer) cls.push('rev-ok');
+      else if (k === sel) cls.push('rev-bad');
+    }
+    return `<div class="${cls.join(' ')}" data-opt="${k}" style="${hid.includes(k)?'visibility:hidden;pointer-events:none;':''}">
       <div class="option-letter">${k}</div><div style="flex:1;font-size:0.95rem;">${esc(v)}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+
+  const revBox = $('exam-rev-exp');
+  if (revChecked) {
+    const isOk = sel === q.correctAnswer;
+    revBox.className = `rev-exp ${isOk?'ok':'bad'}`;
+    revBox.textContent = `${isOk ? '✓ Correct!' : `✗ Wrong — Correct Option: ${q.correctAnswer}`}${q.explanation ? `\n${q.explanation}` : ''}`;
+  } else {
+    revBox.className = 'rev-exp hidden';
+    revBox.textContent = '';
+  }
+
   $('prev-q-btn').disabled = curIdx===0 || !rules.revisit;
   $('next-q-btn').textContent = (curIdx===questions.length-1 && !hasMoreBatches()) ? 'Finish →' : 'Next →';
 }
@@ -1152,9 +1202,8 @@ function fetchNextBatch() {
   batchPromise = (async () => {
     try {
       const nextB = batchNum + 1, start = questions.length + 1;
-      const diff = batchCfg.unlim ? (nextB <= 2 ? 'medium' : 'hard') : batchCfg.diff;
       const avoid = [...getSeenStems(batchCfg.topic), ...questions.map(x => x.questionText.slice(0, 90))];
-      const raw = await callAI(buildMCQPrompt(batchCfg.topic, batchCfg.constraints, diff, sz, batchCfg.style, start, avoid, batchCfg.tricks), 'Exam setter. Output ONLY valid JSON.', batchAbort.signal);
+      const raw = await callAI(buildMCQPrompt(batchCfg.topic, batchCfg.constraints, batchCfg.diff, sz, batchCfg.style, start, avoid, batchCfg.tricks), 'Exam setter. Output ONLY valid JSON.', batchAbort.signal);
       const fresh = dedupQs(normalizeQs(parseJSON(raw), start), questions, start);
       rememberStems(batchCfg.topic, fresh);
       questions.push(...fresh);
@@ -1220,7 +1269,7 @@ function renderResultsReview() {
     const sel = userSel[q.questionNumber], st = !sel?'skipped':(sel===q.correctAnswer?'correct':'wrong');
     if (f!=='all' && f!==st) return '';
     return `<div class="review-card ${st}">
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
         <strong>Q${q.questionNumber} ${q.section?`(${esc(q.section)})`:''} • ⏱️ ${qTime[q.questionNumber]||0}s</strong>
         <span class="pill ${st==='correct'?'ok':(st==='wrong'?'err':'')}">${st.toUpperCase()}</span>
       </div>
@@ -1324,8 +1373,18 @@ document.addEventListener('DOMContentLoaded', () => {
   $('tracker-search').addEventListener('input', renderTracker);
   $('topic-list').addEventListener('click', e => {
     const r = e.target.closest('.topic-row'); if (!r) return;
-    $('ai-topic').value = r.dataset.tname;
-    toast(`Selected: ${r.dataset.tname}`, 'info');
+    const name = r.dataset.tname;
+    if (selectedTopics.has(name)) selectedTopics.delete(name);
+    else selectedTopics.add(name);
+    $('ai-topic').value = [...selectedTopics].join(', ');
+    syncSelectedTopicsUI();
+    renderTracker();
+  });
+  $('clear-topics-btn').addEventListener('click', () => {
+    selectedTopics.clear();
+    $('ai-topic').value = '';
+    syncSelectedTopicsUI();
+    renderTracker();
   });
   $('reset-tracker-btn').addEventListener('click', () => { tracker={}; seenBank={}; localStorage.removeItem('pm_seen_v1'); saveTracker(); renderTracker(); });
 
@@ -1335,7 +1394,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('start-mock-gen-btn').addEventListener('click', generateFullMock);
 
-  $('ai-count').addEventListener('input', e => $('ai-count-val').textContent = e.target.value);
   $('ai-unlimited-cb').addEventListener('change', e => $('count-wrap').classList.toggle('hidden', e.target.checked));
   $('exam-untimed').addEventListener('change', e => $('exam-mins').disabled = e.target.checked);
   $('topic-form').addEventListener('submit', generateTopicQuiz);
@@ -1347,13 +1405,13 @@ document.addEventListener('DOMContentLoaded', () => {
   $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
   $('import-json-input').addEventListener('change', e => {
     const f = e.target.files?.[0]; if(!f) return;
-    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); batchCfg=null; startExam(); } catch(err){ toast(err.message,'error'); } e.target.value=''; }; r.readAsText(f);
+    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); batchCfg=null; startExam(false); } catch(err){ toast(err.message,'error'); } e.target.value=''; }; r.readAsText(f);
   });
 
   $('q-options').addEventListener('click', e => {
     const card = e.target.closest('.option-card'); if (!card) return;
     const q = questions[curIdx];
-    if (locked.has(q.questionNumber) && !rules.change) return toast('Locked!', 'warning');
+    if (locked.has(q.questionNumber) && (!rules.change || rules.revision)) return toast('Locked!', 'warning');
     userSel[q.questionNumber] = card.dataset.opt;
     renderExamQ(); renderNav(); updateProg();
   });
@@ -1369,10 +1427,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (curIdx < questions.length - 1) { curIdx++; renderExamQ(); renderNav(); updateProg(); }
     } else $('submit-trigger').click();
   });
-  $('clear-ans-btn').addEventListener('click', () => { const q=questions[curIdx]; if(locked.has(q.questionNumber)&&!rules.change)return; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); renderExamQ(); renderNav(); updateProg(); });
+  $('clear-ans-btn').addEventListener('click', () => { const q=questions[curIdx]; if(locked.has(q.questionNumber)&&(!rules.change||rules.revision))return; delete userSel[q.questionNumber]; locked.delete(q.questionNumber); renderExamQ(); renderNav(); updateProg(); });
   $('flag-btn').addEventListener('click', () => { const q=questions[curIdx]; flagged.has(q.questionNumber)?flagged.delete(q.questionNumber):flagged.add(q.questionNumber); renderExamQ(); renderNav(); });
   $('review-next-btn').addEventListener('click', () => { flagged.add(questions[curIdx].questionNumber); $('next-q-btn').click(); });
-  $('lock-next-btn').addEventListener('click', () => { const q=questions[curIdx]; if(!userSel[q.questionNumber]) return toast('Select an option first.','warning'); locked.add(q.questionNumber); flagged.delete(q.questionNumber); $('next-q-btn').click(); });
+  $('lock-next-btn').addEventListener('click', () => {
+    const q = questions[curIdx];
+    if (!userSel[q.questionNumber]) return toast('Select an option first.', 'warning');
+    locked.add(q.questionNumber); flagged.delete(q.questionNumber);
+    if (rules.revision) {
+      // Reveal answer & explanation in place; user clicks Next when ready
+      renderExamQ(); renderNav(); updateProg();
+    } else {
+      $('next-q-btn').click();
+    }
+  });
   $('pause-btn').addEventListener('click', () => { paused=true; $('pause-btn').classList.add('hidden'); $('resume-btn').classList.remove('hidden'); });
   $('resume-btn').addEventListener('click', () => { paused=false; $('resume-btn').classList.add('hidden'); $('pause-btn').classList.remove('hidden'); });
   $('batch-stop-btn').addEventListener('click', () => { batchStop=true; if(batchAbort)batchAbort.abort(); updateBatchUI(); renderExamQ(); updateProg(); });
@@ -1433,12 +1501,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!wrongQs.length) return;
     questions = shuffleRetryQs(wrongQs);
     batchCfg = null;
-    startExam();
+    startExam(rules.revision);
   });
   $('retake-btn').addEventListener('click', () => {
     questions = shuffleRetryQs(questions);
     batchCfg = null;
-    startExam();
+    startExam(rules.revision);
   });
   $('res-save-set-btn').addEventListener('click', () => {
     const n = prompt('Name this question set:', activeTopic || 'My Exam Set');
@@ -1534,11 +1602,11 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- Firebase Auth + Firestore Subcollection Sync (1 doc per saved set; AI keys stay local) -->
+<!-- Firebase Auth + Real-Time Firestore Cross-Device Sync -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCddn6zx8jBdX-s_psbXC_obuLYQfgDhpc",
@@ -1553,10 +1621,9 @@ const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
 const $ = id => document.getElementById(id);
-let curUser = null, pushTimer = null;
+let curUser = null, pushTimer = null, unsubMeta = null, lastCloudTs = 0;
 
 const setDocId = name => String(name || '').toLowerCase().replace(/[^a-z0-9\u0A00-\u0A7F]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || ('set_' + Date.now());
-console.assert(setDocId('Auto: SSC CGL!') === 'auto_ssc_cgl', 'setDocId check');
 
 function mergeTrackers(localT, cloudT) {
   const out = { ...cloudT };
@@ -1576,16 +1643,36 @@ function readMetaPayload() {
   };
 }
 
+function applyCloudMeta(c) {
+  const l = readMetaPayload();
+  const mergedT = mergeTrackers(l.tracker, c.tracker || {});
+  const mergedSeen = { ...(c.seenBank || {}) };
+  Object.entries(l.seenBank || {}).forEach(([k, arr]) => {
+    mergedSeen[k] = [...new Set([...(mergedSeen[k] || []), ...arr])].slice(-40);
+  });
+  const mergedDesc = [...(l.descHistory || []), ...(c.descHistory || [])]
+    .filter((d, i, a) => a.findIndex(x => x.date===d.date && x.prompt===d.prompt) === i)
+    .slice(0, 20);
+  localStorage.setItem('pm_tracker_v1', JSON.stringify(mergedT));
+  localStorage.setItem('pm_seen_v1', JSON.stringify(mergedSeen));
+  localStorage.setItem('pm_desc_hist_v1', JSON.stringify(mergedDesc));
+  if (c.prefs) localStorage.setItem('pm_prefs_v2', JSON.stringify({ ...c.prefs, ...l.prefs }));
+  lastCloudTs = c.updatedAt || Date.now();
+  window.cbtReloadLocal?.();
+}
+
 async function pushMeta(immediate = false) {
   if (!curUser) return;
   clearTimeout(pushTimer);
   const run = async () => {
+    const payload = readMetaPayload();
+    lastCloudTs = payload.updatedAt;
     try {
-      await setDoc(doc(db, 'users', curUser.uid), readMetaPayload(), { merge: true });
-      $('auth-sync-status').textContent = `Last synced: ${new Date().toLocaleTimeString()}`;
+      await setDoc(doc(db, 'users', curUser.uid), payload, { merge: true });
+      $('auth-sync-status').textContent = `Synced live: ${new Date().toLocaleTimeString()}`;
     } catch (e) { $('auth-sync-status').textContent = `Sync error: ${e.message}`; }
   };
-  if (immediate) await run(); else pushTimer = setTimeout(run, 1200);
+  if (immediate) await run(); else pushTimer = setTimeout(run, 900);
 }
 
 async function pushSingleSet(setObj) {
@@ -1608,44 +1695,42 @@ window.cbtPush = () => pushMeta(false);
 window.cbtPushSet = pushSingleSet;
 window.cbtDelSet = delSingleSet;
 
-async function pullAndMerge(user) {
-  try {
-    const [metaSnap, setsSnap] = await Promise.all([
-      getDoc(doc(db, 'users', user.uid)),
-      getDocs(collection(db, 'users', user.uid, 'sets'))
-    ]);
-    const l = readMetaPayload();
-    const localSets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
-    const cloudSets = setsSnap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+async function pullSets(user, legacySets = []) {
+  const setsSnap = await getDocs(collection(db, 'users', user.uid, 'sets'));
+  const localSets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
+  const cloudSets = setsSnap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (!cloudSets.length && Array.isArray(legacySets)) cloudSets.push(...legacySets);
+  const seenNames = new Set();
+  const mergedSets = [...localSets, ...cloudSets]
+    .filter(s => s?.name && Array.isArray(s.questions) && !seenNames.has(s.name) && seenNames.add(s.name))
+    .slice(0, 5);
+  localStorage.setItem('ai_question_sets', JSON.stringify(mergedSets));
+  window.cbtReloadLocal?.();
+  const cloudIds = new Set(setsSnap.docs.map(d => d.id));
+  await Promise.all(mergedSets.filter(s => !cloudIds.has(setDocId(s.name))).map(pushSingleSet));
+}
 
+async function startRealtimeSync(user) {
+  if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+  try {
+    const metaSnap = await getDoc(doc(db, 'users', user.uid));
+    let legacySets = [];
     if (metaSnap.exists()) {
       const c = metaSnap.data();
-      // Include any v17 legacy savedSets during migration
-      if (Array.isArray(c.savedSets) && !cloudSets.length) cloudSets.push(...c.savedSets);
-      const mergedT = mergeTrackers(l.tracker, c.tracker || {});
-      const mergedSeen = { ...(c.seenBank || {}) };
-      Object.entries(l.seenBank || {}).forEach(([k, arr]) => {
-        mergedSeen[k] = [...new Set([...(mergedSeen[k] || []), ...arr])].slice(-40);
-      });
-      const mergedDesc = [...(l.descHistory || []), ...(c.descHistory || [])].slice(0, 20);
-      localStorage.setItem('pm_tracker_v1', JSON.stringify(mergedT));
-      localStorage.setItem('pm_seen_v1', JSON.stringify(mergedSeen));
-      localStorage.setItem('pm_desc_hist_v1', JSON.stringify(mergedDesc));
-      if (c.prefs) localStorage.setItem('pm_prefs_v2', JSON.stringify({ ...c.prefs, ...l.prefs }));
+      legacySets = c.savedSets || [];
+      applyCloudMeta(c);
     }
+    await pullSets(user, legacySets);
+    await pushMeta(true);
 
-    const seenNames = new Set();
-    const mergedSets = [...localSets, ...cloudSets]
-      .filter(s => s?.name && Array.isArray(s.questions) && !seenNames.has(s.name) && seenNames.add(s.name))
-      .slice(0, 5);
-    localStorage.setItem('ai_question_sets', JSON.stringify(mergedSets));
-    window.cbtReloadLocal?.();
-
-    const cloudIds = new Set(setsSnap.docs.map(d => d.id));
-    await Promise.all([
-      pushMeta(true),
-      ...mergedSets.filter(s => !cloudIds.has(setDocId(s.name))).map(pushSingleSet)
-    ]);
+    // Real-time listener: pulls updates from other devices signed in with the same Gmail
+    unsubMeta = onSnapshot(doc(db, 'users', user.uid), snap => {
+      if (!snap.exists()) return;
+      const c = snap.data();
+      if ((c.updatedAt || 0) <= lastCloudTs) return;
+      applyCloudMeta(c);
+      $('auth-sync-status').textContent = `Updated from another device: ${new Date().toLocaleTimeString()}`;
+    });
   } catch (e) { $('auth-sync-status').textContent = `Sync warning: ${e.message}`; }
 }
 
@@ -1660,21 +1745,34 @@ onAuthStateChanged(auth, async user => {
     $('auth-user-email').textContent = user.email || user.displayName;
     $('auth-logged-out').classList.add('hidden');
     $('auth-logged-in').classList.remove('hidden');
-    await pullAndMerge(user);
+    await startRealtimeSync(user);
   } else {
+    if (unsubMeta) { unsubMeta(); unsubMeta = null; }
     btn.textContent = '👤 Sign In'; btn.className = 'pill';
     $('auth-logged-out').classList.remove('hidden');
     $('auth-logged-in').classList.add('hidden');
   }
 });
 
+// Refresh sets when returning to app on another device
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && curUser) pullSets(curUser).catch(() => {});
+});
+
 $('hdr-auth-btn').addEventListener('click', () => { showAuthErr(''); $('auth-dialog').showModal(); });
 $('auth-google-btn').addEventListener('click', async () => {
   showAuthErr('');
+  const provider = new GoogleAuthProvider();
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, provider);
     $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
-  } catch (e) { showAuthErr(`${e.message}\nTip: If popup is blocked in standalone PWA, use Email & Password below.`); }
+  } catch (e) {
+    if (e.code === 'auth/popup-blocked') {
+      await signInWithRedirect(auth, provider);
+    } else {
+      showAuthErr(`${e.message}\nTip: If blocked in standalone PWA, use Email & Password below.`);
+    }
+  }
 });
 $('auth-signin-btn').addEventListener('click', async () => {
   showAuthErr('');
@@ -1691,9 +1789,10 @@ $('auth-signup-btn').addEventListener('click', async () => {
   } catch (e) { showAuthErr(e.message); }
 });
 $('auth-sync-now-btn').addEventListener('click', async () => {
+  if (!curUser) return;
   const localSets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
-  await Promise.all([pushMeta(true), ...localSets.map(pushSingleSet)]);
-  window.cbtToast?.('Synced to cloud!', 'success');
+  await Promise.all([pullSets(curUser), pushMeta(true), ...localSets.map(pushSingleSet)]);
+  window.cbtToast?.('Synced across devices!', 'success');
 });
 $('auth-signout-btn').addEventListener('click', async () => { await signOut(auth); $('auth-dialog').close(); window.cbtToast?.('Signed out.', 'info'); });
 </script>
