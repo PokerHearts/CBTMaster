@@ -1,6 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2563eb"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="28"/>
-  <circle cx="256" cy="256" r="85" fill="none" stroke="#93c5fd" stroke-width="24"/>
-  <circle cx="256" cy="256" r="28" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Crisp arctic snow-to-ice background -->
+    <linearGradient id="snowBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+
+    <!-- Cool ice-blue accent gradient -->
+    <linearGradient id="iceAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft Rounded Square Container -->
+  <rect width="512" height="512" rx="120" fill="url(#snowBg)"/>
+
+  <!-- Subtle Inner Hairline Border -->
+  <rect x="28" y="28" width="456" height="456" rx="96"
+        fill="none" stroke="#bae6fd" stroke-width="4"/>
+
+  <!-- Minimalist Corner Brackets (Focus / Precision Framing) -->
+  <path d="M 96 146 L 96 112 Q 96 96 112 96 L 146 96"
+        fill="none" stroke="#7dd3fc" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 416 366 L 416 400 Q 416 416 400 416 L 366 416"
+        fill="none" stroke="#7dd3fc" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Clean Bold CBT Wordmark -->
+  <text x="256" y="294"
+        text-anchor="middle"
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+        font-size="144"
+        font-weight="900"
+        letter-spacing="4"
+        fill="#0c4a6e">CBT</text>
+
+  <!-- Sleek Minimal Ice-Blue Accent Bar -->
+  <rect x="176" y="328" width="160" height="14" rx="7" fill="url(#iceAccent)"/>
 </svg>
