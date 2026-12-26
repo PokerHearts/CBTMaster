@@ -308,7 +308,10 @@
         <div class="glass-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <h3 style="font-size:1.02rem;">💾 Saved Sets (Tap to Start)</h3>
-            <button id="import-json-btn" class="btn btn-secondary btn-sm">📥 Import JSON</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="sample-json-btn" class="btn btn-secondary btn-sm" title="Download a sample file showing the import format">⬇️ Sample JSON</button>
+              <button id="import-json-btn" class="btn btn-secondary btn-sm">📥 Import JSON</button>
+            </div>
             <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;margin:6px 0 10px;color:var(--text-secondary);">
@@ -316,6 +319,7 @@
             <label style="cursor:pointer;"><input type="checkbox" id="import-revision-cb" checked> Revision Mode (Check &amp; Explain)</label>
           </div>
           <div id="resume-box" class="hidden" style="border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.86rem;"></div>
+          <input type="text" id="saved-sets-search" class="form-control" placeholder="Search saved sets / topics..." style="margin-bottom:8px;padding:7px 10px;font-size:0.85rem;">
           <div id="saved-sets-list"></div>
         </div>
       </div>
@@ -1006,16 +1010,41 @@ ${multi?'Distribute questions evenly across ALL listed chapters/topics and set e
 Return ONLY JSON array:[{"questionNumber":${startNum},"topic":"exact topic name","questionText":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correctAnswer":"A","explanation":"..."}]`;
 }
 
-function upsertSavedSet(label, qs) {
-  if (!qs.length) return;
-  const setObj = { name: label, questions: qs, updatedAt: Date.now() };
-  let sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]').filter(s=>s.name!==label);
-  sets.unshift(setObj);
-  const popped = sets.length > 5 ? sets.pop() : null;
-  localStorage.setItem('ai_question_sets', JSON.stringify(sets));
+const MAX_SAVED_SETS = 500;
+function persistSavedSets(sets) {
+  // Returns true if saved locally. On quota error, drop Auto-cached sets and retry;
+  // imported topic sets are kept (they also live in the user's cloud account).
+  try { localStorage.setItem('ai_question_sets', JSON.stringify(sets)); return true; } catch (e) {}
+  const trimmed = sets.filter(x => x.kind !== 'auto' && !String(x.name).startsWith('Auto: '));
+  try { localStorage.setItem('ai_question_sets', JSON.stringify(trimmed)); return true; } catch (e) {}
+  return false;
+}
+function upsertManySavedSets(newSets) {
+  if (!newSets.length) return true;
+  const names = new Set(newSets.map(x => x.name));
+  let sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]').filter(x => !names.has(x.name));
+  sets = [...newSets, ...sets];
+  const evicted = [];
+  while (sets.length > MAX_SAVED_SETS) {
+    // Evict oldest Auto-cached set first; never evict imported topic sets before them.
+    let idx = -1;
+    for (let i = sets.length - 1; i >= 0; i--) {
+      if (sets[i].kind === 'auto' || String(sets[i].name).startsWith('Auto: ')) { idx = i; break; }
+    }
+    if (idx === -1) idx = sets.length - 1;
+    evicted.push(sets.splice(idx, 1)[0]);
+  }
+  const localOk = persistSavedSets(sets);
   renderSavedSets();
-  window.cbtPushSet?.(setObj);
-  if (popped) window.cbtDelSet?.(popped.name);
+  // Each set is saved under the signed-in user's own account (users/{uid}/sets).
+  newSets.forEach(setObj => window.cbtPushSet?.(setObj));
+  evicted.forEach(x => window.cbtDelSet?.(x.name));
+  return localOk;
+}
+function upsertSavedSet(label, qs, kind) {
+  if (!qs.length) return true;
+  const setObj = { name: label, questions: qs, updatedAt: Date.now(), kind: kind || (label.startsWith('Auto: ') ? 'auto' : 'saved') };
+  return upsertManySavedSets([setObj]);
 }
 
 function autoCacheLatestSet(name, qs) {
@@ -1204,7 +1233,9 @@ function downloadJSONFile(filename, data) {
 }
 function renderSavedSets() {
   const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
-  $('saved-sets-list').innerHTML = sets.length ? sets.map((s,i)=>`
+  const q = ($('saved-sets-search')?.value || '').trim().toLowerCase();
+  const visible = sets.map((s,i)=>({s,i})).filter(({s}) => !q || s.name.toLowerCase().includes(q));
+  $('saved-sets-list').innerHTML = visible.length ? visible.map(({s,i})=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;gap:6px;">
       <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -1212,7 +1243,7 @@ function renderSavedSets() {
         <button class="btn btn-secondary btn-sm" title="Download JSON to share" onclick="downloadSet(${i})">⬇️</button>
         <button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button>
       </div>
-    </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
+    </div>`).join('') : `<p style="font-size:0.82rem;color:var(--text-muted);">${sets.length ? 'No saved set matches your search.' : 'No saved sets yet. Import a JSON file to create topic sets.'}</p>`;
 }
 window.loadSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
@@ -1228,7 +1259,7 @@ window.downloadSet = i => {
 window.delSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
   const [removed] = sets.splice(i,1);
-  localStorage.setItem('ai_question_sets',JSON.stringify(sets));
+  persistSavedSets(sets);
   renderSavedSets();
   if (removed?.name) window.cbtDelSet?.(removed.name);
 };
@@ -1560,6 +1591,18 @@ document.addEventListener('DOMContentLoaded', () => {
   $('desc-answer').addEventListener('input', e => $('desc-wc').textContent = e.target.value.trim().split(/\s+/).filter(Boolean).length);
   $('desc-eval-btn').addEventListener('click', evaluateDescriptive);
 
+  $('sample-json-btn').addEventListener('click', () => {
+    downloadJSONFile('cbtmaster_sample_format.json', {
+      name: 'My Question Set',
+      questions: [
+        { questionNumber: 1, topic: 'Indian Polity', questionText: 'The Directive Principles of State Policy were borrowed from the Constitution of which country?', options: ['A) USA', 'B) Ireland', 'C) Canada', 'D) Australia'], correctAnswer: 'B', explanation: 'DPSP (Part IV, Articles 36-51) were borrowed from Ireland.' },
+        { questionNumber: 2, topic: 'Indian Polity', questionText: 'Dr B. R. Ambedkar called which Article the heart and soul of the Constitution?', options: ['A) Article 14', 'B) Article 19', 'C) Article 21', 'D) Article 32'], correctAnswer: 'D', explanation: 'Article 32 (Right to Constitutional Remedies) is the heart and soul.' },
+        { questionNumber: 3, topic: 'Geography', questionText: 'Which is the longest river of India?', options: ['A) Godavari', 'B) Yamuna', 'C) Ganga', 'D) Brahmaputra'], correctAnswer: 'C', explanation: 'The Ganga is the longest river flowing through India.' }
+      ]
+    });
+    toast('Sample JSON downloaded. Keep the same format, use your own topics, then Import JSON. Each topic becomes its own saved set.', 'success');
+  });
+  $('saved-sets-search')?.addEventListener('input', renderSavedSets);
   $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
   $('import-json-input').addEventListener('change', e => {
     const f = e.target.files?.[0]; if(!f) return;
@@ -1568,15 +1611,58 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const parsed = parseJSON(ev.target.result);
         const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : null);
-        if (!list || !list.length) throw new Error('Invalid set JSON: expected an array of questions or { name, questions }.');
+        if (!list || !list.length) throw new Error('Invalid set JSON: expected an array of questions or { name, questions }. Download the Sample JSON to see the format.');
         const setName = (!Array.isArray(parsed) && parsed?.name) ? String(parsed.name).trim() : f.name.replace(/\.json$/i, '').replace(/^cbtmaster_/i, '').replace(/_/g, ' ').trim() || 'Imported Set';
-        questions = normalizeQs(list);
-        if ($('import-shuffle-cb').checked) questions = interleaveShuffle(questions);
-        activeTopic = setName;
-        upsertSavedSet(setName, questions);
-        batchCfg = null;
-        toast(`Imported "${setName}" (${questions.length} Qs)${$('import-shuffle-cb').checked ? ' shuffled' : ''} & saved! Progress auto-saves — close anytime and continue later.`, 'success');
-        startExam($('import-revision-cb').checked);
+        const allQs = normalizeQs(list);
+        const shuffle = $('import-shuffle-cb').checked;
+        // Group by topic: a master file becomes one saved set per topic.
+        const byTopic = new Map();
+        allQs.forEach(q => {
+          let t = String(q.topic || '').trim();
+          if (!t || /^custom$/i.test(t)) t = setName;
+          if (!byTopic.has(t)) byTopic.set(t, []);
+          byTopic.get(t).push(q);
+        });
+        const loggedIn = Boolean(window.cbtIsLoggedIn?.());
+        if (byTopic.size <= 1) {
+          // Single-topic file: original behaviour (save + start exam).
+          questions = shuffle ? interleaveShuffle(allQs) : allQs;
+          activeTopic = setName;
+          upsertSavedSet(setName, questions, 'imported');
+          batchCfg = null;
+          toast(`Imported "${setName}" (${questions.length} Qs)${shuffle ? ' shuffled' : ''} & saved${loggedIn ? ' to your account' : ' on this device — sign in to save it to your account'}! Progress auto-saves.`, 'success');
+          startExam($('import-revision-cb').checked);
+        } else {
+          // Multi-topic master file: save each topic separately, stay on home.
+          const LIMIT = 800 * 1024; // stay under Firestore 1MB document limit
+          const newSets = [];
+          byTopic.forEach((qs, topic) => {
+            let ordered = shuffle ? shuffleArr([...qs]) : [...qs];
+            ordered = ordered.map((q, i) => ({ ...q, questionNumber: i + 1 }));
+            // Split oversized topics into Part 1/2/... sets.
+            const parts = [[]]; let size = 0;
+            ordered.forEach(q => {
+              const qSize = JSON.stringify(q).length;
+              if (size + qSize > LIMIT && parts[parts.length - 1].length) { parts.push([]); size = 0; }
+              parts[parts.length - 1].push(q); size += qSize;
+            });
+            parts.forEach((part, pi) => {
+              const name = parts.length > 1 ? `${topic} (Part ${pi + 1})` : topic;
+              newSets.push({ name, questions: part.map((q, i) => ({ ...q, questionNumber: i + 1 })), updatedAt: Date.now(), kind: 'imported-topic' });
+            });
+          });
+          // Also keep the full master as one set when it fits in one cloud document.
+          let masterNote = '';
+          if (JSON.stringify(allQs).length <= LIMIT) {
+            newSets.unshift({ name: setName, questions: shuffle ? interleaveShuffle(allQs) : allQs, updatedAt: Date.now(), kind: 'imported-master' });
+          } else {
+            masterNote = ' Full file was too large for one cloud set, so only topic sets were saved.';
+          }
+          const localOk = upsertManySavedSets(newSets);
+          batchCfg = null;
+          toast(`Imported ${allQs.length} Qs into ${byTopic.size} topics — each topic saved as its own set${loggedIn ? ' to your account' : ' on this device. Sign in to save them to your account'}.${localOk ? '' : ' Device storage was full, so sets are kept in your cloud account.'}${masterNote} Tap any topic below to start.`, 'success');
+          $('saved-sets-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       } catch(err){ toast(err.message,'error'); }
       e.target.value='';
     };
@@ -1857,6 +1943,7 @@ async function pushSingleSet(setObj) {
     await setDoc(doc(db, 'users', curUser.uid, 'sets', setDocId(setObj.name)), {
       name: setObj.name,
       questions: setObj.questions || [],
+      kind: setObj.kind || 'saved',
       updatedAt: setObj.updatedAt || Date.now()
     });
   } catch (e) { $('auth-sync-status').textContent = `Set sync error: ${e.message}`; }
@@ -1867,6 +1954,7 @@ async function delSingleSet(name) {
   try { await deleteDoc(doc(db, 'users', curUser.uid, 'sets', setDocId(name))); } catch {}
 }
 
+window.cbtIsLoggedIn = () => Boolean(curUser);
 window.cbtPush = () => pushMeta(false);
 window.cbtPushSet = pushSingleSet;
 window.cbtDelSet = delSingleSet;
@@ -1879,8 +1967,8 @@ async function pullSets(user, legacySets = []) {
   const seenNames = new Set();
   const mergedSets = [...localSets, ...cloudSets]
     .filter(s => s?.name && Array.isArray(s.questions) && !seenNames.has(s.name) && seenNames.add(s.name))
-    .slice(0, 5);
-  localStorage.setItem('ai_question_sets', JSON.stringify(mergedSets));
+    .slice(0, 500);
+  try { localStorage.setItem('ai_question_sets', JSON.stringify(mergedSets)); } catch (e) { /* device storage full: sets remain in cloud account */ }
   window.cbtReloadLocal?.();
   const cloudIds = new Set(setsSnap.docs.map(d => d.id));
   await Promise.all(mergedSets.filter(s => !cloudIds.has(setDocId(s.name))).map(pushSingleSet));
@@ -1929,8 +2017,13 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
+let lastPullAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && curUser) pullSets(curUser).catch(() => {});
+  // Throttle: with hundreds of imported topic sets, avoid re-downloading them on every focus.
+  if (!document.hidden && curUser && Date.now() - lastPullAt > 120000) {
+    lastPullAt = Date.now();
+    pullSets(curUser).catch(() => {});
+  }
 });
 
 $('hdr-auth-btn').addEventListener('click', () => { showAuthErr(''); $('auth-dialog').showModal(); });
