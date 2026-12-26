@@ -57,6 +57,22 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Generate launcher icons from icon.svg
+        run: |
+          pip install --quiet cairosvg
+          python3 - << 'PY'
+          import cairosvg, os
+          sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for density, px in sizes.items():
+              folder = f'android/app/src/main/res/mipmap-{density}'
+              os.makedirs(folder, exist_ok=True)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  cairosvg.svg2png(url='icon.svg', write_to=f'{folder}/{name}', output_width=px, output_height=px)
+              fg = int(px * 2.25)
+              cairosvg.svg2png(url='icon.svg', write_to=f'{folder}/ic_launcher_foreground.png', output_width=fg, output_height=fg)
+          print('Launcher icons generated from icon.svg')
+          PY
+
       - name: Build Debug APK
         working-directory: android
         run: |
