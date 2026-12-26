@@ -293,13 +293,8 @@
           </div>
           <div class="cat-pills" id="tracker-cats">
             <button class="cat-pill active" data-cat="ALL">All</button>
-            <button class="cat-pill" data-cat="Quant">Quant</button>
-            <button class="cat-pill" data-cat="Reasoning">Reasoning</button>
-            <button class="cat-pill" data-cat="English">English</button>
-            <button class="cat-pill" data-cat="GK & GA">GK &amp; GA</button>
-            <button class="cat-pill" data-cat="Computer">Computer</button>
-            <button class="cat-pill" data-cat="Punjab">Punjab</button>
             <button class="cat-pill" data-cat="Custom">Custom</button>
+            <button class="cat-pill" data-cat="Imported">Imports</button>
           </div>
           <input type="text" id="tracker-search" class="form-control" placeholder="Search or filter tracked topics..." style="margin-bottom:8px;padding:7px 10px;font-size:0.85rem;">
           <div class="topic-list" id="topic-list"></div>
@@ -654,14 +649,8 @@ const PRESETS = {
   custom: { name:'Custom', ep:'https://api.openai.com/v1/chat/completions', mep:'', models:['custom-model'], hdr:'{"Content-Type":"application/json"}', auth:'Authorization', pre:'Bearer ' }
 };
 
-const BASE_TOPICS = [
-  ['Quant','Number System & Divisibility'],['Quant','HCF & LCM'],['Quant','Simplification & Squares/Cubes'],['Quant','Percentages'],['Quant','Ratio & Proportion'],['Quant','Profit, Loss & Discount'],['Quant','Simple & Compound Interest'],['Quant','Time & Work / Pipes'],['Quant','Time, Speed, Trains & Boats'],['Quant','Averages, Ages & Partnership'],['Quant','Mixtures & Alligations'],['Quant','Algebra & Quadratic Equations'],['Quant','Geometry & Trigonometry'],['Quant','Mensuration 2D & 3D'],['Quant','Data Interpretation (Tables / Charts)'],
-  ['Reasoning','Number & Alphabet Series'],['Reasoning','Coding-Decoding'],['Reasoning','Analogy & Classification'],['Reasoning','Syllogism & Venn Diagrams'],['Reasoning','Blood Relations & Direction Sense'],['Reasoning','Seating Arrangement & Puzzles'],['Reasoning','Order, Ranking & Coded Inequalities'],['Reasoning','Clocks, Calendars & Math Operations'],['Reasoning','Cubes, Dice, Mirror & Figure Counting'],
-  ['English','Error Spotting & Sentence Improvement'],['English','Cloze Test & Fill in the Blanks'],['English','Idioms, Phrases & One-Word Substitution'],['English','Synonyms, Antonyms & Spellings'],['English','Active-Passive & Direct-Indirect Narration'],['English','Para Jumbles (PQRS) & Reading Comprehension'],
-  ['GK & GA','Indian Polity & Constitution (Articles, Amendments, Bodies)'],['GK & GA','Indian History (Ancient, Medieval & Modern)'],['GK & GA','Indian & World Geography (Rivers, Dams, Passes, Straits)'],['GK & GA','Economy, RBI, Banking & Budget Awareness'],['GK & GA','General Science (Physics, Chemistry, Biology)'],['GK & GA','Environment, National Parks & Ramsar Sites'],['GK & GA','Art, Culture, UNESCO & Classical Dances'],['GK & GA','Countries, Capitals, Currencies & Orgs'],['GK & GA','Awards, Books, Days, Sports, Space & Defence'],['GK & GA','Current Affairs & Govt Schemes (Static + Dynamic)'],
-  ['Computer','Computer Generations, Hardware & Memory'],['Computer','OS, MS Word, Excel & Keyboard Shortcuts'],['Computer','Networking, OSI Layers, Protocols & Cyber Security'],
-  ['Punjab','ਪੰਜਾਬੀ ਵਿਆਕਰਨ ਅਤੇ ਗੁਰਮੁਖੀ ਲਿਪੀ (Punjabi Grammar)'],['Punjab','ਪੰਜਾਬੀ ਮੁਹਾਵਰੇ, ਅਖਾਣ ਤੇ ਸ਼ਬਦਾਵਲੀ (Punjabi Vocab)'],['Punjab','Punjab GK (Sikh Gurus, Rivers, 23 Districts & Culture)']
-];
+// No built-in topic list: Tracked Topics shows only Custom + Imported topics.
+let activeSetKind = '';
 
 const MOCK_PRESETS = [
   { id:'ssc_cgl', name:'SSC CGL Tier-1 Full Mock', desc:'100 Qs • 60 min • +2 / −0.5 • Eduquity Pattern', mins:60, scheme:'2_0.5', secs:[['Reasoning',25],['GK & GA',25],['Quant',25],['English',25]] },
@@ -1054,27 +1043,35 @@ function autoCacheLatestSet(name, qs) {
 function renderTracker() {
   const q = $('tracker-search').value.toLowerCase();
   const list = $('topic-list');
-  const allItems = [...BASE_TOPICS.map(([cat,name])=>({key:`${cat}::${name}`,cat,name}))];
+  const allItems = [];
+  // Imported topics: one row per imported topic set (even before first practice).
+  try {
+    JSON.parse(localStorage.getItem('ai_question_sets')||'[]')
+      .filter(x => String(x.kind||'').startsWith('imported'))
+      .forEach(x => allItems.push({ key:`Imported::${x.name}`, cat:'Imported', name:x.name, count:(x.questions||[]).length }));
+  } catch (e) {}
+  // Custom topics the user typed/practiced. Old built-in-category entries are hidden.
   Object.entries(tracker).forEach(([k, v]) => {
-    if (!allItems.some(x => x.key === k)) allItems.unshift({ key:k, cat:v.cat||'Custom', name:v.name||k });
+    const cat = v.cat || 'Custom';
+    if (cat !== 'Custom' && cat !== 'Imported') return;
+    if (!allItems.some(x => x.key === k)) allItems.push({ key:k, cat, name:v.name||k });
   });
   const filtered = allItems.filter(x => (trackerCat==='ALL' || x.cat===trackerCat) && (x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)));
   list.innerHTML = filtered.map(x => {
     const st = tracker[x.key];
-    let meta = 'Not practiced';
+    let meta = x.count ? `${x.count} Qs imported` : 'Not practiced';
     if (st && st.solved > 0) {
       const acc = Math.round((st.correct/st.solved)*100), avg = Math.round(st.totalSec/st.solved);
       meta = `<span class="${acc<70?'tag-weak':'tag-strong'}">${acc}%</span> • ${st.solved} Qs • ${avg}s/q`;
     }
     const selCls = selectedTopics.has(x.name) ? 'selected' : '';
     return `<div class="topic-row ${selCls}" data-tname="${esc(x.name)}" data-tcat="${esc(x.cat)}"><div><strong>[${esc(x.cat)}]</strong> ${esc(x.name)}</div><div class="topic-meta">${meta}</div></div>`;
-  }).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);padding:8px;">No matching topics.</p>';
+  }).join('') || '<p style="font-size:0.84rem;color:var(--text-muted);padding:8px;">No topics yet. Type your own topic above, or Import JSON to add imported topics.</p>';
 }
 
 function recordTopicStat(qObj, isCorrect, sec) {
   const name = qObj.topic || activeTopic || 'General';
-  const match = BASE_TOPICS.find(t => t[1] === name);
-  const cat = match ? match[0] : (qObj.section || 'Custom');
+  const cat = String(activeSetKind||'').startsWith('imported') ? 'Imported' : 'Custom';
   const key = `${cat}::${name}`;
   if (!tracker[key]) tracker[key] = { name, cat, solved:0, correct:0, totalSec:0 };
   tracker[key].solved++;
@@ -1247,7 +1244,7 @@ function renderSavedSets() {
 }
 window.loadSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
-  if(sets[i]){ questions=sets[i].questions; activeTopic=sets[i].name||activeTopic; batchCfg=null; startExam($('ai-style').value==='revision'); }
+  if(sets[i]){ questions=sets[i].questions; activeTopic=sets[i].name||activeTopic; activeSetKind=sets[i].kind||''; batchCfg=null; startExam($('ai-style').value==='revision'); }
 };
 window.downloadSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
@@ -1628,6 +1625,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // Single-topic file: original behaviour (save + start exam).
           questions = shuffle ? interleaveShuffle(allQs) : allQs;
           activeTopic = setName;
+          activeSetKind = 'imported';
           upsertSavedSet(setName, questions, 'imported');
           batchCfg = null;
           toast(`Imported "${setName}" (${questions.length} Qs)${shuffle ? ' shuffled' : ''} & saved${loggedIn ? ' to your account' : ' on this device — sign in to save it to your account'}! Progress auto-saves.`, 'success');
@@ -1659,6 +1657,7 @@ document.addEventListener('DOMContentLoaded', () => {
             masterNote = ' Full file was too large for one cloud set, so only topic sets were saved.';
           }
           const localOk = upsertManySavedSets(newSets);
+          renderTracker();
           batchCfg = null;
           toast(`Imported ${allQs.length} Qs into ${byTopic.size} topics — each topic saved as its own set${loggedIn ? ' to your account' : ' on this device. Sign in to save them to your account'}.${localOk ? '' : ' Device storage was full, so sets are kept in your cloud account.'}${masterNote} Tap any topic below to start.`, 'success');
           $('saved-sets-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
