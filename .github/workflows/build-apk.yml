@@ -14,6 +14,9 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -33,13 +36,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK 35 & Build Tools
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Prepare web assets
         run: |
@@ -62,9 +63,24 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk CBTMaster.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: CBTMaster-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: CBTMaster.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Release v1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0 >/dev/null 2>&1; then
+            gh release upload v1.0 CBTMaster.apk --clobber
+          else
+            gh release create v1.0 CBTMaster.apk \
+              --title "CBTMaster v1.0 — Download APK" \
+              --notes "Download CBTMaster.apk below and install it on Android. If asked, allow installs from your browser, then tap Install. This APK is replaced by every new build, so this link always gives the latest version: https://github.com/PokerHearts/CBTMaster/releases/download/v1.0/CBTMaster.apk"
+          fi
