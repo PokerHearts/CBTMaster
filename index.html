@@ -56,12 +56,9 @@
     .view-container.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .glass-panel { background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
-    .grid-2col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .grid-2col { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; align-items: start; }
+    .mock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-2col > *, .test-layout > * { min-width: 0; }
-    @media (max-width: 860px) {
-      .grid-2col, .test-layout { grid-template-columns: 1fr; }
-      .glass-panel { padding: 16px; }
-    }
 
     /* Horizontal Exam Summary Bar */
     .summary-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
@@ -116,7 +113,7 @@
     .stat-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .stat-box .num { font-size: 1.3rem; font-weight: 700; color: var(--accent); font-family: var(--font-title); }
     .stat-box .lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
-    .test-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; align-items: start; }
+    .test-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
     .timer-box { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.55rem; font-weight: 700; padding: 10px; border-radius: 10px; background: var(--accent-light); border: 1px solid var(--accent); margin-bottom: 12px; font-family: var(--font-title); }
     .timer-box.warn { background: var(--error-light); border-color: var(--error); color: var(--error); }
     .progress-outer { width: 100%; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
@@ -173,13 +170,17 @@
     .hidden { display: none !important; }
     details.clean-det { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 12px; }
     details.clean-det summary { cursor: pointer; font-size: 0.83rem; font-weight: 600; color: var(--text-secondary); user-select: none; }
+    @media (max-width: 860px) {
+      .grid-2col, .mock-grid, .test-layout, #mock-presets-grid { grid-template-columns: minmax(0, 1fr); }
+      .glass-panel { padding: 16px; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v20</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v22</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -323,7 +324,7 @@
     <div id="tab-mock" class="glass-panel hidden">
       <h2 style="font-size:1.15rem;margin-bottom:6px;">📝 Full Syllabus Mock Exam Generator</h2>
       <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Generates section-by-section with official marking schemes and starts immediately.</p>
-      <div id="mock-presets-grid" class="grid-2col" style="grid-template-columns:1fr 1fr;gap:10px;"></div>
+      <div id="mock-presets-grid" class="grid-2col mock-grid"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
         <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
           <input type="checkbox" id="mock-half-cb"> Quick Half-Length Mock (40 Qs / 25 min — saves API calls)
@@ -1166,15 +1167,40 @@ Return ONLY JSON:{"score":18,"maxScore":25,"contentFeedback":"...","structureFee
   finally { $('desc-eval-btn').disabled = false; $('desc-eval-loader').classList.add('hidden'); }
 }
 
+function safeFileSlug(name) {
+  return String(name || 'set').toLowerCase().replace(/[^a-z0-9\u0A00-\u0A7F]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'set';
+}
+function downloadJSONFile(filename, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function renderSavedSets() {
   const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
   $('saved-sets-list').innerHTML = sets.length ? sets.map((s,i)=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;gap:6px;">
       <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
-      <div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn btn-primary btn-sm" onclick="loadSet(${i})">Start</button><button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button></div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="btn btn-primary btn-sm" onclick="loadSet(${i})">Start</button>
+        <button class="btn btn-secondary btn-sm" title="Download JSON to share" onclick="downloadSet(${i})">⬇️</button>
+        <button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button>
+      </div>
     </div>`).join('') : '<p style="font-size:0.82rem;color:var(--text-muted);">No saved sets yet.</p>';
 }
-window.loadSet = i => { const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]'); if(sets[i]){ questions=sets[i].questions; batchCfg=null; startExam($('ai-style').value==='revision'); } };
+window.loadSet = i => {
+  const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
+  if(sets[i]){ questions=sets[i].questions; activeTopic=sets[i].name||activeTopic; batchCfg=null; startExam($('ai-style').value==='revision'); }
+};
+window.downloadSet = i => {
+  const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
+  const s = sets[i];
+  if (!s || !Array.isArray(s.questions) || !s.questions.length) return toast('Nothing to download.', 'warning');
+  downloadJSONFile(`cbtmaster_${safeFileSlug(s.name)}.json`, { name: s.name, questions: s.questions });
+  toast('Set JSON downloaded! Ready to share.', 'success');
+};
 window.delSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
   const [removed] = sets.splice(i,1);
@@ -1513,7 +1539,24 @@ document.addEventListener('DOMContentLoaded', () => {
   $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
   $('import-json-input').addEventListener('change', e => {
     const f = e.target.files?.[0]; if(!f) return;
-    const r = new FileReader(); r.onload = ev => { try { questions = normalizeQs(parseJSON(ev.target.result)); if ($('import-shuffle-cb').checked) questions = interleaveShuffle(questions); batchCfg=null; startExam($('import-revision-cb').checked); toast(`Imported ${questions.length} questions${$('import-shuffle-cb').checked ? ' (shuffled)' : ''}. Progress auto-saves — close anytime and continue later.`, 'success'); } catch(err){ toast(err.message,'error'); } e.target.value=''; }; r.readAsText(f);
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const parsed = parseJSON(ev.target.result);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : null);
+        if (!list || !list.length) throw new Error('Invalid set JSON: expected an array of questions or { name, questions }.');
+        const setName = (!Array.isArray(parsed) && parsed?.name) ? String(parsed.name).trim() : f.name.replace(/\.json$/i, '').replace(/^cbtmaster_/i, '').replace(/_/g, ' ').trim() || 'Imported Set';
+        questions = normalizeQs(list);
+        if ($('import-shuffle-cb').checked) questions = interleaveShuffle(questions);
+        activeTopic = setName;
+        upsertSavedSet(setName, questions);
+        batchCfg = null;
+        toast(`Imported "${setName}" (${questions.length} Qs)${$('import-shuffle-cb').checked ? ' shuffled' : ''} & saved! Progress auto-saves — close anytime and continue later.`, 'success');
+        startExam($('import-revision-cb').checked);
+      } catch(err){ toast(err.message,'error'); }
+      e.target.value='';
+    };
+    r.readAsText(f);
   });
 
   $('q-options').addEventListener('click', e => {
@@ -1626,7 +1669,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('cancel-no-btn').addEventListener('click', () => $('cancel-dialog').close());
   $('cancel-yes-btn').addEventListener('click', () => { $('cancel-dialog').close(); if($('calc-dialog').open)$('calc-dialog').close(); examLocked=false; batchStop=true; if(batchAbort)batchAbort.abort(); if(timerId)clearInterval(timerId); switchView('exam-view','setup-view'); });
   $('exp-set-json-btn').addEventListener('click', () => {
-    const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(questions,null,2)); a.download='cbtmaster_set.json'; a.click();
+    const setName = activeTopic || 'CBTMaster Set';
+    downloadJSONFile(`cbtmaster_${safeFileSlug(setName)}.json`, { name: setName, questions });
+    toast('Set JSON downloaded! Ready to share.', 'success');
   });
   $('exp-json-btn').addEventListener('click', () => {
     const a = document.createElement('a'); a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({questions,userSel},null,2)); a.download='cbtmaster_results.json'; a.click();
