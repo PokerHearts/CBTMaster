@@ -749,42 +749,66 @@ function interleaveShuffle(qs) {
   }
   return out.map((q, i) => ({ ...q, questionNumber: i + 1 }));
 }
-const RESUME_KEY = 'pm_resume_v1';
+const RESUME_KEY = 'pm_resumes_v2';
+function getResumes() {
+  try {
+    let map = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null');
+    if (!map) {
+      map = {};
+      const old = JSON.parse(localStorage.getItem('pm_resume_v1') || 'null');
+      if (old && old.questions && old.questions.length) map[old.activeTopic || 'Imported Test'] = old;
+      localStorage.setItem(RESUME_KEY, JSON.stringify(map));
+      localStorage.removeItem('pm_resume_v1');
+    }
+    return map;
+  } catch { return {}; }
+}
+const resumeName = () => activeTopic || 'Imported Test';
 function saveResume() {
   if (!questions.length || batchCfg) return;
   try {
-    localStorage.setItem(RESUME_KEY, JSON.stringify({
+    const map = getResumes();
+    map[resumeName()] = {
       questions, userSel, locked: [...locked], flagged: [...flagged],
       curIdx, rules, activeTopic, totalSecs, secsLeft, qTime, savedAt: Date.now()
-    }));
+    };
+    localStorage.setItem(RESUME_KEY, JSON.stringify(map));
   } catch (e) { /* storage full: resume simply unavailable */ }
 }
-function clearResume() { localStorage.removeItem(RESUME_KEY); renderResumeBox(); }
-function getResume() {
-  try { const r = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); return (r && r.questions && r.questions.length) ? r : null; }
-  catch { return null; }
+function clearResume(name) {
+  const map = getResumes();
+  delete map[name || resumeName()];
+  localStorage.setItem(RESUME_KEY, JSON.stringify(map));
+  renderResumeBox();
 }
 function renderResumeBox() {
   const box = $('resume-box'); if (!box) return;
-  const r = getResume();
-  if (!r) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-  const done = Object.keys(r.userSel || {}).filter(k => r.userSel[k]).length;
-  const when = new Date(r.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const entries = Object.entries(getResumes())
+    .filter(([, r]) => r && r.questions && r.questions.length)
+    .sort((a, b) => (b[1].savedAt || 0) - (a[1].savedAt || 0));
+  if (!entries.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
-  box.innerHTML = `<strong>▶️ Continue where you left off</strong><br>
-    <span style="color:var(--text-muted)">${done} of ${r.questions.length} answered • saved ${when}${r.rules && r.rules.revision ? ' • Revision Mode' : ''}</span>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="btn btn-primary btn-sm" onclick="resumeExam()">Continue Test</button>
-      <button class="btn btn-danger btn-sm" onclick="discardResume()">Discard</button>
+  box.innerHTML = '<strong>▶️ Continue where you left off</strong>' + entries.map(([name, r]) => {
+    const done = Object.keys(r.userSel || {}).filter(k => r.userSel[k]).length;
+    const when = new Date(r.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const safe = esc(name).replace(/'/g, "\\'");
+    return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <strong>${esc(name)}</strong><br>
+      <span style="color:var(--text-muted)">${done} of ${r.questions.length} answered • saved ${when}${r.rules && r.rules.revision ? ' • Revision Mode' : ''}</span>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="btn btn-primary btn-sm" onclick="resumeExam('${safe}')">Continue</button>
+        <button class="btn btn-danger btn-sm" onclick="discardResume('${safe}')">Discard</button>
+      </div>
     </div>`;
+  }).join('');
 }
-window.discardResume = () => { clearResume(); toast('Saved progress discarded.', 'info'); };
-window.resumeExam = () => {
-  const r = getResume(); if (!r) return;
+window.discardResume = name => { clearResume(name); toast('Saved progress discarded.', 'info'); };
+window.resumeExam = name => {
+  const r = getResumes()[name]; if (!r) return;
   questions = r.questions; userSel = r.userSel || {};
   locked = new Set(r.locked || []); flagged = new Set(r.flagged || []);
   curIdx = Math.min(r.curIdx || 0, questions.length - 1);
-  rules = r.rules || rules; activeTopic = r.activeTopic || '';
+  rules = r.rules || rules; activeTopic = r.activeTopic || name;
   totalSecs = r.totalSecs || 0; secsLeft = (r.secsLeft != null ? r.secsLeft : totalSecs);
   qTime = r.qTime || {}; batchCfg = null; paused = false; exitIntent = false;
   hiddenOpts = {}; lifelines = { f50:false, exp:false, flip:false };
@@ -795,7 +819,7 @@ window.resumeExam = () => {
   renderExamQ(); renderNav(); updateProg(); updateBatchUI(); runTimer();
   switchView(getActiveView(), 'exam-view');
   examLocked = true;
-  toast(`Resumed at question ${curIdx + 1} of ${questions.length}.`, 'success');
+  toast(`Resumed "${name}" at question ${curIdx + 1} of ${questions.length}.`, 'success');
 };
 
 const normKey = s => String(s||'').toLowerCase().replace(/[^a-z0-9\u0A00-\u0A7F]+/g, ' ').trim();
