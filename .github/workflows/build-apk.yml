@@ -50,7 +50,12 @@ jobs:
 
       - name: Install Capacitor & create Android project
         run: |
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          if [ -f google-services.json ]; then
+            echo "google-services.json found — enabling native Google Sign-In plugin"
+            npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-firebase/authentication@7
+          else
+            npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          fi
           npx cap add android
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
@@ -59,7 +64,7 @@ jobs:
 
       - name: Generate launcher icons from icon.svg
         run: |
-          pip install --quiet cairosvg
+          pip install --quiet --break-system-packages cairosvg || pip install --quiet cairosvg
           python3 - << 'PY'
           import cairosvg, os
           sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}

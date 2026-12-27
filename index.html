@@ -163,7 +163,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v22</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v28</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -515,7 +515,7 @@
       <button id="auth-signup-btn" class="btn btn-success" style="flex:1;">Create Account</button>
     </div>
     <button id="auth-reset-btn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:8px;">Forgot password? Email me a reset link</button>
-    <p id="auth-native-note" class="hidden" style="font-size:0.8rem;color:var(--text-secondary);margin-top:10px;">In the Android app, Google sign-in opens in this window and returns here. If it does not return, use Email &amp; Password above with the same email.</p>
+    <p id="auth-native-note" class="hidden" style="font-size:0.8rem;color:var(--text-secondary);margin-top:10px;">In the Android app, Google Sign-In needs native setup (<code>google-services.json</code>). Email &amp; Password works right away with the same account — use Forgot password if you created it with Google.</p>
   </div>
   <div id="auth-logged-in" class="hidden">
     <p style="font-size:0.9rem;margin-bottom:8px;">Signed in as <strong id="auth-user-email"></strong></p>
@@ -1846,7 +1846,7 @@ if ('serviceWorker' in navigator) {
 <!-- Firebase Auth + Real-Time Firestore Cross-Device Sync -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, getRedirectResult, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, getRedirectResult, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -2023,33 +2023,53 @@ const friendlyAuthError = e => {
   if (code.includes('popup-closed') || code.includes('cancelled-popup'))
     return 'Google sign-in was closed before finishing. Try again, or use Email & Password below.';
   if (code.includes('unauthorized-domain'))
-    return 'This app domain is not authorized in Firebase. Add localhost in Firebase Console > Authentication > Settings > Authorized domains.';
+    return `Domain "${location.hostname}" is not authorized in Firebase. Add "${location.hostname}" in Firebase Console > Authentication > Settings > Authorized domains.`;
+  if (code.includes('operation-not-allowed'))
+    return 'Google sign-in is turned off in Firebase. Turn it on under Firebase Console > Authentication > Sign-in method > Google.';
   return e?.message || 'Sign-in failed. Please try again.';
 };
 const setAuthBusy = busy => {
   ['auth-google-btn','auth-signin-btn','auth-signup-btn','auth-reset-btn'].forEach(id => { const el=$(id); if(el) el.disabled = busy; });
 };
-// Complete a Google redirect sign-in (used in the Android app, where popups do not work).
+// Complete a Google redirect sign-in on web/PWA when popup was blocked.
 getRedirectResult(auth).then(result => {
-  if (result?.user) { $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success'); }
-}).catch(e => showAuthErr(friendlyAuthError(e)));
+  if (result?.user) { if ($('auth-dialog').open) $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success'); }
+}).catch(e => {
+  showAuthErr(friendlyAuthError(e));
+  if (!$('auth-dialog').open) $('auth-dialog').showModal();
+});
 
 $('hdr-auth-btn').addEventListener('click', () => { showAuthErr(''); $('auth-dialog').showModal(); });
 $('auth-google-btn').addEventListener('click', async () => {
   showAuthErr('');
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  // Popups are blocked in the Android WebView, so the app uses redirect sign-in.
   if (isNativeApp()) {
-    try { setAuthBusy(true); await signInWithRedirect(auth, provider); }
-    catch (e) { setAuthBusy(false); showAuthErr(friendlyAuthError(e)); }
+    const nativeFbAuth = window.Capacitor?.Plugins?.FirebaseAuthentication;
+    if (nativeFbAuth?.signInWithGoogle) {
+      try {
+        setAuthBusy(true);
+        const res = await nativeFbAuth.signInWithGoogle();
+        const idToken = res?.credential?.idToken;
+        if (!idToken) throw new Error('Native Google Sign-In did not return an ID token.');
+        await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+        $('auth-dialog').close();
+        window.cbtToast?.('Signed in & synced!', 'success');
+      } catch (e) {
+        showAuthErr(friendlyAuthError(e));
+      } finally {
+        setAuthBusy(false);
+      }
+      return;
+    }
+    showAuthErr('Google blocks web login inside Android apps. Use Email & Password below (tap Forgot password if you created your account with Google), or add google-services.json + SHA-1 in Firebase and rebuild the APK.');
     return;
   }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
     await signInWithPopup(auth, provider);
     $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
   } catch (e) {
-    if (['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request','auth/operation-not-supported-in-this-environment'].includes(e.code)) {
+    if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e?.code)) {
       try { await signInWithRedirect(auth, provider); }
       catch (e2) { showAuthErr(friendlyAuthError(e2)); }
     } else {
