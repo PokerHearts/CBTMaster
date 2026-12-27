@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "195076652502",
+    "project_id": "cbtmaster-daba0",
+    "storage_bucket": "cbtmaster-daba0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:195076652502:android:cb0362aea37e2887723877",
+        "android_client_info": {
+          "package_name": "com.cbtmaster.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "195076652502-70qnkfpdscovrtkcndv0aj92jfho5ccl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDsOwMaAXL16-UT7biOAWX0882HlSAsg0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "195076652502-70qnkfpdscovrtkcndv0aj92jfho5ccl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
