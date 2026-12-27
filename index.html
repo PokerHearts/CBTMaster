@@ -159,7 +159,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v30</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v31</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -279,11 +279,12 @@
         </div>
 
         <div class="glass-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
             <h3 style="font-size:1.02rem;">💾 Saved Sets (Tap to Start)</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="sample-json-btn" class="btn btn-secondary btn-sm" title="Download a sample file showing the import format">⬇️ Sample JSON</button>
               <button id="import-json-btn" class="btn btn-secondary btn-sm">📥 Import JSON</button>
+              <button id="clear-imports-btn" class="btn btn-danger btn-sm hidden" title="Delete all imported question sets">🗑️ Clear Imports</button>
             </div>
             <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
           </div>
@@ -614,6 +615,15 @@
     <button class="btn btn-secondary btn-sm" data-close="expert-dialog">✕</button>
   </div>
   <div id="exp-body"></div>
+</dialog>
+
+<dialog id="clear-imports-dialog" style="max-width:400px;">
+  <h3>Clear All Imported Sets?</h3>
+  <p id="clear-imports-msg" style="margin:10px 0;color:var(--text-secondary);font-size:0.9rem;">This will remove all imported JSON sets from this device and your synced account. Manually saved sets will stay.</p>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+    <button class="btn btn-secondary" data-close="clear-imports-dialog">Cancel</button>
+    <button id="clear-imports-confirm-btn" class="btn btn-danger">🗑️ Clear All Imports</button>
+  </div>
 </dialog>
 
 <script>
@@ -1219,6 +1229,12 @@ function downloadJSONFile(filename, data) {
 }
 function renderSavedSets() {
   const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
+  const importedCnt = sets.filter(s => String(s.kind || '').startsWith('imported')).length;
+  const clearBtn = $('clear-imports-btn');
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', importedCnt === 0);
+    clearBtn.textContent = `🗑️ Clear Imports (${importedCnt})`;
+  }
   const q = ($('saved-sets-search')?.value || '').trim().toLowerCase();
   const visible = sets.map((s,i)=>({s,i})).filter(({s}) => !q || s.name.toLowerCase().includes(q));
   $('saved-sets-list').innerHTML = visible.length ? visible.map(({s,i})=>`
@@ -1247,8 +1263,33 @@ window.delSet = i => {
   const [removed] = sets.splice(i,1);
   persistSavedSets(sets);
   renderSavedSets();
+  renderTracker();
   if (removed?.name) window.cbtDelSet?.(removed.name);
 };
+async function clearAllImports() {
+  const sets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
+  const removed = sets.filter(s => String(s.kind || '').startsWith('imported'));
+  const kept = sets.filter(s => !String(s.kind || '').startsWith('imported'));
+  persistSavedSets(kept);
+  const removedNames = new Set(removed.map(s => s.name));
+  const resumes = getResumes();
+  let resumeChanged = false;
+  Object.keys(resumes).forEach(k => {
+    if (removedNames.has(k)) { delete resumes[k]; resumeChanged = true; }
+  });
+  if (resumeChanged) localStorage.setItem(RESUME_KEY, JSON.stringify(resumes));
+  removedNames.forEach(n => selectedTopics.delete(n));
+  syncSelectedTopicsUI();
+  renderSavedSets();
+  renderTracker();
+  renderResumeBox();
+  let cloudDeleted = 0;
+  if (window.cbtClearImportedSets) {
+    try { cloudDeleted = await window.cbtClearImportedSets(removed.map(s => s.name)); } catch {}
+  }
+  const total = Math.max(removed.length, cloudDeleted);
+  toast(total ? `Cleared ${total} imported set${total === 1 ? '' : 's'}.` : 'No imported sets found.', 'success');
+}
 
 function hasMoreBatches() {
   return Boolean(batchCfg && !batchStop && nextBatchSize(questions.length, batchCfg.targetTotal) > 0);
@@ -1584,6 +1625,18 @@ document.addEventListener('DOMContentLoaded', () => {
     toast('Sample JSON downloaded. Keep the same format, use your own topics, then Import JSON. Each topic becomes its own saved set.', 'success');
   });
   $('saved-sets-search')?.addEventListener('input', renderSavedSets);
+  $('clear-imports-btn')?.addEventListener('click', () => {
+    const sets = JSON.parse(localStorage.getItem('ai_question_sets') || '[]');
+    const cnt = sets.filter(s => String(s.kind || '').startsWith('imported')).length;
+    if (!cnt) return toast('No imported sets to clear.', 'info');
+    $('clear-imports-msg').textContent = `This will remove ${cnt} imported set${cnt === 1 ? '' : 's'} from this device${window.cbtIsLoggedIn?.() ? ' and your synced account' : ''}. Manually saved sets will stay.`;
+    $('clear-imports-dialog').showModal();
+  });
+  $('clear-imports-confirm-btn')?.addEventListener('click', async () => {
+    const btn = $('clear-imports-confirm-btn');
+    btn.disabled = true;
+    try { await clearAllImports(); } finally { btn.disabled = false; $('clear-imports-dialog').close(); }
+  });
   $('import-json-btn').addEventListener('click', () => $('import-json-input').click());
   $('import-json-input').addEventListener('change', e => {
     const f = e.target.files?.[0]; if(!f) return;
@@ -1937,10 +1990,30 @@ async function delSingleSet(name) {
   try { await deleteDoc(doc(db, 'users', curUser.uid, 'sets', setDocId(name))); } catch {}
 }
 
+async function clearImportedSetsCloud(localNames = []) {
+  if (!curUser) return 0;
+  try {
+    const snap = await getDocs(collection(db, 'users', curUser.uid, 'sets'));
+    const nameSet = new Set(localNames.map(setDocId));
+    const toDelete = snap.docs.filter(d => {
+      const data = d.data();
+      return String(data?.kind || '').startsWith('imported') || nameSet.has(d.id);
+    });
+    for (let i = 0; i < toDelete.length; i += 20) {
+      await Promise.all(toDelete.slice(i, i + 20).map(d => deleteDoc(d.ref)));
+    }
+    return toDelete.length;
+  } catch (e) {
+    $('auth-sync-status').textContent = `Clear sync error: ${e.message}`;
+    return 0;
+  }
+}
+
 window.cbtIsLoggedIn = () => Boolean(curUser);
 window.cbtPush = () => pushMeta(false);
 window.cbtPushSet = pushSingleSet;
 window.cbtDelSet = delSingleSet;
+window.cbtClearImportedSets = clearImportedSetsCloud;
 
 async function pullSets(user, legacySets = []) {
   const setsSnap = await getDocs(collection(db, 'users', user.uid, 'sets'));
