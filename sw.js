@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quant-studio-v26';
+const CACHE_NAME = 'quant-studio-v27';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {

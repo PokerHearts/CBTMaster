@@ -2,12 +2,13 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>CBTMaster | Topic, Full Mock & Descriptive Studio</title>
   <meta name="theme-color" content="#f8fafc">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
+  <script>if (window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('native-app');</script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +29,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.55; overflow-x: hidden; }
     h1,h2,h3,h4 { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.02em; }
-    header { background: var(--bg-surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 40; }
+    header { background: var(--bg-surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); position: sticky; top: 0; z-index: 40; }
+    /* Capacitor Android edge-to-edge: keep header clear of status bar / battery symbols */
+    .native-app header { padding-top: calc(12px + max(env(safe-area-inset-top, 0px), 30px)); }
+    .native-app .toast-wrap { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
     .header-wrap { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .logo { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; font-weight: 700; font-family: var(--font-title); }
     .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -510,6 +514,8 @@
       <button id="auth-signin-btn" class="btn btn-secondary" style="flex:1;">Sign In</button>
       <button id="auth-signup-btn" class="btn btn-success" style="flex:1;">Create Account</button>
     </div>
+    <button id="auth-reset-btn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:8px;">Forgot password? Email me a reset link</button>
+    <p id="auth-native-note" class="hidden" style="font-size:0.8rem;color:var(--text-secondary);margin-top:10px;">In the Android app, Google sign-in opens in this window and returns here. If it does not return, use Email &amp; Password above with the same email.</p>
   </div>
   <div id="auth-logged-in" class="hidden">
     <p style="font-size:0.9rem;margin-bottom:8px;">Signed in as <strong id="auth-user-email"></strong></p>
@@ -1840,7 +1846,7 @@ if ('serviceWorker' in navigator) {
 <!-- Firebase Auth + Real-Time Firestore Cross-Device Sync -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, getRedirectResult, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -1999,34 +2005,91 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+const isNativeApp = () => Boolean(window.Capacitor?.isNativePlatform?.());
+if (isNativeApp()) {
+  document.documentElement.classList.add('native-app');
+  $('auth-native-note')?.classList.remove('hidden');
+}
+const friendlyAuthError = e => {
+  const code = e?.code || '';
+  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found'))
+    return 'Email or password is incorrect. If you created this account with Google, use Continue with Google, or tap Forgot password to set a password for the same email.';
+  if (code.includes('email-already-in-use'))
+    return 'This email already has an account. Use Sign In, Continue with Google, or Forgot password.';
+  if (code.includes('weak-password')) return 'Password is too weak. Use at least 6 characters.';
+  if (code.includes('invalid-email')) return 'Please enter a valid email address.';
+  if (code.includes('network-request-failed')) return 'No internet connection. Check your connection and try again.';
+  if (code.includes('too-many-requests')) return 'Too many attempts. Wait a few minutes and try again.';
+  if (code.includes('popup-closed') || code.includes('cancelled-popup'))
+    return 'Google sign-in was closed before finishing. Try again, or use Email & Password below.';
+  if (code.includes('unauthorized-domain'))
+    return 'This app domain is not authorized in Firebase. Add localhost in Firebase Console > Authentication > Settings > Authorized domains.';
+  return e?.message || 'Sign-in failed. Please try again.';
+};
+const setAuthBusy = busy => {
+  ['auth-google-btn','auth-signin-btn','auth-signup-btn','auth-reset-btn'].forEach(id => { const el=$(id); if(el) el.disabled = busy; });
+};
+// Complete a Google redirect sign-in (used in the Android app, where popups do not work).
+getRedirectResult(auth).then(result => {
+  if (result?.user) { $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success'); }
+}).catch(e => showAuthErr(friendlyAuthError(e)));
+
 $('hdr-auth-btn').addEventListener('click', () => { showAuthErr(''); $('auth-dialog').showModal(); });
 $('auth-google-btn').addEventListener('click', async () => {
   showAuthErr('');
   const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  // Popups are blocked in the Android WebView, so the app uses redirect sign-in.
+  if (isNativeApp()) {
+    try { setAuthBusy(true); await signInWithRedirect(auth, provider); }
+    catch (e) { setAuthBusy(false); showAuthErr(friendlyAuthError(e)); }
+    return;
+  }
   try {
     await signInWithPopup(auth, provider);
     $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
   } catch (e) {
-    if (e.code === 'auth/popup-blocked') {
-      await signInWithRedirect(auth, provider);
+    if (['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request','auth/operation-not-supported-in-this-environment'].includes(e.code)) {
+      try { await signInWithRedirect(auth, provider); }
+      catch (e2) { showAuthErr(friendlyAuthError(e2)); }
     } else {
-      showAuthErr(`${e.message}\nTip: If blocked in standalone PWA, use Email & Password below.`);
+      showAuthErr(friendlyAuthError(e));
     }
   }
 });
+const emailPass = () => ({ email: $('auth-email').value.trim(), pass: $('auth-pass').value });
 $('auth-signin-btn').addEventListener('click', async () => {
   showAuthErr('');
+  const { email, pass } = emailPass();
+  if (!email || !pass) return showAuthErr('Enter your email and password first.');
   try {
-    await signInWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-pass').value);
+    setAuthBusy(true);
+    await signInWithEmailAndPassword(auth, email, pass);
     $('auth-dialog').close(); window.cbtToast?.('Signed in & synced!', 'success');
-  } catch (e) { showAuthErr(e.message); }
+  } catch (e) { showAuthErr(friendlyAuthError(e)); }
+  finally { setAuthBusy(false); }
 });
 $('auth-signup-btn').addEventListener('click', async () => {
   showAuthErr('');
+  const { email, pass } = emailPass();
+  if (!email || pass.length < 6) return showAuthErr('Enter your email and a password of at least 6 characters.');
   try {
-    await createUserWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-pass').value);
+    setAuthBusy(true);
+    await createUserWithEmailAndPassword(auth, email, pass);
     $('auth-dialog').close(); window.cbtToast?.('Account created & synced!', 'success');
-  } catch (e) { showAuthErr(e.message); }
+  } catch (e) { showAuthErr(friendlyAuthError(e)); }
+  finally { setAuthBusy(false); }
+});
+$('auth-reset-btn').addEventListener('click', async () => {
+  showAuthErr('');
+  const { email } = emailPass();
+  if (!email) return showAuthErr('Enter your email above first, then tap Forgot password.');
+  try {
+    setAuthBusy(true);
+    await sendPasswordResetEmail(auth, email);
+    showAuthErr('Password reset link sent to ' + email + '. Open it, set a password, then Sign In here.');
+  } catch (e) { showAuthErr(friendlyAuthError(e)); }
+  finally { setAuthBusy(false); }
 });
 $('auth-sync-now-btn').addEventListener('click', async () => {
   if (!curUser) return;
