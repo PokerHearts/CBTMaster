@@ -1227,6 +1227,54 @@ function downloadJSONFile(filename, data) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// --- Default sets (for all users, pass-gated) ---
+const DEFAULT_SETS = [
+  { id:'random', name:'Random set', count:5370, file:'sets/random-set.json' },
+  { id:'english', name:'English Set', count:1462, file:'sets/english-set.json' }
+];
+function defaultUnlockId() {
+  const uid = window.cbtUid?.();
+  if (uid) return 'uid:' + uid;
+  let gid = localStorage.getItem('pm_guest_id');
+  if (!gid) { gid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('pm_guest_id', gid); }
+  return 'guest:' + gid;
+}
+function defaultSetsUnlocked() {
+  try { return Boolean(JSON.parse(localStorage.getItem('pm_default_unlocks_v1') || '{}')[defaultUnlockId()]); }
+  catch { return false; }
+}
+window.openDefaultSet = async id => {
+  const def = DEFAULT_SETS.find(d => d.id === id);
+  if (!def) return;
+  if (!defaultSetsUnlocked()) {
+    const pass = prompt(`Enter pass to open "${def.name}":`);
+    if (pass === null) return;
+    if (pass.trim() !== 'PH7') return toast('Wrong pass. This set was not opened.', 'error');
+    try {
+      const map = JSON.parse(localStorage.getItem('pm_default_unlocks_v1') || '{}');
+      map[defaultUnlockId()] = true;
+      localStorage.setItem('pm_default_unlocks_v1', JSON.stringify(map));
+    } catch { /* unlock simply will not persist */ }
+  }
+  toast(`Loading ${def.name}...`, 'info');
+  let list = null;
+  for (const url of [def.file, 'https://pokerhearts.github.io/CBTMaster/' + def.file]) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      list = Array.isArray(data) ? data : data.questions;
+      if (Array.isArray(list) && list.length) break;
+    } catch { /* try next URL */ }
+  }
+  if (!Array.isArray(list) || !list.length) return toast('Could not load this set. Check your internet connection and try again.', 'error');
+  const allQs = normalizeQs(list);
+  questions = $('import-shuffle-cb').checked ? interleaveShuffle(allQs) : allQs;
+  activeTopic = def.name;
+  activeSetKind = 'default';
+  batchCfg = null;
+  startExam($('import-revision-cb').checked);
+};
 function renderSavedSets() {
   const sets = JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
   const importedCnt = sets.filter(s => String(s.kind || '').startsWith('imported')).length;
@@ -1237,7 +1285,14 @@ function renderSavedSets() {
   }
   const q = ($('saved-sets-search')?.value || '').trim().toLowerCase();
   const visible = sets.map((s,i)=>({s,i})).filter(({s}) => !q || s.name.toLowerCase().includes(q));
-  $('saved-sets-list').innerHTML = visible.length ? visible.map(({s,i})=>`
+  const defaultsHtml = DEFAULT_SETS.filter(d => !q || d.name.toLowerCase().includes(q)).map(d => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;gap:6px;">
+      <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><strong>${esc(d.name)}</strong> <span style="color:var(--text-muted)">(${d.count} Qs)</span></div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="btn btn-primary btn-sm" onclick="openDefaultSet('${d.id}')">Start</button>
+      </div>
+    </div>`).join('');
+  $('saved-sets-list').innerHTML = defaultsHtml + (visible.length ? visible.map(({s,i})=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem;gap:6px;">
       <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><strong>${esc(s.name)}</strong> <span style="color:var(--text-muted)">(${s.questions.length} Qs)</span></div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -1245,7 +1300,7 @@ function renderSavedSets() {
         <button class="btn btn-secondary btn-sm" title="Download JSON to share" onclick="downloadSet(${i})">⬇️</button>
         <button class="btn btn-danger btn-sm" onclick="delSet(${i})">✕</button>
       </div>
-    </div>`).join('') : `<p style="font-size:0.82rem;color:var(--text-muted);">${sets.length ? 'No saved set matches your search.' : 'No saved sets yet. Import a JSON file to create topic sets.'}</p>`;
+    </div>`).join('') : (defaultsHtml ? '' : `<p style="font-size:0.82rem;color:var(--text-muted);">${sets.length ? 'No saved set matches your search.' : 'No saved sets yet. Import a JSON file to create topic sets.'}</p>`));
 }
 window.loadSet = i => {
   const sets=JSON.parse(localStorage.getItem('ai_question_sets')||'[]');
@@ -2010,6 +2065,7 @@ async function clearImportedSetsCloud(localNames = []) {
 }
 
 window.cbtIsLoggedIn = () => Boolean(curUser);
+window.cbtUid = () => curUser?.uid || '';
 window.cbtPush = () => pushMeta(false);
 window.cbtPushSet = pushSingleSet;
 window.cbtDelSet = delSingleSet;
