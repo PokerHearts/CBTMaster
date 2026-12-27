@@ -163,7 +163,7 @@
 
 <header>
   <div class="header-wrap">
-    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v28</span></div>
+    <div class="logo">🧠 CBTMaster <span class="pill" id="hdr-ver">v29</span></div>
     <div class="header-right">
       <span id="hdr-timer" class="pill hidden">⏱️ 30:00</span>
       <button id="hdr-new-btn" class="btn btn-secondary btn-sm hidden">➕ New</button>
@@ -665,7 +665,7 @@ let selectedMockId = 'ssc_cgl', trackerCat = 'ALL', selectedTopics = new Set();
 let descTimerId = null, descSecs = 0, currentDesc = null, examLocked = false, exitIntent = false, calcExpr = '0';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // Render AI Markdown safely without raw ###, **, *, `, or --- symbols
 function formatMD(raw) {
   return esc(String(raw || '').trim())
@@ -769,16 +769,25 @@ function renderResumeBox() {
   box.innerHTML = '<strong>▶️ Continue where you left off</strong>' + entries.map(([name, r]) => {
     const done = Object.keys(r.userSel || {}).filter(k => r.userSel[k]).length;
     const when = new Date(r.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    const safe = esc(name).replace(/'/g, "\\'");
     return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <strong>${esc(name)}</strong><br>
       <span style="color:var(--text-muted)">${done} of ${r.questions.length} answered • saved ${when}${r.rules && r.rules.revision ? ' • Revision Mode' : ''}</span>
       <div style="display:flex;gap:8px;margin-top:6px;">
-        <button class="btn btn-primary btn-sm" onclick="resumeExam('${safe}')">Continue</button>
-        <button class="btn btn-danger btn-sm" onclick="discardResume('${safe}')">Discard</button>
+        <button class="btn btn-primary btn-sm" data-resume-action="resume" data-resume-name="${esc(name)}">Continue</button>
+        <button class="btn btn-danger btn-sm" data-resume-action="discard" data-resume-name="${esc(name)}">Discard</button>
       </div>
     </div>`;
   }).join('');
+  if (!box.dataset.bound) {
+    box.dataset.bound = '1';
+    box.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-resume-action]');
+      if (!btn) return;
+      const n = btn.dataset.resumeName;
+      if (btn.dataset.resumeAction === 'resume') window.resumeExam(n);
+      else if (btn.dataset.resumeAction === 'discard') window.discardResume(n);
+    });
+  }
 }
 window.discardResume = name => { clearResume(name); toast('Saved progress discarded.', 'info'); };
 window.resumeExam = name => {
@@ -1326,8 +1335,8 @@ function renderExamQ() {
       if (k === q.correctAnswer) cls.push('rev-ok');
       else if (k === sel) cls.push('rev-bad');
     }
-    return `<div class="${cls.join(' ')}" data-opt="${k}" style="${hid.includes(k)?'visibility:hidden;pointer-events:none;':''}">
-      <div class="option-letter">${k}</div><div style="flex:1;font-size:0.95rem;">${esc(v)}</div>
+    return `<div class="${cls.join(' ')}" data-opt="${esc(k)}" style="${hid.includes(k)?'visibility:hidden;pointer-events:none;':''}">
+      <div class="option-letter">${esc(k)}</div><div style="flex:1;font-size:0.95rem;">${esc(v)}</div>
     </div>`;
   }).join('');
 
@@ -1335,7 +1344,7 @@ function renderExamQ() {
   if (revChecked) {
     const isOk = sel === q.correctAnswer;
     revBox.className = `rev-exp ${isOk?'ok':'bad'}`;
-    revBox.innerHTML = `<strong>${isOk ? '✓ Correct!' : `✗ Wrong — Correct Option: ${q.correctAnswer}`}</strong>${q.explanation ? `<br>${formatMD(q.explanation)}` : ''}`;
+    revBox.innerHTML = `<strong>${isOk ? '✓ Correct!' : `✗ Wrong — Correct Option: ${esc(q.correctAnswer)}`}</strong>${q.explanation ? `<br>${formatMD(q.explanation)}` : ''}`;
   } else {
     revBox.className = 'rev-exp hidden';
     revBox.innerHTML = '';
@@ -1445,7 +1454,7 @@ function renderResultsReview() {
         <span class="pill ${st==='correct'?'ok':(st==='wrong'?'err':'')}">${st.toUpperCase()}</span>
       </div>
       <div style="margin-bottom:8px;">${formatQ(q.questionText)}</div>
-      ${Object.entries(q.options).map(([k,v])=>`<div class="opt-rev ${k===q.correctAnswer?'ok':(k===sel&&st==='wrong'?'bad':'')}"><strong>${k})</strong> ${esc(v)}</div>`).join('')}
+      ${Object.entries(q.options).map(([k,v])=>`<div class="opt-rev ${k===q.correctAnswer?'ok':(k===sel&&st==='wrong'?'bad':'')}"><strong>${esc(k)})</strong> ${esc(v)}</div>`).join('')}
       ${q.explanation ? `<div style="margin-top:8px;padding:10px;border-radius:8px;background:var(--accent-light);font-size:0.86rem;">${formatMD(q.explanation)}</div>` : ''}
       <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;">
         <button class="btn btn-secondary btn-sm" onclick="openInGemini(${qi})">↗ Ask in Gemini</button>

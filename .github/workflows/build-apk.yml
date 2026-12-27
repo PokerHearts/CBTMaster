@@ -79,11 +79,27 @@ jobs:
           print('Launcher icons generated from icon.svg')
           PY
 
+      - name: Load fixed signing key (optional)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE_B64" | base64 --decode > ~/.android/debug.keystore
+            echo "Fixed debug keystore loaded from GitHub Secrets."
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret set — using default runner debug key."
+          fi
+
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f ~/.android/debug.keystore
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk CBTMaster.apk
